@@ -1,0 +1,34 @@
+name: verify-physical-operators
+
+on:
+  push:
+    paths:
+      - "studies/physical-mechanism-operators/**"
+      - ".github/workflows/verify-physical-operators.yml"
+  pull_request:
+    paths:
+      - "studies/physical-mechanism-operators/**"
+      - ".github/workflows/verify-physical-operators.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-physical-operators:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify 3-mode isolated certificate parity and R5 test suite
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          set -euo pipefail
+          for flags in "-I -B" "-I -O -B" "-I -B -W error"; do
+            python3 $flags studies/physical-mechanism-operators/physical_operators.py --check studies/physical-mechanism-operators/physical_operators_certificate.json --json
+            python3 $flags studies/physical-mechanism-operators/test_physical_operators_r5.py -v
+          done
