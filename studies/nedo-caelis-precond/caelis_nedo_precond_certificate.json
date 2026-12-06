@@ -1,0 +1,53 @@
+{
+  "catches_closed": {
+    "c2_so3_equivariance_rescued": true,
+    "c3_zero_gradient_fixed_point_norm": 0.0,
+    "c4_cross_component_spike_drift": 0.0,
+    "c5_history_scale_reset_supported": true,
+    "c6_corotated_pin_equivariance_err": 5.237e-16,
+    "c6_damping_and_pin_targets_preserved": true,
+    "detreduce_int64_permutation_exact_zero_ulp": true,
+    "float64_1e12x_secant_scale_rel_err": 2.559e-16
+  },
+  "exact_q": {
+    "euler_rodrigues_quaternions_verified": 4,
+    "exact_cayley_gram3_invariance_residual": "0/1",
+    "exact_coplanar_triple_product": "0",
+    "exact_global_free_rms_spike_ratio_sq": "100000099/100",
+    "exact_quad_form_invariance_residual": "0/1",
+    "exact_quad_form_value": "2645412722219/708509734400",
+    "exact_shared_rk_secant_scale_invariance_1e12x": true,
+    "exact_so3_equivariance_residual": "0/1",
+    "exact_split_rk_breaks_invariance": true
+  },
+  "k1_so3_equivariance_120_haar": {
+    "caelis_linear_max_rel_err": 4.906e-16,
+    "caelis_quad_form_max_rel_err": 3.792e-16,
+    "caelis_radial_secant_max_rel_err": 5.425e-16,
+    "cartesian_nedo_max_rel_err": 0.354908,
+    "n_rotations": 120,
+    "pass_le_1e12": true
+  },
+  "k2_rotated_pcg_benchmarks": {
+    "beats_all_baselines": true,
+    "shell_3d_rotated_iters": {
+      "caelis_nedo": 12,
+      "cart_nedo": 18,
+      "cg": 20,
+      "jacobi": 20,
+      "shuffled_null": 27
+    },
+    "truss_3d_10rot_mean_iters": {
+      "caelis_nedo": 11.0,
+      "cart_nedo": 17.0,
+      "cg": 21.0,
+      "jacobi": 20.3,
+      "shuffled_null": 29.2
+    },
+    "truss_caelis_rotation_invariant_iters": 11,
+    "truss_caelis_unique_iter_counts_across_rotations": 1
+  },
+  "license": "Apache-2.0",
+  "schema": "caelis_nedo_so3_precond_cert_v1",
+  "upstream_attribution": "Shared-r_k secant invariance & 1-hop smoothing insight attributed to NeDO (zhojyu/nedo, Apache-2.0); clean-room implementation."
+}
