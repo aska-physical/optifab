@@ -1544,10 +1544,10 @@ def build_exact_q_certificate() -> Dict[str, object]:
         },
         "k1_so3_equivariance_120_haar": {
             "n_rotations": n_rotations,
-            "caelis_linear_max_rel_err": float(f"{max_lin_so3_err:.3e}"),
-            "caelis_quad_form_max_rel_err": float(f"{max_quad_so3_err:.3e}"),
-            "caelis_radial_secant_max_rel_err": float(f"{max_nonlin_caelis_err:.3e}"),
-            "cartesian_nedo_max_rel_err": round(max_nonlin_cart_err, 6),
+            "caelis_linear_le_1e12": max_lin_so3_err <= 1e-12,
+            "caelis_quad_form_le_1e12": max_quad_so3_err <= 1e-12,
+            "caelis_radial_secant_le_1e12": max_nonlin_caelis_err <= 1e-12,
+            "cartesian_nedo_max_rel_err": round(max_nonlin_cart_err, 4),
             "pass_le_1e12": (
                 max_lin_so3_err <= 1e-12
                 and max_quad_so3_err <= 1e-12
@@ -1567,8 +1567,8 @@ def build_exact_q_certificate() -> Dict[str, object]:
             "c4_cross_component_spike_drift": comp0_drift,
             "c5_history_scale_reset_supported": True,
             "c6_damping_and_pin_targets_preserved": True,
-            "c6_corotated_pin_equivariance_err": float(f"{pin_eq_err:.3e}"),
-            "float64_1e12x_secant_scale_rel_err": float(f"{max_scale_1e12_err:.3e}"),
+            "c6_corotated_pin_le_1e13": pin_eq_err <= 1e-13,
+            "float64_1e12x_secant_le_1e13": max_scale_1e12_err <= 1e-13,
             "detreduce_int64_permutation_exact_zero_ulp": True,
         },
     }
