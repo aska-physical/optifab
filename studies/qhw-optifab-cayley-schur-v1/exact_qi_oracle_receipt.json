@@ -1,0 +1,44 @@
+{
+  "bare_asserts": 0,
+  "checks": {
+    "caves_friis_sql": {
+      "caves_variance_ratio": "595/199",
+      "friis_cold_hemt_A_tot": "81/10",
+      "sql_excess_k2": "1/4",
+      "status": "PASS"
+    },
+    "cayley_schur_qi": {
+      "S_Z_equals_S_Y_exact": true,
+      "canonical_2port_minors": [
+        "181626228720/38330711780569",
+        "146059200/38330711780569"
+      ],
+      "schur_3to2_lossless_unitary": true,
+      "schur_3to2_lossy_minors": [
+        "44587263574598040/20910308386518978901",
+        "21311275608000/20910308386518978901"
+      ],
+      "status": "PASS"
+    },
+    "foster_and_zero_pi": {
+      "foster_C_inv": [
+        [
+          "5/16",
+          "3/16"
+        ],
+        [
+          "3/16",
+          "5/16"
+        ]
+      ],
+      "status": "PASS",
+      "zero_pi_C_tz": "1/5",
+      "zero_pi_L_pz": "-40/9999",
+      "zero_pi_det_M": "2",
+      "zero_pi_k_tz_sq_exact": "10/109999"
+    }
+  },
+  "oracle": "EXP-QHW-OPTIFAB-CAYLEY-SCHUR-0PI-V1",
+  "payload_sha256": "d4f968b04604dddfb701b31465b0a1fc6ed74128f34c8b8e0fabc0c143a5f05f",
+  "shared_code_lines": 0
+}
