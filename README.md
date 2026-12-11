@@ -55,6 +55,10 @@ Foundation-0 standard: PROVEN (written proof, checked symbolically), VERIFIED (f
 
 Findings 1 and 2 concern funi-frame and are written up for its maintainers in [HANDOFF.md](HANDOFF.md).
 
+The [two-campus dispatch study](studies/campus-dispatch/README.md) extends finding 19 with an
+explicit, hypothetical site-dependent cooling cost. It computes a 24-hour schedule, checks an exact
+energy bound and shows why some workloads fail even when daily cooling capacity looks sufficient.
+
 ## The contract between plant and workload
 
 The findings add up to an interface. A scheduler that places work on this campus should respect four things,
@@ -115,7 +119,7 @@ python3 verify.py --upstream ../upstream
 - That the upstream certificates are right. funi-frame's verifier was re-run here and reproduces its
   certificate. The verifiers of funi-floors and venturi-collars were not re-run. Weft's gate module is run, as
   the oracle of the differential test.
-- Anything about more than one campus. A network of campuses is the next step, not this one.
+- Multi-campus dispatch. The separate dispatch study above has its own assumptions and checks.
 - That the gate is safe to put in control of a plant. Its arithmetic is proved. The margins it is fed are not,
   and it can only refuse a step. Nothing here commands anything.
 - That the loop's gains are real. The loop is proved to keep its model within the model's limits. The model's

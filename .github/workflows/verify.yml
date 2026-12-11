@@ -33,6 +33,11 @@ jobs:
           python3 -I -B tests/test_optifab_v04_p0_q_core.py
           python3 -I -O -B tests/test_optifab_v04_p0_q_core.py
           python3 -I -B -W error tests/test_optifab_v04_p0_q_core.py
+      - name: Check campus dispatch, exact grid and negative controls
+        run: |
+          python3 -I -B tests/test_dispatch.py
+          python3 -I -O -B tests/test_dispatch.py
+          python3 -I -B -W error tests/test_dispatch.py
       - name: The generated documents are up to date
         run: |
           python3 tools/render_map.py
