@@ -42,3 +42,29 @@ jobs:
         run: |
           python3 tools/render_map.py
           git diff --exit-code -- docs
+
+  optics:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      CUDA_VISIBLE_DEVICES: ""
+      WEIGHTS: "0"
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install numpy==2.2.6 scipy==1.15.3
+      - name: Build C11 kernels and run native sanitiser tests
+        run: make -C optifab/optics all sanitise
+      - name: Compare with independent rational oracles
+        run: |
+          python -I -B -m unittest discover -s tests/optics
+          python -I -O -B -m unittest discover -s tests/optics
+          python -I -B -W error -m unittest discover -s tests/optics
+      - name: Replay the optical experiments
+        run: |
+          python -I -B -W error studies/optical-metrology/rotation.py
+          python -I -B -W error studies/optical-metrology/phase.py

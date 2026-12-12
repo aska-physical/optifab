@@ -59,6 +59,10 @@ The [two-campus dispatch study](studies/campus-dispatch/README.md) extends findi
 explicit, hypothetical site-dependent cooling cost. It computes a 24-hour schedule, checks an exact
 energy bound and shows why some workloads fail even when daily cooling capacity looks sufficient.
 
+The [optical metrology study](studies/optical-metrology/README.md) tests a wrapped-phase
+sensor and multi-mirror alignment on modelled measurements. It includes optional C11 kernels,
+Python bindings and independent rational checks. The campus certificate has no dependency on them.
+
 ## The contract between plant and workload
 
 The findings add up to an interface. A scheduler that places work on this campus should respect four things,
