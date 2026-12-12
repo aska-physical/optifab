@@ -1,0 +1,153 @@
+{
+  "targets": 120,
+  "seed": 18427,
+  "rotations_per_target": 24,
+  "arms": {
+    "cartesian_1": {
+      "converged": 120,
+      "parity_fail": 21,
+      "quarter_only": 55,
+      "four_fail": 76,
+      "min_eigenvalue": -0.4015925350533984,
+      "exact_releases": null,
+      "false_stable": null,
+      "iterations": 863,
+      "median_iterations": 7.0,
+      "p95_iterations": 11.0,
+      "max_iterations": 13,
+      "median_objective": 0.059950603476559824
+    },
+    "gram_1": {
+      "converged": 120,
+      "parity_fail": 21,
+      "quarter_only": 55,
+      "four_fail": 76,
+      "min_eigenvalue": -0.4015925766429804,
+      "exact_releases": null,
+      "false_stable": null,
+      "iterations": 850,
+      "median_iterations": 7.0,
+      "p95_iterations": 11.0,
+      "max_iterations": 13,
+      "median_objective": 0.059950603305297
+    },
+    "cartesian_4": {
+      "converged": 120,
+      "parity_fail": 0,
+      "quarter_only": 0,
+      "four_fail": 0,
+      "min_eigenvalue": 0.002230728758491063,
+      "exact_releases": 120,
+      "false_stable": 0,
+      "iterations": 1232,
+      "median_iterations": 10.0,
+      "p95_iterations": 17.0,
+      "max_iterations": 20,
+      "median_objective": 0.06002773168259394
+    },
+    "gram_4": {
+      "converged": 120,
+      "parity_fail": 0,
+      "quarter_only": 0,
+      "four_fail": 0,
+      "min_eigenvalue": 0.0022307377435313563,
+      "exact_releases": 120,
+      "false_stable": 0,
+      "iterations": 1220,
+      "median_iterations": 10.0,
+      "p95_iterations": 17.049999999999997,
+      "max_iterations": 19,
+      "median_objective": 0.06002773229653379
+    },
+    "gram_2": {
+      "converged": 120,
+      "parity_fail": 0,
+      "quarter_only": 55,
+      "four_fail": 55,
+      "min_eigenvalue": -0.1779889247069665,
+      "exact_releases": null,
+      "false_stable": null,
+      "iterations": 922,
+      "median_iterations": 7.0,
+      "p95_iterations": 12.0,
+      "max_iterations": 15,
+      "median_objective": 0.0600235818081121
+    }
+  },
+  "overhead": {
+    "objective": {
+      "median": 7.890977879124877e-05,
+      "p95": 0.0009575927123168522
+    },
+    "variable_mass": {
+      "median": 0.11036919450216787,
+      "p95": 0.44231579276667377
+    },
+    "mismatch": {
+      "median": -7.425640208041711e-05,
+      "p95": -4.406528036390478e-05
+    }
+  },
+  "throughput": {
+    "c11": {
+      "evaluation": {
+        "per_second": 111899.62013518621,
+        "ms": 0.008936580828352211
+      },
+      "optimization": {
+        "per_second": 1014.4233414423702,
+        "ms": 0.9857817334705034
+      },
+      "with_release": {
+        "per_second": 246.7330340847991,
+        "ms": 4.052963575425868
+      }
+    },
+    "numpy": {
+      "evaluation": {
+        "per_second": 12429.977468902543,
+        "ms": 0.0804506687563844
+      },
+      "optimization": {
+        "per_second": 535.8691997037565,
+        "ms": 1.8661270335239049
+      },
+      "with_release": {
+        "per_second": 205.7442120725213,
+        "ms": 4.860404042119626
+      }
+    }
+  },
+  "rotations": {
+    "cartesian_1": {
+      "path_J": 0.012205162764705714,
+      "final_J": 1.042442014653755e-08,
+      "theta": 0.776217988554255,
+      "response": 0.13880968082819056,
+      "length_gap": 3
+    },
+    "gram_1": {
+      "path_J": 1.5959455978986625e-16,
+      "final_J": 2.7755575615628914e-17,
+      "theta": 1.1102230246251565e-14,
+      "response": 9.992007221626409e-16,
+      "length_gap": 0
+    },
+    "cartesian_4": {
+      "path_J": 0.002494851084196295,
+      "final_J": 8.142846938397064e-09,
+      "theta": 0.2090790949304946,
+      "response": 0.03951715595540223,
+      "length_gap": 11
+    },
+    "gram_4": {
+      "path_J": 1.0796918914479647e-14,
+      "final_J": 2.7755575615628914e-17,
+      "theta": 7.124967282834405e-12,
+      "response": 1.7467138846427588e-12,
+      "length_gap": 0
+    }
+  },
+  "elapsed_s": 16.85706539801322,
+  "peak_rss_kib_linux": 52292
+}
