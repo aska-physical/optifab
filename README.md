@@ -59,6 +59,11 @@ The [two-campus dispatch study](studies/campus-dispatch/README.md) extends findi
 explicit, hypothetical site-dependent cooling cost. It computes a 24-hour schedule, checks an exact
 energy bound and shows why some workloads fail even when daily cooling capacity looks sufficient.
 
+The [periodic truss study](studies/lattice/README.md) asks how a structural design loop can
+miss buckling modes when it optimizes a single repeating cell. It includes a load-to-design
+solver, an exact rational release check and a benchmark on 120 synthetic targets. Its supported
+lattice is a separate model from the reference campus.
+
 ## The contract between plant and workload
 
 The findings add up to an interface. A scheduler that places work on this campus should respect four things,
