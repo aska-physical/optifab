@@ -1,0 +1,232 @@
+{
+  "canonical_2port_cayley_Z0_25_49": {
+    "lossless_reciprocal": true,
+    "lossless_unitary": true,
+    "lossy_defect_minors": [
+      "181626228720/38330711780569",
+      "146059200/38330711780569"
+    ],
+    "lossy_strict_contraction": true
+  },
+  "caves_friis_sql": {
+    "caves_G100_nb0_A_vac": "99/200",
+    "caves_G100_nb2_A_warm": "99/40",
+    "caves_variance_ratio_exact": "595/199",
+    "friis_4stage_chains": {
+      "cold_HEMT": {
+        "A_tot_exact": "81/10",
+        "A_tot_f64": 8.1,
+        "SNR_exact": "380/43",
+        "SNR_f64": 8.837209,
+        "clears_unit_snr": true,
+        "stage_contributions_exact": [
+          "1/2",
+          "1",
+          "6",
+          "3/5"
+        ]
+      },
+      "cold_Room": {
+        "A_tot_exact": "1305/2",
+        "A_tot_f64": 652.5,
+        "SNR_exact": "76/653",
+        "SNR_f64": 0.116386,
+        "clears_unit_snr": false,
+        "stage_contributions_exact": [
+          "1/2",
+          "0",
+          "0",
+          "652"
+        ]
+      },
+      "warm_HEMT": {
+        "A_tot_exact": "3859/50",
+        "A_tot_f64": 77.18,
+        "SNR_exact": "950/971",
+        "SNR_f64": 0.978373,
+        "clears_unit_snr": false,
+        "stage_contributions_exact": [
+          "1/2",
+          "0",
+          "70",
+          "167/25"
+        ]
+      },
+      "warm_Room": {
+        "A_tot_exact": "1337/2",
+        "A_tot_f64": 668.5,
+        "SNR_exact": "76/669",
+        "SNR_f64": 0.113602,
+        "clears_unit_snr": false,
+        "stage_contributions_exact": [
+          "1/2",
+          "0",
+          "0",
+          "668"
+        ]
+      }
+    },
+    "sql_excess_ratios": {
+      "1": "0",
+      "1/2": "1/4",
+      "2": "1/4",
+      "3": "2/3"
+    }
+  },
+  "foster_2node_sum_rule": {
+    "C_inv": [
+      [
+        "5/16",
+        "3/16"
+      ],
+      [
+        "3/16",
+        "5/16"
+      ]
+    ],
+    "M1": [
+      [
+        "1/4",
+        "1/4"
+      ],
+      [
+        "1/4",
+        "1/4"
+      ]
+    ],
+    "M2": [
+      [
+        "1/16",
+        "-1/16"
+      ],
+      [
+        "-1/16",
+        "1/16"
+      ]
+    ],
+    "det_C": "16",
+    "foster_slope_at_w3": "229/3200",
+    "rank1_residues": true,
+    "sum_rule_exact": true
+  },
+  "payload_sha256": "d8ab004cac28118cdf6dd1e59cb58e3e350adb0d4d67651f293957ed7c407708",
+  "schur_3node_to_2port_cayley": {
+    "lossless": {
+      "S_Z_equals_S_Y": true,
+      "S_reciprocal": true,
+      "S_unitary": true,
+      "Y_eff_anti_hermitian": true,
+      "Y_eff_reciprocal": true,
+      "cayley_inversion_exact": true
+    },
+    "lossy": {
+      "S_Z_equals_S_Y": true,
+      "S_defect_minors": [
+        "44587263574598040/20910308386518978901",
+        "21311275608000/20910308386518978901"
+      ],
+      "S_strict_contraction": true,
+      "Y_eff_hermitian_minors": [
+        "4824/5785",
+        "671179/723125"
+      ],
+      "Y_eff_strictly_passive": true
+    }
+  },
+  "study": "EXP-QHW-OPTIFAB-CAYLEY-SCHUR-0PI-V1",
+  "zero_copy_clean_room": true,
+  "zero_pi_qubit": {
+    "asymmetric_1pct": {
+      "C_mode": [
+        [
+          "22",
+          "1/50",
+          "1/5"
+        ],
+        [
+          "1/50",
+          "2",
+          "0"
+        ],
+        [
+          "1/5",
+          "0",
+          "20"
+        ]
+      ],
+      "C_phi_zeta": "0",
+      "C_theta_phi": "1/50",
+      "C_theta_zeta": "1/5",
+      "L_mode": [
+        [
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "4000/9999",
+          "-40/9999"
+        ],
+        [
+          "0",
+          "-40/9999",
+          "4000/9999"
+        ]
+      ],
+      "L_phi_zeta": "-40/9999",
+      "closed_form_k_tz_sq_verified": true,
+      "det_M": "2",
+      "k_tz_f64": 0.00953467,
+      "k_tz_sq": "10/109999",
+      "max_eps_sq_allowed": "1/9091",
+      "tolerance_pass": true
+    },
+    "symmetric": {
+      "C_mode": [
+        [
+          "22",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "2",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "20"
+        ]
+      ],
+      "C_phi_zeta": "0",
+      "C_theta_phi": "0",
+      "C_theta_zeta": "0",
+      "L_mode": [
+        [
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "2/5",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "2/5"
+        ]
+      ],
+      "L_phi_zeta": "0",
+      "closed_form_k_tz_sq_verified": true,
+      "det_M": "2",
+      "k_tz_f64": 0.0,
+      "k_tz_sq": "0",
+      "max_eps_sq_allowed": "1/9091",
+      "tolerance_pass": true
+    }
+  }
+}
