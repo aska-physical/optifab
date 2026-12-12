@@ -1,0 +1,82 @@
+{
+  "exact_q": {
+    "clarke_park_dq": {
+      "desync_d_axis_leak_witness": "4/1",
+      "pythagorean_frames_checked": 4,
+      "regen_roundtrip_efficiency": "153/200",
+      "sync_dq_cross_axis_error": "0/1"
+    },
+    "harrison_thermal_nullspace": {
+      "harrison_2mat_linear_coeff": "0/1",
+      "harrison_2mat_mte_quadratic_coeff": "51/8000000000",
+      "steel_over_harrison_mte_ratio": "2240/51",
+      "trimaterial_cramer_linear_coeff": "0/1",
+      "trimaterial_cramer_quadratic_coeff": "0/1",
+      "trimaterial_max_drift_m20_p40": "0/1"
+    },
+    "kamm_torque_vectoring": {
+      "asymmetric_tv_over_open_ratio": "5/2",
+      "inner_saturated_open_vs_tv": [
+        "0/1",
+        "12/1"
+      ],
+      "symmetric_load_gain": "0/1"
+    },
+    "omni_roller_and_hex_bed": {
+      "cayley_se2_10step_radius_drift": "0/1",
+      "deadzone_wheels_min_norm_vs_preload": [
+        2,
+        0
+      ],
+      "empty_preload_window_count": 0,
+      "euler_10step_radius_sq_gt_1": true,
+      "hex_bed_disjoint_cells": 21,
+      "hex_radial_stretch_max": "0/1",
+      "hex_rosette_inertia_scaled": "24/1",
+      "kamm_2d_lateral_disturbance_margin": "-5/4",
+      "mecanum_parseval_residual": "0/1",
+      "mecanum_pythagoras_residual": "0/1",
+      "minimax_negative_preload_peak": [
+        "3/1",
+        "2/1"
+      ],
+      "shared_cell_apollonius_min_scrub": "2/1",
+      "stale_centroid_torque_leak": "28/1",
+      "wrong_null_yaw_drift": [
+        "0/1",
+        "0/1",
+        "-1/1"
+      ]
+    },
+    "raft_and_impedance": {
+      "impedance_matched_gamma": "0/1",
+      "impedance_mismatch_r_plus_t": "1/1",
+      "quarter_wave_detuned_reflection": "2/13",
+      "quarter_wave_even_harmonic": "4/1",
+      "quarter_wave_null": "0/1",
+      "raft_w10_cascaded_gain": "99/1",
+      "raft_w10_coupled_2dof_gain": "9701/99",
+      "raft_w8_5_coupled_resonance_degradation": "975/79"
+    },
+    "smith_inerter_j_damper": {
+      "common_mode_invariance_residual": "0/1",
+      "grounded_mass_common_mode_leak": "33/20",
+      "two_terminal_reaction_sum": "0/1"
+    }
+  },
+  "kind": "MODEL_CHECKER_EXACT_Q_WITH_ODE_COMPANION",
+  "ode_companion": {
+    "smith_tid_benchmark": {
+      "grounded_mass_common_mode_drift": "2.6277",
+      "peak_attenuation_ratio": "8.7904",
+      "settling_5pct_drop_ratio": "7.6034",
+      "tid_common_mode_drift": "0.00e+00",
+      "undamped_inerter_peak_vs_base": [
+        "3.9270",
+        "2.7778"
+      ]
+    }
+  },
+  "payload_sha256": "adb67a6798e8f93d47e799ee3e1d547d79d2b4aeef65fdc381f8ad0ad3763470",
+  "schema_version": "physical-mechanism-operators-v1"
+}
