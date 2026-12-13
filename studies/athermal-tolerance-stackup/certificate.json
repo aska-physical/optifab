@@ -1,0 +1,213 @@
+{
+  "payload": {
+    "scenarios": {
+      "cnc_fillet": {
+        "overcut_case": {
+          "dT_max": 120,
+          "dT_min": -10,
+          "e_defl": 3000,
+          "e_runout": 2000,
+          "expected_eff_radius_max": 3007160,
+          "expected_overcut_depth": 2160,
+          "r_fillet": 3005000,
+          "r_tool": 3000000,
+          "r_tool_alpha": 18
+        },
+        "pass_case": {
+          "dT_max": 30,
+          "dT_min": -10,
+          "e_defl": 3000,
+          "e_runout": 2000,
+          "expected_eff_radius_max": 3005540,
+          "expected_fillet_margin": 4460,
+          "expected_slot_margin": 920,
+          "r_fillet": 3010000,
+          "r_tool": 3000000,
+          "r_tool_alpha": 18,
+          "slot_width": 6012000
+        }
+      },
+      "fixed_point_scaling": {
+        "binary64_boundary": {
+          "denom_exp": 55,
+          "exact_num_over_10_pow2_55": -10,
+          "fl_01_num": 3602879701896397,
+          "fl_01_plus_02_num": 10808639105689192,
+          "fl_02_num": 7205759403792794,
+          "fl_03_num": 10808639105689190,
+          "float_num_over_pow2_55": 1
+        },
+        "scale_factors": [
+          1,
+          1000,
+          1000000
+        ]
+      },
+      "optical_bench_athermal": {
+        "c0": 10000,
+        "components": [
+          {
+            "alpha": 236,
+            "half_tol": 1200,
+            "len": 10,
+            "sign": 1
+          },
+          {
+            "alpha": 12,
+            "half_tol": 1500,
+            "len": 50,
+            "sign": -1
+          },
+          {
+            "alpha": 88,
+            "half_tol": 1300,
+            "len": 20,
+            "sign": -1
+          }
+        ],
+        "dT_max": 65,
+        "dT_min": -60,
+        "expected": {
+          "S_th": 0,
+          "box_width": 8000,
+          "max_corner_dT": 65,
+          "max_corner_deltas": [
+            1200,
+            -1500,
+            -1300
+          ],
+          "min_corner_dT": -60,
+          "min_corner_deltas": [
+            -1200,
+            1500,
+            1300
+          ],
+          "neg_thermal_sum": 2360,
+          "pos_thermal_sum": 2360,
+          "tol_half_width": 4000,
+          "worst_case_max": 14000,
+          "worst_case_min": 6000
+        }
+      },
+      "serial_minkowski": {
+        "bracket": {
+          "c0": 8000,
+          "components": [
+            {
+              "alpha": 236,
+              "half_tol": 1000,
+              "len": 8,
+              "sign": 1
+            }
+          ]
+        },
+        "dT_max": 70,
+        "dT_min": -30,
+        "expected": {
+          "opposing_coupled_max": 22660,
+          "opposing_coupled_min": 8860,
+          "opposing_decoupled_max": 202660,
+          "opposing_decoupled_min": -171140,
+          "opposing_tightening_gain": 180000,
+          "same_sign_coupled_max": 213040,
+          "same_sign_coupled_min": -73760,
+          "same_sign_decoupled_max": 213040,
+          "same_sign_decoupled_min": -73760
+        },
+        "rib": {
+          "c0": 5000,
+          "components": [
+            {
+              "alpha": 236,
+              "half_tol": 800,
+              "len": 4,
+              "sign": 1
+            }
+          ]
+        },
+        "strut": {
+          "c0": 6000,
+          "components": [
+            {
+              "alpha": 120,
+              "half_tol": 1500,
+              "len": 15,
+              "sign": -1
+            }
+          ]
+        }
+      },
+      "spindle_rss_failure": {
+        "c0": 62000,
+        "components": [
+          {
+            "alpha": 120,
+            "half_tol": 1500,
+            "len": 5,
+            "sign": -1
+          },
+          {
+            "alpha": 236,
+            "half_tol": 2000,
+            "len": 3,
+            "sign": -1
+          },
+          {
+            "alpha": 190,
+            "half_tol": 1000,
+            "len": 2,
+            "sign": -1
+          },
+          {
+            "alpha": 120,
+            "half_tol": 1200,
+            "len": 4,
+            "sign": 1
+          },
+          {
+            "alpha": 236,
+            "half_tol": 800,
+            "len": 1,
+            "sign": -1
+          }
+        ],
+        "dT_eval": 40,
+        "dT_max": 40,
+        "dT_min": -10,
+        "expected": {
+          "S_th": -1444,
+          "c0_sq": 3844000000,
+          "cauchy_schwarz_lhs": 42250000,
+          "cauchy_schwarz_rhs": 46650000,
+          "hybrid_nominal_clearance": 4240,
+          "hybrid_nominal_sq": 17977600,
+          "rss_margin_sq": 2076146000,
+          "thermal_l2_sq": 2066816000,
+          "thermal_shift_eval": -57760,
+          "tol_half_width": 6500,
+          "tol_l2_sq": 9330000,
+          "worst_case_loss": 64260,
+          "worst_case_max_box": 82940,
+          "worst_case_min_at_eval": -2260,
+          "worst_case_min_box": -2260
+        },
+        "witness_deltas": [
+          1500,
+          2000,
+          1000,
+          -1200,
+          800
+        ]
+      }
+    },
+    "schema_version": "1.0.0",
+    "unit_convention": {
+      "cte": "0.1_ppm_per_K",
+      "length": "cm",
+      "sensitivity": "nm_per_K",
+      "temperature": "K",
+      "tolerance_and_clearance": "nm"
+    }
+  },
+  "payload_sha256": "e59b44118f03a7dd72d5d6769f721eb9d86495607a706b7409eecb681d0400c2"
+}

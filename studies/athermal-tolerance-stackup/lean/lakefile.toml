@@ -1,0 +1,6 @@
+name = "AthermalTolerance"
+version = "0.1.0"
+defaultTargets = ["AthermalTolerance"]
+
+[[lean_lib]]
+name = "AthermalTolerance"
