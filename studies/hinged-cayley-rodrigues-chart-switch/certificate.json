@@ -1,0 +1,2829 @@
+{
+  "inputs": {
+    "blowup": {
+      "k_max": 16,
+      "k_min": 1,
+      "volatile_k": 28
+    },
+    "composition_pairs": [
+      [
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          2,
+          1,
+          -1,
+          3
+        ]
+      ],
+      [
+        [
+          2,
+          1,
+          -1,
+          3
+        ],
+        [
+          3,
+          -2,
+          5,
+          7
+        ]
+      ],
+      [
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          256,
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          -3,
+          4,
+          -5,
+          6
+        ],
+        [
+          7,
+          -8,
+          9,
+          -10
+        ]
+      ],
+      [
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          3,
+          -2,
+          5,
+          7
+        ],
+        [
+          -3,
+          4,
+          -5,
+          6
+        ]
+      ]
+    ],
+    "quaternions": [
+      [
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        2,
+        1,
+        -1,
+        3
+      ],
+      [
+        3,
+        -2,
+        5,
+        7
+      ],
+      [
+        0,
+        1,
+        0,
+        0
+      ],
+      [
+        1,
+        256,
+        0,
+        0
+      ],
+      [
+        -3,
+        4,
+        -5,
+        6
+      ],
+      [
+        7,
+        -8,
+        9,
+        -10
+      ]
+    ],
+    "trajectory": [
+      [
+        512,
+        256,
+        24,
+        -16
+      ],
+      [
+        508,
+        256,
+        24,
+        -16
+      ],
+      [
+        504,
+        256,
+        24,
+        -16
+      ],
+      [
+        500,
+        256,
+        24,
+        -16
+      ],
+      [
+        496,
+        256,
+        24,
+        -16
+      ],
+      [
+        492,
+        256,
+        24,
+        -16
+      ],
+      [
+        488,
+        256,
+        24,
+        -16
+      ],
+      [
+        484,
+        256,
+        24,
+        -16
+      ],
+      [
+        480,
+        256,
+        24,
+        -15
+      ],
+      [
+        476,
+        256,
+        24,
+        -15
+      ],
+      [
+        472,
+        256,
+        24,
+        -15
+      ],
+      [
+        468,
+        256,
+        23,
+        -15
+      ],
+      [
+        464,
+        256,
+        23,
+        -15
+      ],
+      [
+        460,
+        256,
+        23,
+        -15
+      ],
+      [
+        456,
+        256,
+        23,
+        -15
+      ],
+      [
+        452,
+        256,
+        23,
+        -15
+      ],
+      [
+        448,
+        256,
+        23,
+        -14
+      ],
+      [
+        444,
+        256,
+        23,
+        -14
+      ],
+      [
+        440,
+        256,
+        23,
+        -14
+      ],
+      [
+        436,
+        256,
+        23,
+        -14
+      ],
+      [
+        432,
+        256,
+        23,
+        -14
+      ],
+      [
+        428,
+        256,
+        23,
+        -14
+      ],
+      [
+        424,
+        256,
+        22,
+        -14
+      ],
+      [
+        420,
+        256,
+        22,
+        -14
+      ],
+      [
+        416,
+        256,
+        22,
+        -13
+      ],
+      [
+        412,
+        256,
+        22,
+        -13
+      ],
+      [
+        408,
+        256,
+        22,
+        -13
+      ],
+      [
+        404,
+        256,
+        22,
+        -13
+      ],
+      [
+        400,
+        256,
+        22,
+        -13
+      ],
+      [
+        396,
+        256,
+        22,
+        -13
+      ],
+      [
+        392,
+        256,
+        22,
+        -13
+      ],
+      [
+        388,
+        256,
+        22,
+        -13
+      ],
+      [
+        384,
+        256,
+        21,
+        -12
+      ],
+      [
+        380,
+        256,
+        21,
+        -12
+      ],
+      [
+        376,
+        256,
+        21,
+        -12
+      ],
+      [
+        372,
+        256,
+        21,
+        -12
+      ],
+      [
+        368,
+        256,
+        21,
+        -12
+      ],
+      [
+        364,
+        256,
+        21,
+        -12
+      ],
+      [
+        360,
+        256,
+        21,
+        -12
+      ],
+      [
+        356,
+        256,
+        21,
+        -12
+      ],
+      [
+        352,
+        256,
+        21,
+        -11
+      ],
+      [
+        348,
+        256,
+        21,
+        -11
+      ],
+      [
+        344,
+        256,
+        21,
+        -11
+      ],
+      [
+        340,
+        256,
+        20,
+        -11
+      ],
+      [
+        336,
+        256,
+        20,
+        -11
+      ],
+      [
+        332,
+        256,
+        20,
+        -11
+      ],
+      [
+        328,
+        256,
+        20,
+        -11
+      ],
+      [
+        324,
+        256,
+        20,
+        -11
+      ],
+      [
+        320,
+        256,
+        20,
+        -10
+      ],
+      [
+        316,
+        256,
+        20,
+        -10
+      ],
+      [
+        312,
+        256,
+        20,
+        -10
+      ],
+      [
+        308,
+        256,
+        20,
+        -10
+      ],
+      [
+        304,
+        256,
+        20,
+        -10
+      ],
+      [
+        300,
+        256,
+        20,
+        -10
+      ],
+      [
+        296,
+        256,
+        19,
+        -10
+      ],
+      [
+        292,
+        256,
+        19,
+        -10
+      ],
+      [
+        288,
+        256,
+        19,
+        -9
+      ],
+      [
+        284,
+        256,
+        19,
+        -9
+      ],
+      [
+        280,
+        256,
+        19,
+        -9
+      ],
+      [
+        276,
+        256,
+        19,
+        -9
+      ],
+      [
+        272,
+        256,
+        19,
+        -9
+      ],
+      [
+        268,
+        256,
+        19,
+        -9
+      ],
+      [
+        264,
+        256,
+        19,
+        -9
+      ],
+      [
+        260,
+        256,
+        19,
+        -9
+      ],
+      [
+        256,
+        256,
+        18,
+        -8
+      ],
+      [
+        252,
+        256,
+        18,
+        -8
+      ],
+      [
+        248,
+        256,
+        18,
+        -8
+      ],
+      [
+        244,
+        256,
+        18,
+        -8
+      ],
+      [
+        240,
+        256,
+        18,
+        -8
+      ],
+      [
+        236,
+        256,
+        18,
+        -8
+      ],
+      [
+        232,
+        256,
+        18,
+        -8
+      ],
+      [
+        228,
+        256,
+        18,
+        -8
+      ],
+      [
+        224,
+        256,
+        18,
+        -7
+      ],
+      [
+        220,
+        256,
+        18,
+        -7
+      ],
+      [
+        216,
+        256,
+        18,
+        -7
+      ],
+      [
+        212,
+        256,
+        17,
+        -7
+      ],
+      [
+        208,
+        256,
+        17,
+        -7
+      ],
+      [
+        204,
+        256,
+        17,
+        -7
+      ],
+      [
+        200,
+        256,
+        17,
+        -7
+      ],
+      [
+        196,
+        256,
+        17,
+        -7
+      ],
+      [
+        192,
+        256,
+        17,
+        -6
+      ],
+      [
+        188,
+        256,
+        17,
+        -6
+      ],
+      [
+        184,
+        256,
+        17,
+        -6
+      ],
+      [
+        180,
+        256,
+        17,
+        -6
+      ],
+      [
+        176,
+        256,
+        17,
+        -6
+      ],
+      [
+        172,
+        256,
+        17,
+        -6
+      ],
+      [
+        168,
+        256,
+        16,
+        -6
+      ],
+      [
+        164,
+        256,
+        16,
+        -6
+      ],
+      [
+        160,
+        256,
+        16,
+        -5
+      ],
+      [
+        156,
+        256,
+        16,
+        -5
+      ],
+      [
+        152,
+        256,
+        16,
+        -5
+      ],
+      [
+        148,
+        256,
+        16,
+        -5
+      ],
+      [
+        144,
+        256,
+        16,
+        -5
+      ],
+      [
+        140,
+        256,
+        16,
+        -5
+      ],
+      [
+        136,
+        256,
+        16,
+        -5
+      ],
+      [
+        132,
+        256,
+        16,
+        -5
+      ],
+      [
+        128,
+        256,
+        15,
+        -4
+      ],
+      [
+        124,
+        256,
+        15,
+        -4
+      ],
+      [
+        120,
+        256,
+        15,
+        -4
+      ],
+      [
+        116,
+        256,
+        15,
+        -4
+      ],
+      [
+        112,
+        256,
+        15,
+        -4
+      ],
+      [
+        108,
+        256,
+        15,
+        -4
+      ],
+      [
+        104,
+        256,
+        15,
+        -4
+      ],
+      [
+        100,
+        256,
+        15,
+        -4
+      ],
+      [
+        96,
+        256,
+        15,
+        -3
+      ],
+      [
+        92,
+        256,
+        15,
+        -3
+      ],
+      [
+        88,
+        256,
+        15,
+        -3
+      ],
+      [
+        84,
+        256,
+        14,
+        -3
+      ],
+      [
+        80,
+        256,
+        14,
+        -3
+      ],
+      [
+        76,
+        256,
+        14,
+        -3
+      ],
+      [
+        72,
+        256,
+        14,
+        -3
+      ],
+      [
+        68,
+        256,
+        14,
+        -3
+      ],
+      [
+        64,
+        256,
+        14,
+        -2
+      ],
+      [
+        60,
+        256,
+        14,
+        -2
+      ],
+      [
+        56,
+        256,
+        14,
+        -2
+      ],
+      [
+        52,
+        256,
+        14,
+        -2
+      ],
+      [
+        48,
+        256,
+        14,
+        -2
+      ],
+      [
+        44,
+        256,
+        14,
+        -2
+      ],
+      [
+        40,
+        256,
+        13,
+        -2
+      ],
+      [
+        36,
+        256,
+        13,
+        -2
+      ],
+      [
+        32,
+        256,
+        13,
+        -1
+      ],
+      [
+        28,
+        256,
+        13,
+        -1
+      ],
+      [
+        24,
+        256,
+        13,
+        -1
+      ],
+      [
+        20,
+        256,
+        13,
+        -1
+      ],
+      [
+        16,
+        256,
+        13,
+        -1
+      ],
+      [
+        12,
+        256,
+        13,
+        -1
+      ],
+      [
+        8,
+        256,
+        13,
+        -1
+      ],
+      [
+        4,
+        256,
+        13,
+        -1
+      ],
+      [
+        0,
+        256,
+        12,
+        0
+      ],
+      [
+        -4,
+        256,
+        12,
+        0
+      ],
+      [
+        -8,
+        256,
+        12,
+        0
+      ],
+      [
+        -12,
+        256,
+        12,
+        0
+      ],
+      [
+        -16,
+        256,
+        12,
+        0
+      ],
+      [
+        -20,
+        256,
+        12,
+        0
+      ],
+      [
+        -24,
+        256,
+        12,
+        0
+      ],
+      [
+        -28,
+        256,
+        12,
+        0
+      ],
+      [
+        -32,
+        256,
+        12,
+        1
+      ],
+      [
+        -36,
+        256,
+        12,
+        1
+      ],
+      [
+        -40,
+        256,
+        12,
+        1
+      ],
+      [
+        -44,
+        256,
+        11,
+        1
+      ],
+      [
+        -48,
+        256,
+        11,
+        1
+      ],
+      [
+        -52,
+        256,
+        11,
+        1
+      ],
+      [
+        -56,
+        256,
+        11,
+        1
+      ],
+      [
+        -60,
+        256,
+        11,
+        1
+      ],
+      [
+        -64,
+        256,
+        11,
+        2
+      ],
+      [
+        -68,
+        256,
+        11,
+        2
+      ],
+      [
+        -72,
+        256,
+        11,
+        2
+      ],
+      [
+        -76,
+        256,
+        11,
+        2
+      ],
+      [
+        -80,
+        256,
+        11,
+        2
+      ],
+      [
+        -84,
+        256,
+        11,
+        2
+      ],
+      [
+        -88,
+        256,
+        10,
+        2
+      ],
+      [
+        -92,
+        256,
+        10,
+        2
+      ],
+      [
+        -96,
+        256,
+        10,
+        3
+      ],
+      [
+        -100,
+        256,
+        10,
+        3
+      ],
+      [
+        -104,
+        256,
+        10,
+        3
+      ],
+      [
+        -108,
+        256,
+        10,
+        3
+      ],
+      [
+        -112,
+        256,
+        10,
+        3
+      ],
+      [
+        -116,
+        256,
+        10,
+        3
+      ],
+      [
+        -120,
+        256,
+        10,
+        3
+      ],
+      [
+        -124,
+        256,
+        10,
+        3
+      ],
+      [
+        -128,
+        256,
+        9,
+        4
+      ],
+      [
+        -132,
+        256,
+        9,
+        4
+      ],
+      [
+        -136,
+        256,
+        9,
+        4
+      ],
+      [
+        -140,
+        256,
+        9,
+        4
+      ],
+      [
+        -144,
+        256,
+        9,
+        4
+      ],
+      [
+        -148,
+        256,
+        9,
+        4
+      ],
+      [
+        -152,
+        256,
+        9,
+        4
+      ],
+      [
+        -156,
+        256,
+        9,
+        4
+      ],
+      [
+        -160,
+        256,
+        9,
+        5
+      ],
+      [
+        -164,
+        256,
+        9,
+        5
+      ],
+      [
+        -168,
+        256,
+        9,
+        5
+      ],
+      [
+        -172,
+        256,
+        8,
+        5
+      ],
+      [
+        -176,
+        256,
+        8,
+        5
+      ],
+      [
+        -180,
+        256,
+        8,
+        5
+      ],
+      [
+        -184,
+        256,
+        8,
+        5
+      ],
+      [
+        -188,
+        256,
+        8,
+        5
+      ],
+      [
+        -192,
+        256,
+        8,
+        6
+      ],
+      [
+        -196,
+        256,
+        8,
+        6
+      ],
+      [
+        -200,
+        256,
+        8,
+        6
+      ],
+      [
+        -204,
+        256,
+        8,
+        6
+      ],
+      [
+        -208,
+        256,
+        8,
+        6
+      ],
+      [
+        -212,
+        256,
+        8,
+        6
+      ],
+      [
+        -216,
+        256,
+        7,
+        6
+      ],
+      [
+        -220,
+        256,
+        7,
+        6
+      ],
+      [
+        -224,
+        256,
+        7,
+        7
+      ],
+      [
+        -228,
+        256,
+        7,
+        7
+      ],
+      [
+        -232,
+        256,
+        7,
+        7
+      ],
+      [
+        -236,
+        256,
+        7,
+        7
+      ],
+      [
+        -240,
+        256,
+        7,
+        7
+      ],
+      [
+        -244,
+        256,
+        7,
+        7
+      ],
+      [
+        -248,
+        256,
+        7,
+        7
+      ],
+      [
+        -252,
+        256,
+        7,
+        7
+      ],
+      [
+        -256,
+        256,
+        6,
+        8
+      ],
+      [
+        -260,
+        256,
+        6,
+        8
+      ],
+      [
+        -264,
+        256,
+        6,
+        8
+      ],
+      [
+        -268,
+        256,
+        6,
+        8
+      ],
+      [
+        -272,
+        256,
+        6,
+        8
+      ],
+      [
+        -276,
+        256,
+        6,
+        8
+      ],
+      [
+        -280,
+        256,
+        6,
+        8
+      ],
+      [
+        -284,
+        256,
+        6,
+        8
+      ],
+      [
+        -288,
+        256,
+        6,
+        9
+      ],
+      [
+        -292,
+        256,
+        6,
+        9
+      ],
+      [
+        -296,
+        256,
+        6,
+        9
+      ],
+      [
+        -300,
+        256,
+        5,
+        9
+      ],
+      [
+        -304,
+        256,
+        5,
+        9
+      ],
+      [
+        -308,
+        256,
+        5,
+        9
+      ],
+      [
+        -312,
+        256,
+        5,
+        9
+      ],
+      [
+        -316,
+        256,
+        5,
+        9
+      ],
+      [
+        -320,
+        256,
+        5,
+        10
+      ],
+      [
+        -324,
+        256,
+        5,
+        10
+      ],
+      [
+        -328,
+        256,
+        5,
+        10
+      ],
+      [
+        -332,
+        256,
+        5,
+        10
+      ],
+      [
+        -336,
+        256,
+        5,
+        10
+      ],
+      [
+        -340,
+        256,
+        5,
+        10
+      ],
+      [
+        -344,
+        256,
+        4,
+        10
+      ],
+      [
+        -348,
+        256,
+        4,
+        10
+      ],
+      [
+        -352,
+        256,
+        4,
+        11
+      ],
+      [
+        -356,
+        256,
+        4,
+        11
+      ],
+      [
+        -360,
+        256,
+        4,
+        11
+      ],
+      [
+        -364,
+        256,
+        4,
+        11
+      ],
+      [
+        -368,
+        256,
+        4,
+        11
+      ],
+      [
+        -372,
+        256,
+        4,
+        11
+      ],
+      [
+        -376,
+        256,
+        4,
+        11
+      ],
+      [
+        -380,
+        256,
+        4,
+        11
+      ],
+      [
+        -384,
+        256,
+        3,
+        12
+      ],
+      [
+        -388,
+        256,
+        3,
+        12
+      ],
+      [
+        -392,
+        256,
+        3,
+        12
+      ],
+      [
+        -396,
+        256,
+        3,
+        12
+      ],
+      [
+        -400,
+        256,
+        3,
+        12
+      ],
+      [
+        -404,
+        256,
+        3,
+        12
+      ],
+      [
+        -408,
+        256,
+        3,
+        12
+      ],
+      [
+        -412,
+        256,
+        3,
+        12
+      ],
+      [
+        -416,
+        256,
+        3,
+        13
+      ],
+      [
+        -420,
+        256,
+        3,
+        13
+      ],
+      [
+        -424,
+        256,
+        3,
+        13
+      ],
+      [
+        -428,
+        256,
+        2,
+        13
+      ],
+      [
+        -432,
+        256,
+        2,
+        13
+      ],
+      [
+        -436,
+        256,
+        2,
+        13
+      ],
+      [
+        -440,
+        256,
+        2,
+        13
+      ],
+      [
+        -444,
+        256,
+        2,
+        13
+      ],
+      [
+        -448,
+        256,
+        2,
+        14
+      ],
+      [
+        -452,
+        256,
+        2,
+        14
+      ],
+      [
+        -456,
+        256,
+        2,
+        14
+      ],
+      [
+        -460,
+        256,
+        2,
+        14
+      ],
+      [
+        -464,
+        256,
+        2,
+        14
+      ],
+      [
+        -468,
+        256,
+        2,
+        14
+      ],
+      [
+        -472,
+        256,
+        1,
+        14
+      ],
+      [
+        -476,
+        256,
+        1,
+        14
+      ],
+      [
+        -480,
+        256,
+        1,
+        15
+      ],
+      [
+        -484,
+        256,
+        1,
+        15
+      ],
+      [
+        -488,
+        256,
+        1,
+        15
+      ],
+      [
+        -492,
+        256,
+        1,
+        15
+      ],
+      [
+        -496,
+        256,
+        1,
+        15
+      ],
+      [
+        -500,
+        256,
+        1,
+        15
+      ],
+      [
+        -504,
+        256,
+        1,
+        15
+      ],
+      [
+        -508,
+        256,
+        1,
+        15
+      ]
+    ]
+  },
+  "mutations": [
+    {
+      "class": "schema_version",
+      "id": "schema_version-00",
+      "op": "set",
+      "path": [
+        "schema_version"
+      ],
+      "value": "forged-schema-0"
+    },
+    {
+      "class": "schema_version",
+      "id": "schema_version-01",
+      "op": "set",
+      "path": [
+        "schema_version"
+      ],
+      "value": "forged-schema-1"
+    },
+    {
+      "class": "schema_version",
+      "id": "schema_version-02",
+      "op": "set",
+      "path": [
+        "schema_version"
+      ],
+      "value": "forged-schema-2"
+    },
+    {
+      "class": "schema_version",
+      "id": "schema_version-03",
+      "op": "set",
+      "path": [
+        "schema_version"
+      ],
+      "value": "forged-schema-3"
+    },
+    {
+      "class": "schema_version",
+      "id": "schema_version-04",
+      "op": "set",
+      "path": [
+        "schema_version"
+      ],
+      "value": "forged-schema-4"
+    },
+    {
+      "class": "schema_version",
+      "id": "schema_version-05",
+      "op": "set",
+      "path": [
+        "schema_version"
+      ],
+      "value": "forged-schema-5"
+    },
+    {
+      "class": "schema_version",
+      "id": "schema_version-06",
+      "op": "set",
+      "path": [
+        "schema_version"
+      ],
+      "value": "forged-schema-6"
+    },
+    {
+      "class": "schema_version",
+      "id": "schema_version-07",
+      "op": "set",
+      "path": [
+        "schema_version"
+      ],
+      "value": "forged-schema-7"
+    },
+    {
+      "class": "schema_version",
+      "id": "schema_version-08",
+      "op": "set",
+      "path": [
+        "schema_version"
+      ],
+      "value": "forged-schema-8"
+    },
+    {
+      "class": "schema_version",
+      "id": "schema_version-09",
+      "op": "set",
+      "path": [
+        "schema_version"
+      ],
+      "value": "forged-schema-9"
+    },
+    {
+      "class": "schema_version",
+      "id": "schema_version-10",
+      "op": "set",
+      "path": [
+        "schema_version"
+      ],
+      "value": "forged-schema-10"
+    },
+    {
+      "class": "schema_version",
+      "id": "schema_version-11",
+      "op": "set",
+      "path": [
+        "schema_version"
+      ],
+      "value": "forged-schema-11"
+    },
+    {
+      "amount": 1,
+      "class": "input_quaternion",
+      "id": "input_quaternion-00",
+      "op": "increment",
+      "path": [
+        "inputs",
+        "quaternions",
+        0,
+        0
+      ]
+    },
+    {
+      "amount": 2,
+      "class": "input_quaternion",
+      "id": "input_quaternion-01",
+      "op": "increment",
+      "path": [
+        "inputs",
+        "quaternions",
+        1,
+        1
+      ]
+    },
+    {
+      "amount": 3,
+      "class": "input_quaternion",
+      "id": "input_quaternion-02",
+      "op": "increment",
+      "path": [
+        "inputs",
+        "quaternions",
+        2,
+        2
+      ]
+    },
+    {
+      "amount": 1,
+      "class": "input_quaternion",
+      "id": "input_quaternion-03",
+      "op": "increment",
+      "path": [
+        "inputs",
+        "quaternions",
+        3,
+        3
+      ]
+    },
+    {
+      "amount": 2,
+      "class": "input_quaternion",
+      "id": "input_quaternion-04",
+      "op": "increment",
+      "path": [
+        "inputs",
+        "quaternions",
+        4,
+        0
+      ]
+    },
+    {
+      "amount": 3,
+      "class": "input_quaternion",
+      "id": "input_quaternion-05",
+      "op": "increment",
+      "path": [
+        "inputs",
+        "quaternions",
+        5,
+        1
+      ]
+    },
+    {
+      "amount": 1,
+      "class": "input_quaternion",
+      "id": "input_quaternion-06",
+      "op": "increment",
+      "path": [
+        "inputs",
+        "quaternions",
+        6,
+        2
+      ]
+    },
+    {
+      "amount": 2,
+      "class": "input_quaternion",
+      "id": "input_quaternion-07",
+      "op": "increment",
+      "path": [
+        "inputs",
+        "quaternions",
+        7,
+        3
+      ]
+    },
+    {
+      "amount": 3,
+      "class": "input_quaternion",
+      "id": "input_quaternion-08",
+      "op": "increment",
+      "path": [
+        "inputs",
+        "quaternions",
+        0,
+        0
+      ]
+    },
+    {
+      "amount": 1,
+      "class": "input_quaternion",
+      "id": "input_quaternion-09",
+      "op": "increment",
+      "path": [
+        "inputs",
+        "quaternions",
+        1,
+        1
+      ]
+    },
+    {
+      "amount": 2,
+      "class": "input_quaternion",
+      "id": "input_quaternion-10",
+      "op": "increment",
+      "path": [
+        "inputs",
+        "quaternions",
+        2,
+        2
+      ]
+    },
+    {
+      "amount": 3,
+      "class": "input_quaternion",
+      "id": "input_quaternion-11",
+      "op": "increment",
+      "path": [
+        "inputs",
+        "quaternions",
+        3,
+        3
+      ]
+    },
+    {
+      "amount": -1,
+      "class": "composition_input",
+      "id": "composition_input-00",
+      "op": "increment",
+      "path": [
+        "inputs",
+        "composition_pairs",
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "amount": -2,
+      "class": "composition_input",
+      "id": "composition_input-01",
+      "op": "increment",
+      "path": [
+        "inputs",
+        "composition_pairs",
+        1,
+        1,
+        2
+      ]
+    },
+    {
+      "amount": -1,
+      "class": "composition_input",
+      "id": "composition_input-02",
+      "op": "increment",
+      "path": [
+        "inputs",
+        "composition_pairs",
+        2,
+        0,
+        3
+      ]
+    },
+    {
+      "amount": -2,
+      "class": "composition_input",
+      "id": "composition_input-03",
+      "op": "increment",
+      "path": [
+        "inputs",
+        "composition_pairs",
+        3,
+        1,
+        0
+      ]
+    },
+    {
+      "amount": -1,
+      "class": "composition_input",
+      "id": "composition_input-04",
+      "op": "increment",
+      "path": [
+        "inputs",
+        "composition_pairs",
+        4,
+        0,
+        1
+      ]
+    },
+    {
+      "amount": -2,
+      "class": "composition_input",
+      "id": "composition_input-05",
+      "op": "increment",
+      "path": [
+        "inputs",
+        "composition_pairs",
+        5,
+        1,
+        2
+      ]
+    },
+    {
+      "amount": -1,
+      "class": "composition_input",
+      "id": "composition_input-06",
+      "op": "increment",
+      "path": [
+        "inputs",
+        "composition_pairs",
+        0,
+        0,
+        3
+      ]
+    },
+    {
+      "amount": -2,
+      "class": "composition_input",
+      "id": "composition_input-07",
+      "op": "increment",
+      "path": [
+        "inputs",
+        "composition_pairs",
+        1,
+        1,
+        0
+      ]
+    },
+    {
+      "amount": -1,
+      "class": "composition_input",
+      "id": "composition_input-08",
+      "op": "increment",
+      "path": [
+        "inputs",
+        "composition_pairs",
+        2,
+        0,
+        1
+      ]
+    },
+    {
+      "amount": -2,
+      "class": "composition_input",
+      "id": "composition_input-09",
+      "op": "increment",
+      "path": [
+        "inputs",
+        "composition_pairs",
+        3,
+        1,
+        2
+      ]
+    },
+    {
+      "amount": -1,
+      "class": "composition_input",
+      "id": "composition_input-10",
+      "op": "increment",
+      "path": [
+        "inputs",
+        "composition_pairs",
+        4,
+        0,
+        3
+      ]
+    },
+    {
+      "amount": -2,
+      "class": "composition_input",
+      "id": "composition_input-11",
+      "op": "increment",
+      "path": [
+        "inputs",
+        "composition_pairs",
+        5,
+        1,
+        0
+      ]
+    },
+    {
+      "amount": 1,
+      "class": "trajectory_input",
+      "id": "trajectory_input-00",
+      "op": "increment",
+      "path": [
+        "inputs",
+        "trajectory",
+        3,
+        0
+      ]
+    },
+    {
+      "amount": 1,
+      "class": "trajectory_input",
+      "id": "trajectory_input-01",
+      "op": "increment",
+      "path": [
+        "inputs",
+        "trajectory",
+        20,
+        1
+      ]
+    },
+    {
+      "amount": 1,
+      "class": "trajectory_input",
+      "id": "trajectory_input-02",
+      "op": "increment",
+      "path": [
+        "inputs",
+        "trajectory",
+        37,
+        2
+      ]
+    },
+    {
+      "amount": 1,
+      "class": "trajectory_input",
+      "id": "trajectory_input-03",
+      "op": "increment",
+      "path": [
+        "inputs",
+        "trajectory",
+        54,
+        3
+      ]
+    },
+    {
+      "amount": 1,
+      "class": "trajectory_input",
+      "id": "trajectory_input-04",
+      "op": "increment",
+      "path": [
+        "inputs",
+        "trajectory",
+        71,
+        0
+      ]
+    },
+    {
+      "amount": 1,
+      "class": "trajectory_input",
+      "id": "trajectory_input-05",
+      "op": "increment",
+      "path": [
+        "inputs",
+        "trajectory",
+        88,
+        1
+      ]
+    },
+    {
+      "amount": 1,
+      "class": "trajectory_input",
+      "id": "trajectory_input-06",
+      "op": "increment",
+      "path": [
+        "inputs",
+        "trajectory",
+        105,
+        2
+      ]
+    },
+    {
+      "amount": 1,
+      "class": "trajectory_input",
+      "id": "trajectory_input-07",
+      "op": "increment",
+      "path": [
+        "inputs",
+        "trajectory",
+        122,
+        3
+      ]
+    },
+    {
+      "amount": 1,
+      "class": "trajectory_input",
+      "id": "trajectory_input-08",
+      "op": "increment",
+      "path": [
+        "inputs",
+        "trajectory",
+        139,
+        0
+      ]
+    },
+    {
+      "amount": 1,
+      "class": "trajectory_input",
+      "id": "trajectory_input-09",
+      "op": "increment",
+      "path": [
+        "inputs",
+        "trajectory",
+        156,
+        1
+      ]
+    },
+    {
+      "amount": 1,
+      "class": "trajectory_input",
+      "id": "trajectory_input-10",
+      "op": "increment",
+      "path": [
+        "inputs",
+        "trajectory",
+        173,
+        2
+      ]
+    },
+    {
+      "amount": 1,
+      "class": "trajectory_input",
+      "id": "trajectory_input-11",
+      "op": "increment",
+      "path": [
+        "inputs",
+        "trajectory",
+        190,
+        3
+      ]
+    },
+    {
+      "amount": 1,
+      "class": "blowup_parameter",
+      "id": "blowup_parameter-00",
+      "op": "increment",
+      "path": [
+        "inputs",
+        "blowup",
+        "k_min"
+      ]
+    },
+    {
+      "amount": 2,
+      "class": "blowup_parameter",
+      "id": "blowup_parameter-01",
+      "op": "increment",
+      "path": [
+        "inputs",
+        "blowup",
+        "k_max"
+      ]
+    },
+    {
+      "amount": 1,
+      "class": "blowup_parameter",
+      "id": "blowup_parameter-02",
+      "op": "increment",
+      "path": [
+        "inputs",
+        "blowup",
+        "volatile_k"
+      ]
+    },
+    {
+      "amount": 2,
+      "class": "blowup_parameter",
+      "id": "blowup_parameter-03",
+      "op": "increment",
+      "path": [
+        "inputs",
+        "blowup",
+        "k_min"
+      ]
+    },
+    {
+      "amount": 1,
+      "class": "blowup_parameter",
+      "id": "blowup_parameter-04",
+      "op": "increment",
+      "path": [
+        "inputs",
+        "blowup",
+        "k_max"
+      ]
+    },
+    {
+      "amount": 2,
+      "class": "blowup_parameter",
+      "id": "blowup_parameter-05",
+      "op": "increment",
+      "path": [
+        "inputs",
+        "blowup",
+        "volatile_k"
+      ]
+    },
+    {
+      "amount": 1,
+      "class": "blowup_parameter",
+      "id": "blowup_parameter-06",
+      "op": "increment",
+      "path": [
+        "inputs",
+        "blowup",
+        "k_min"
+      ]
+    },
+    {
+      "amount": 2,
+      "class": "blowup_parameter",
+      "id": "blowup_parameter-07",
+      "op": "increment",
+      "path": [
+        "inputs",
+        "blowup",
+        "k_max"
+      ]
+    },
+    {
+      "amount": 1,
+      "class": "blowup_parameter",
+      "id": "blowup_parameter-08",
+      "op": "increment",
+      "path": [
+        "inputs",
+        "blowup",
+        "volatile_k"
+      ]
+    },
+    {
+      "amount": 2,
+      "class": "blowup_parameter",
+      "id": "blowup_parameter-09",
+      "op": "increment",
+      "path": [
+        "inputs",
+        "blowup",
+        "k_min"
+      ]
+    },
+    {
+      "amount": 1,
+      "class": "blowup_parameter",
+      "id": "blowup_parameter-10",
+      "op": "increment",
+      "path": [
+        "inputs",
+        "blowup",
+        "k_max"
+      ]
+    },
+    {
+      "amount": 2,
+      "class": "blowup_parameter",
+      "id": "blowup_parameter-11",
+      "op": "increment",
+      "path": [
+        "inputs",
+        "blowup",
+        "volatile_k"
+      ]
+    },
+    {
+      "amount": 1,
+      "class": "result_scalar",
+      "id": "result_scalar-00",
+      "op": "increment",
+      "path": [
+        "results",
+        "orthogonality_entry_checks"
+      ]
+    },
+    {
+      "amount": -1,
+      "class": "result_scalar",
+      "id": "result_scalar-01",
+      "op": "increment",
+      "path": [
+        "results",
+        "pigeonhole_cases"
+      ]
+    },
+    {
+      "amount": 1,
+      "class": "result_scalar",
+      "id": "result_scalar-02",
+      "op": "increment",
+      "path": [
+        "results",
+        "binary64_scalar_loss_den"
+      ]
+    },
+    {
+      "amount": -1,
+      "class": "result_scalar",
+      "id": "result_scalar-03",
+      "op": "increment",
+      "path": [
+        "results",
+        "active_chart_matrix_checks"
+      ]
+    },
+    {
+      "amount": 1,
+      "class": "result_scalar",
+      "id": "result_scalar-04",
+      "op": "increment",
+      "path": [
+        "results",
+        "chatter_events"
+      ]
+    },
+    {
+      "amount": -1,
+      "class": "result_scalar",
+      "id": "result_scalar-05",
+      "op": "increment",
+      "path": [
+        "results",
+        "cayley_equation_entry_checks"
+      ]
+    },
+    {
+      "amount": 1,
+      "class": "result_scalar",
+      "id": "result_scalar-06",
+      "op": "increment",
+      "path": [
+        "results",
+        "antipodal_exact_zero_defects"
+      ]
+    },
+    {
+      "amount": -1,
+      "class": "result_scalar",
+      "id": "result_scalar-07",
+      "op": "increment",
+      "path": [
+        "results",
+        "trajectory_steps"
+      ]
+    },
+    {
+      "amount": 1,
+      "class": "result_scalar",
+      "id": "result_scalar-08",
+      "op": "increment",
+      "path": [
+        "results",
+        "max_active_rodrigues_sq_den"
+      ]
+    },
+    {
+      "amount": -1,
+      "class": "result_scalar",
+      "id": "result_scalar-09",
+      "op": "increment",
+      "path": [
+        "results",
+        "quaternion_cases"
+      ]
+    },
+    {
+      "amount": 1,
+      "class": "result_scalar",
+      "id": "result_scalar-10",
+      "op": "increment",
+      "path": [
+        "results",
+        "composition_entry_checks"
+      ]
+    },
+    {
+      "amount": -1,
+      "class": "result_scalar",
+      "id": "result_scalar-11",
+      "op": "increment",
+      "path": [
+        "results",
+        "binary64_scalar_loss_num"
+      ]
+    },
+    {
+      "class": "result_forgery",
+      "id": "result_forgery-00",
+      "op": "set",
+      "path": [
+        "results",
+        "determinant_checks"
+      ],
+      "value": 10
+    },
+    {
+      "class": "result_forgery",
+      "id": "result_forgery-01",
+      "op": "set",
+      "path": [
+        "results",
+        "hinged_norm_bound_violations"
+      ],
+      "value": 3
+    },
+    {
+      "class": "result_forgery",
+      "id": "result_forgery-02",
+      "op": "set",
+      "path": [
+        "results",
+        "active_chart_matrix_checks"
+      ],
+      "value": 260
+    },
+    {
+      "class": "result_forgery",
+      "id": "result_forgery-03",
+      "op": "set",
+      "path": [
+        "results",
+        "quaternion_cases"
+      ],
+      "value": 13
+    },
+    {
+      "class": "result_forgery",
+      "id": "result_forgery-04",
+      "op": "set",
+      "path": [
+        "results",
+        "antipodal_cases"
+      ],
+      "value": 22
+    },
+    {
+      "class": "result_forgery",
+      "id": "result_forgery-05",
+      "op": "set",
+      "path": [
+        "results",
+        "chart0_steps"
+      ],
+      "value": 88
+    },
+    {
+      "class": "result_forgery",
+      "id": "result_forgery-06",
+      "op": "set",
+      "path": [
+        "results",
+        "chatter_events"
+      ],
+      "value": 8
+    },
+    {
+      "class": "result_forgery",
+      "id": "result_forgery-07",
+      "op": "set",
+      "path": [
+        "results",
+        "composition_entry_checks"
+      ],
+      "value": 63
+    },
+    {
+      "class": "result_forgery",
+      "id": "result_forgery-08",
+      "op": "set",
+      "path": [
+        "results",
+        "binary64_volatile_k"
+      ],
+      "value": 38
+    },
+    {
+      "class": "result_forgery",
+      "id": "result_forgery-09",
+      "op": "set",
+      "path": [
+        "results",
+        "handoffs"
+      ],
+      "value": 13
+    },
+    {
+      "class": "result_forgery",
+      "id": "result_forgery-10",
+      "op": "set",
+      "path": [
+        "results",
+        "cayley_equation_entry_checks"
+      ],
+      "value": 84
+    },
+    {
+      "class": "result_forgery",
+      "id": "result_forgery-11",
+      "op": "set",
+      "path": [
+        "results",
+        "binary64_scalar_loss_num"
+      ],
+      "value": 14
+    },
+    {
+      "class": "semantic_invariant",
+      "id": "semantic_invariant-00",
+      "op": "rehash_set",
+      "path": [
+        "inputs",
+        "trajectory",
+        128
+      ],
+      "value": [
+        0,
+        0,
+        256,
+        0
+      ]
+    },
+    {
+      "class": "semantic_invariant",
+      "id": "semantic_invariant-01",
+      "op": "rehash_set",
+      "path": [
+        "inputs",
+        "trajectory",
+        128
+      ],
+      "value": [
+        0,
+        0,
+        0,
+        256
+      ]
+    },
+    {
+      "class": "semantic_invariant",
+      "id": "semantic_invariant-02",
+      "op": "rehash_set",
+      "path": [
+        "inputs",
+        "trajectory",
+        100
+      ],
+      "value": [
+        0,
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "class": "semantic_invariant",
+      "id": "semantic_invariant-03",
+      "op": "rehash_set",
+      "path": [
+        "inputs",
+        "trajectory",
+        200
+      ],
+      "value": [
+        0,
+        0,
+        -5,
+        12
+      ]
+    },
+    {
+      "class": "semantic_invariant",
+      "id": "semantic_invariant-04",
+      "op": "rehash_set",
+      "path": [
+        "inputs",
+        "trajectory",
+        65
+      ],
+      "value": [
+        512,
+        256,
+        18,
+        -8
+      ]
+    },
+    {
+      "class": "semantic_invariant",
+      "id": "semantic_invariant-05",
+      "op": "rehash_set",
+      "path": [
+        "inputs",
+        "trajectory",
+        240
+      ],
+      "value": [
+        0,
+        256,
+        2,
+        13
+      ]
+    },
+    {
+      "class": "semantic_invariant",
+      "id": "semantic_invariant-06",
+      "op": "rehash_set",
+      "path": [
+        "inputs",
+        "trajectory",
+        0
+      ],
+      "value": [
+        0,
+        256,
+        24,
+        -16
+      ]
+    },
+    {
+      "class": "semantic_invariant",
+      "id": "semantic_invariant-07",
+      "op": "rehash_set",
+      "path": [
+        "inputs",
+        "trajectory",
+        100
+      ],
+      "value": [
+        10,
+        10,
+        100,
+        100
+      ]
+    },
+    {
+      "class": "semantic_invariant",
+      "id": "semantic_invariant-08",
+      "op": "rehash_set",
+      "path": [
+        "inputs",
+        "quaternions",
+        0
+      ],
+      "value": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "class": "semantic_invariant",
+      "id": "semantic_invariant-09",
+      "op": "rehash_set",
+      "path": [
+        "inputs",
+        "composition_pairs",
+        0,
+        0
+      ],
+      "value": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "class": "semantic_invariant",
+      "id": "semantic_invariant-10",
+      "op": "rehash_set",
+      "path": [
+        "inputs",
+        "trajectory",
+        10
+      ],
+      "value": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "class": "semantic_invariant",
+      "id": "semantic_invariant-11",
+      "op": "rehash_set",
+      "path": [
+        "inputs",
+        "quaternions",
+        1
+      ],
+      "value": [
+        1000001,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "results": {
+    "active_chart_matrix_checks": 256,
+    "antipodal_cases": 16,
+    "antipodal_exact_zero_defects": 16,
+    "binary64_scalar_loss_den": 1,
+    "binary64_scalar_loss_num": 1,
+    "binary64_volatile_k": 28,
+    "cayley_equation_entry_checks": 72,
+    "chart0_steps": 81,
+    "chart1_steps": 175,
+    "chatter_events": 0,
+    "composition_entry_checks": 54,
+    "composition_pairs": 6,
+    "continuity_checks": 2,
+    "determinant_checks": 8,
+    "handoffs": 2,
+    "hinged_norm_bound_violations": 0,
+    "inputs_sha256": "63599085d7c96afc97823f9ed835c78f4c7cedaa502ecd0ba1b79f701c8395ed",
+    "max_active_rodrigues_sq_den": 65536,
+    "max_active_rodrigues_sq_num": 193773,
+    "orthogonality_entry_checks": 72,
+    "pigeonhole_cases": 8,
+    "quaternion_cases": 8,
+    "singular_steps": 0,
+    "trajectory_steps": 256
+  },
+  "schema_version": "cayley_atlas.v1"
+}
