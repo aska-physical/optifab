@@ -1,0 +1,61 @@
+{
+  "schema_version": "biruni-morse-exact-cert-receipt-v1",
+  "study": "biruni-morse-exact-cert",
+  "verification_sha256": "c1ee51cf7db05fc308c999a5eaf36a68677fa8a535f2363c27ebc01cf9a19099",
+  "certificate_file": "certificate.json",
+  "python_parity": {
+    "modes": ["-I -B", "-I -O -B", "-I -B -W error"],
+    "byte_identical": true,
+    "stderr_bytes": 0,
+    "bare_assert_count": 0,
+    "stdlib_only": true
+  },
+  "c11_oracle_parity": {
+    "o3_flags": "-std=c11 -O3 -Wall -Wextra -Werror -pedantic",
+    "asan_ubsan_flags": "-std=c11 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -Wall -Wextra -Werror -pedantic",
+    "o3_byte_identical_to_python": true,
+    "asan_ubsan_byte_identical_to_python": true,
+    "compiler_warnings": 0,
+    "sanitizer_findings": 0,
+    "stderr_bytes": 0
+  },
+  "mutation_suite": {
+    "json_mutants_total": 28,
+    "json_mutants_killed_python_3mode": 28,
+    "json_mutants_killed_c11_o3": 28,
+    "json_mutants_killed_c11_asan_ubsan": 28,
+    "api_guard_checks_passed": 10,
+    "api_guard_checks_total": 10
+  },
+  "lean_formalization": {
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "imports": ["Init"],
+    "modules": {
+      "BiruniMorse.Arith": 208,
+      "BiruniMorse.Biruni": 46,
+      "BiruniMorse.Sylvester": 85
+    },
+    "public_theorems_total": 339,
+    "axioms_used": [],
+    "forbidden_tokens": 0,
+    "leanchecker_fresh_rc": 0
+  },
+  "empirical_summary": {
+    "pose_cases": 15,
+    "pose_float64_raw_discrepancies": 4,
+    "pose_float64_tol1e12_discrepancies": 7,
+    "box_cases": 5,
+    "box_certified": 3,
+    "box_undecided": 2,
+    "null_cases": 60,
+    "null_sylvester_invariance_ok": 60,
+    "null_float64_raw_discrepancies": 16,
+    "null_float64_tol1e12_discrepancies": 14,
+    "biruni_1d_cases": 100,
+    "biruni_2d_cases": 100,
+    "biruni_3d_cases": 40,
+    "optics_cavity_symmetry_break_verified": true,
+    "python_exact_wall_us": 218629,
+    "python_float64_wall_us": 17628
+  }
+}

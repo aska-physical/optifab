@@ -59,6 +59,11 @@ The [two-campus dispatch study](studies/campus-dispatch/README.md) extends findi
 explicit, hypothetical site-dependent cooling cost. It computes a 24-hour schedule, checks an exact
 energy bound and shows why some workloads fail even when daily cooling capacity looks sufficient.
 
+The [exact rational Morse inertia and al-Bīrūnī shadow-flip study](studies/biruni-morse-exact-cert/README.md)
+certifies near-singular hexapod mount stiffness inertia over $\mathbb{Q}$ and proves the rational
+isomorphism between al-Bīrūnī's two-shadow involution and stereographic pole flips across Python,
+C11, and zero-axiom Lean 4.
+
 ## The contract between plant and workload
 
 The findings add up to an interface. A scheduler that places work on this campus should respect four things,
