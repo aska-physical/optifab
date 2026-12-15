@@ -1,0 +1,9 @@
+name = "f1-hypercar-operators-v1"
+version = "0.1.0"
+defaultTargets = ["F1HypercarOperators", "VerifyAxioms"]
+
+[[lean_lib]]
+name = "F1HypercarOperators"
+
+[[lean_lib]]
+name = "VerifyAxioms"
