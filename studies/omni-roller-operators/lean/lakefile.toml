@@ -1,0 +1,9 @@
+name = "omni-roller-operators-v1"
+version = "0.1.0"
+defaultTargets = ["OmniRollerOperators", "VerifyAxioms"]
+
+[[lean_lib]]
+name = "OmniRollerOperators"
+
+[[lean_lib]]
+name = "VerifyAxioms"
