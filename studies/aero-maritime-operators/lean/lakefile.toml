@@ -1,0 +1,9 @@
+name = "aero-maritime-operators"
+version = "0.1.0"
+defaultTargets = ["AeroMaritimeOperators", "VerifyAxioms"]
+
+[[lean_lib]]
+name = "AeroMaritimeOperators"
+
+[[lean_lib]]
+name = "VerifyAxioms"
