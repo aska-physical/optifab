@@ -1,0 +1,80 @@
+{
+  "checks": 729,
+  "failures": 0,
+  "ssh": [
+    {
+      "gap": "2",
+      "phase": "topological",
+      "ratio": "-1/2",
+      "right_residual": "-1/8",
+      "squared_norm": "4/3",
+      "t1": "1",
+      "t2": "2"
+    },
+    {
+      "gap": "0",
+      "phase": "boundary",
+      "ratio": "-1",
+      "right_residual": "-1",
+      "squared_norm": "unbounded",
+      "t1": "1",
+      "t2": "1"
+    },
+    {
+      "gap": "2",
+      "phase": "trivial",
+      "ratio": "-2",
+      "right_residual": "-16",
+      "squared_norm": "unbounded",
+      "t1": "2",
+      "t2": "1"
+    },
+    {
+      "gap": "8/3",
+      "phase": "perturbed",
+      "ratio": "-3/7",
+      "right_residual": "-27/343",
+      "squared_norm": "49/40",
+      "t1": "1",
+      "t2": "7/3"
+    }
+  ],
+  "transfer": [
+    {
+      "delta": "-7/4",
+      "trace": "3/2",
+      "x": "1",
+      "y": "-1/2"
+    },
+    {
+      "delta": "5",
+      "trace": "3",
+      "x": "1",
+      "y": "1"
+    },
+    {
+      "delta": "0",
+      "trace": "2",
+      "x": "1",
+      "y": "0"
+    },
+    {
+      "delta": "12",
+      "trace": "4",
+      "x": "2",
+      "y": "1"
+    },
+    {
+      "delta": "0",
+      "trace": "-2",
+      "x": "1",
+      "y": "-4"
+    },
+    {
+      "delta": "5",
+      "trace": "-3",
+      "x": "1",
+      "y": "-5"
+    }
+  ]
+}
