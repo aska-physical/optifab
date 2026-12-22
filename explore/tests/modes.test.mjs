@@ -1,0 +1,48 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import F from '../data/facts.js';
+import * as M from '../js/models/test.js';
+
+const near = (a, b, tol) => assert.ok(Math.abs(a - b) <= tol, `${a} is not within ${tol} of ${b}`);
+const f1 = F.frame.domain_1_funicular_radiative_roof, f2 = F.frame.domain_2_vibro_thermal_sandwich_wall, f4 = F.frame.domain_4_top_down_seismic_cellular_frame, f5 = F.frame.domain_5_6_three_tier_tes_and_closed_loop_cooling;
+const cas = F.floors.funicular_cassette_9mx3m_313psf, margin = (n) => F.campus.margins.vector.find((v) => v.limit_state === n);
+
+test('the job: counts, warming energy and weights', () => {
+  const j = M.job(F);
+  assert.equal(j.pans, 93); assert.equal(j.trucks, 4); assert.equal(j.panWarmth_kWh, 8.712);
+  near(j.panWarmth_kWh / M.PAN, cas.joule_activation_energy_kWh_m2, 5e-5); near(j.floorWarmth_kWh, 806.75, 0.01);
+  near((1 - j.concrete_m3 / j.otherConcrete_m3) * 100, cas.concrete_volume_reduction_vs_310mm_pt_pct, 0.01);
+  near((1 - j.panel_t / j.otherPanel_t) * 100, f2['mass_reduction_vs_368kg_tiltup_pct'], 0.01); near(j.arch_t, 15.79, 0.01);
+});
+test('the comparison masses used for the ordinary building are the certificate’s', () => {
+  near((1 - f1.dead_mass_kg_m2 / M.OTHER_ROOF) * 100, f1.mass_reduction_vs_460kg_ballasted_roof_pct, 0.01);
+  near((1 - cas.dead_mass_kg_m2 / M.OTHER_FLOOR) * 100, cas.dead_mass_reduction_vs_744kg_pt_pct, 0.01);
+  near((M.PLAN * (M.OTHER_FLOOR + M.OTHER_ROOF) + 200 * 14.4 * M.OTHER_WALL) / 1000, f4.conv_structural_dead_mass_tonnes, 0.05);
+});
+test('tornado: suction, factored uplift and share of the tie-downs', () => {
+  const t = M.tornado(F), m = margin('roof_tornado_uplift_factored');
+  near(t.suction_kPa, 6.2, 5e-4); near(t.factored, m.demand, 1e-6); near(t.share, m.utilisation, 1e-5); assert.ok(t.ballastNet > 0); near(t.ballastNet, 154.1, 0.2);
+});
+test('earthquake: drift and base push', () => {
+  const q = M.quake(F); near(q.ours, margin('storey_drift').demand, 1e-9); assert.ok(q.ours < q.limit && q.other > q.limit);
+  near((1 - q.push / q.otherPush) * 100, f4.seismic_base_shear_reduction_pct, 1e-6); near(q.lean_mm, 30.7, 0.05);
+});
+test('heat wave: the limit on the heat sink', () => {
+  const s = F.campus.plant.second_law; near(M.warmestSink(0.62), f5.T_recooling_max_for_design_cop_C, 0.005);
+  for (const [t, c] of Object.entries(s.reversible_COP_by_recooling_C.chilled_18C)) near(M.copLimit(+t), c, 5e-4);
+  assert.ok(M.copLimit(42) < f5.cop_ads_design); near(M.copLimit(42), 0.586, 5e-4);
+});
+test('column heads: even load holds, one-sided load does not', () => {
+  const c = M.columnHead(F), p = F.floors.aci318_punching_collar_313psf;
+  near(c.ours, p.funi_floor_with_collar.utilization_active_collar, 5e-5); near(c.oneSide, F.since.find((s) => s.id === 'collar_pattern_load').since.utilisation, 5e-5);
+  assert.ok(c.oneSide > 1 && c.ours < 1 && c.other > 2.7 && c.other < 2.8);
+});
+test('side by side agrees with the certificates', () => {
+  const v = M.versus(F);
+  near(v.height.other, 14.4, 1e-9); near((1 - v.weight.ours / v.weight.other) * 100, f4.structural_dead_mass_reduction_pct, 0.005);
+  near((1 - v.power.ours / v.power.other) * 100, f5.cooling_electricity_reduction_pct, 0.01); near(v.power.other - v.power.ours, F.campus.plant.substation.freed_utility_power_MW, 0.001);
+  near(v.water.other, 432000, 0.5); near(-10 * Math.log10(v.noise.energy), f2.hall_reverberant_noise_reduction_dBA, 1e-9);
+  near((1 - v.carbon.ours / v.carbon.other) * 100, F.floors.embodied_carbon_and_eis_leak_twin.ai_datacenter_carbon_reduction_pct, 0.005);
+  near(v.cold.ours * v.cold.oursTank / v.cold.otherTank, v.cold.other, 0.005); near(v.roofDepth.other, 2.4, 1e-9);
+});
+test('a cone of the asked volume', () => { const r = M.coneRadius(775); near((Math.PI * r * r * 0.62 * r) / 3, 775, 1e-6); });
