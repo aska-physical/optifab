@@ -217,6 +217,7 @@ th{font-weight:600;color:var(--ink-2)}td{font-variant-numeric:tabular-nums}
 #inside .more{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 22px;padding-top:14px;border-top:1px solid var(--line)}
 #toast{position:fixed;left:50%;top:76px;translate:-50% 0;padding:10px 18px;border-radius:9px;background:var(--ink);color:var(--paper);font-weight:600;box-shadow:var(--shadow);opacity:0;transition:opacity .25s;pointer-events:none;max-width:calc(100vw - 32px)}
 #toast.on{opacity:1}
+@media (min-width:761px){body.panelled #toast{left:calc(50% + 210px);max-width:calc(100vw - 460px)}}
 
 /* ------------------------------------------------------------ small screens */
 @media (max-width:1240px){body.panelled #dock button{min-width:52px;padding:12px 10px}body.panelled #dock button span{display:none}}
@@ -232,7 +233,8 @@ th{font-weight:600;color:var(--ink-2)}td{font-variant-numeric:tabular-nums}
   #panel .head{padding:12px 8px 8px 16px}#panel h2{font-size:24px}
   #panel .body{padding:0 16px 18px}.try{margin-inline:-16px;padding-inline:16px}
   body.panelled #dock{display:none}
-  #toast{top:auto;bottom:max(14px,env(safe-area-inset-bottom))}
+  #toast{top:auto;bottom:max(14px,env(safe-area-inset-bottom));font-size:14px;padding:7px 14px;white-space:nowrap}
+  body.panelled #toast{bottom:calc(56dvh + 8px)}
   #dock{left:0;right:0;bottom:0;translate:none;max-width:none;border-radius:14px 14px 0 0;justify-content:safe center;padding:5px 6px max(5px,env(safe-area-inset-bottom))}
   #dock{gap:0}#dock button{flex:1 1 0;min-width:44px;align-content:start;padding:7px 2px 6px;font-size:13px;white-space:normal;text-align:center}
   .pin>div{font-size:14px}

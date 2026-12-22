@@ -49,7 +49,7 @@ export function heat(t, out = new THREE.Color()) {
 }
 
 // ------------------------------------------------------------------- shapes
-function asMat(m) { return m?.isMaterial ? m : mat(m); }
+function asMat(m) { return m?.isMaterial || Array.isArray(m) ? m : mat(m); }
 function mesh(g, m, x, y, z, shadow = true) {
   const o = new THREE.Mesh(g, asMat(m));
   o.position.set(x, y, z);
@@ -113,7 +113,7 @@ export function arrow(a, b, m = 'hot', r = 0.08) {
 export function many(geo, m, n, place) {
   const o = new THREE.InstancedMesh(geo, asMat(m), n), d = new THREE.Object3D();
   for (let i = 0; i < n; i++) { d.position.set(0, 0, 0); d.rotation.set(0, 0, 0); d.scale.set(1, 1, 1); place(i, d); d.updateMatrix(); o.setMatrixAt(i, d.matrix); }
-  o.castShadow = !o.material.transparent; o.receiveShadow = true;
+  o.castShadow = Array.isArray(o.material) || !o.material.transparent; o.receiveShadow = true;
   o.computeBoundingSphere();
   return o;
 }

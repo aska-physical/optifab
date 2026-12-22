@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import F from '../data/facts.js';
-import { tally, restsOn, layout, neighbours, isLineage, WORD } from '../js/modes/sure.js';
+import { tally, restsOn, layout, neighbours, isLineage } from '../js/modes/sure.js';
+import { WORD } from '../js/words.js';
 import { solids, navigator, SIGNS, LIFT } from '../js/modes/walk.js';
 
 test('every element has one status and every status is defined', () => {

@@ -3,6 +3,7 @@ import FACTS from '../data/facts.js';
 import * as kit from './kit.js';
 import * as ui from './ui.js';
 import { sound } from './sound.js';
+import { WORD } from './words.js';
 import { createWorld } from './world.js';
 import { createBuilding, STATUS } from './building.js';
 
@@ -101,7 +102,7 @@ addEventListener('resize', inset);
 
 const REPO = 'https://github.com/';
 const PALE_INK = new Set(['tested_code', 'missing']); // the two colours dark enough for white words
-function statusChip(s) { return h('span.status', { style: `background:#${(STATUS[s] ?? STATUS.specified).toString(16).padStart(6, '0')};color:${PALE_INK.has(s) ? '#fff' : '#081217'}` }, s.replace('_', ' ')); }
+function statusChip(s) { return h('span.status', { style: `background:#${(STATUS[s] ?? STATUS.specified).toString(16).padStart(6, '0')};color:${PALE_INK.has(s) ? '#fff' : '#081217'}` }, (WORD[s]?.[0] ?? s).toLowerCase()); }
 ctx.statusChip = statusChip;
 
 const nodesOf = (list) => list.flatMap((x) => (typeof x === 'string' ? h('p', rich(x)) : x.nodeType ? x : [x.h && h('h3', x.h), x.p && h('p', rich(x.p)), x.eq && ui.formula(x.eq), x.list && h('ul', x.list.map((l) => h('li', rich(l)))), x.table && ui.table(...x.table)])).filter(Boolean);
@@ -110,7 +111,7 @@ function sureTab(s) {
   const out = [];
   for (const id of s.el ?? []) {
     const e = FACTS.unit.elements.find((q) => q.id === id);
-    if (e) out.push(h('div', h('p', statusChip(e.status), ' ', h('strong', e.element)), h('p.note', `${FACTS.unit.statuses[e.status]} ${e.note}`)));
+    if (e) out.push(h('div', h('p', statusChip(e.status), ' ', h('strong', e.element)), h('p.note', `${WORD[e.status]?.[1] ?? ''} ${e.note}`)));
   }
   for (const n of FACTS.since.filter((q) => q.stations.includes(s.id))) out.push(h('div.since', h('strong', 'Found since'), n.plain, ' ', h('a', { href: `${REPO}${n.repo}/blob/${n.commit}/${n.path}`, target: '_blank', rel: 'noopener' }, 'See the result')));
   if (s.sure) out.push(...nodesOf(s.sure));

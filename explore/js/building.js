@@ -172,6 +172,7 @@ export function createBuilding(world) {
 
   // =================================================================== walls
   const wallMat = own(0xfbfaf6), glassMat = mat('glass', { opacity: 0.35, roughness: 0.1 });
+  const arc = (u) => DIM.rise * (1 - (2 * u - 1) ** 2);
   function wall(name, turn, panels) {
     const g = part(name, 'S2', [0.5, 0.6]);
     const solid = [], glass = [];
@@ -183,6 +184,12 @@ export function createBuilding(world) {
       many(new THREE.BoxGeometry(2.94, 0.85, 0.26), wallMat, glass.length, (i, d) => d.position.set(glass[i], 5.33, 0)),
       many(new THREE.BoxGeometry(2.94, 0.55, 0.26), wallMat, glass.length, (i, d) => d.position.set(glass[i], 10.62, 0)));
     g.add(box(50.5, 0.5, 0.32, 'hot', 0, 0, 0.0));
+    if (name === 'wallFront' || name === 'wallBack') { // the gable closes the two arched roof ends
+      const top = [[-25, -0.05]];
+      for (const x0 of [-24.75, 0.25]) for (let i = 0; i <= 24; i++) top.push([x0 + (i / 24) * DIM.span, arc(i / 24)]);
+      top.push([25, -0.05]);
+      const gable = slabShape(top, 0.24, wallMat); gable.position.set(0, DIM.roofBase, -0.12); g.add(gable);
+    }
     g.rotation.y = turn; const p = V(0, 0, H + 0.13).applyAxisAngle(V(0, 1, 0), turn); g.position.copy(p); parts[name].home.copy(p);
     return g;
   }
@@ -192,7 +199,6 @@ export function createBuilding(world) {
 
   // ==================================================================== roof
   const roof = part('roof', 'S2', [0.6, 0.72]);
-  const arc = (u) => DIM.rise * (1 - (2 * u - 1) ** 2);
   function vault() {
     const n = 40, L = DIM.span, out = [];
     for (let i = 0; i <= n; i++) out.push([(i / n) * L, arc(i / n)]);
@@ -281,7 +287,7 @@ export function createBuilding(world) {
   // Nested floor pans, stacked for the road
   truck.add(many(new THREE.BoxGeometry(9, 0.05, 3), 'carbon', 25, (i, d) => d.position.set(-1.2, 1.4 + i * 0.075, 0)));
   truck.position.set(-30, 0, 38.4);
-  part('truck', 'S1', null, truck);
+  part('truck', null, null, truck);
   const crowd = [[-6, 0, 21, 0.4], [-4.8, 0, 21.4, -1], [8, 0, 20, 2.6], [30, 0, 2, -1.2], [40.5, 0, 14.5, 2.2], [-38, 0, 14.5, 0.3], [-40, 0, 14, 1.2], [3, 0, 29, 3], [12, 5.45, 21, 2.4], [-3, 5.45, 19.4, 0.5], [31.2, 0, -10, 1.5]];
   part('people', null, null, ...crowd.map(([x, y, z, r], i) => person(x, y, z, r, i % 3 ? 'hivis' : 'hot')));
   const trees = [];

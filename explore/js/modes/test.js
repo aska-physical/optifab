@@ -42,7 +42,7 @@ const css = `
 .ts-grid .btn em.lost{background:var(--bad-bg);color:var(--bad)}
 .ts-out{display:grid;gap:12px}
 .ts-out .side{display:block;font-size:14px;font-weight:600;color:var(--ink-2);margin-bottom:3px}
-.ts-out details{font-size:15px;line-height:1.45}.ts-out summary{cursor:pointer;font-weight:600;min-height:34px}.ts-out details>*+*{margin-top:8px}`;
+.ts-out details{font-size:15px;line-height:1.45}.ts-out summary{cursor:pointer;font-weight:600}.ts-out details>*+*{margin-top:8px}`;
 
 const HOME = { pos: [84, 36, 112], target: [2, 3, 0] };
 let live = null;
@@ -111,7 +111,7 @@ function results(F, ui) {
       ours: ['ok', 'Leans, and comes back', `Each storey leans ${fmt(q.ours, 2)}% of its height, about ${fmt(q.lean_mm)} mm. The limit for a building that must keep working is ${fmt(q.limit)}%.`],
       other: ['bad', 'Leans too far', `An ordinary heavy frame without bracing leans ${fmt(q.other, 1)}%, over four times the limit. It is heavier, so the push on it is bigger: ${fmt(q.otherPush)} kN against ${fmt(q.push)} kN. Bracing would cut the lean. Our certificates have no figure for that.`],
       plot: () => ui.bars({ title: 'Lean of one storey, share of its height', max: 4.8, limit: { value: q.limit, text: 'Limit 1%' }, rows: [{ name: 'Ours', value: q.ours, text: `${fmt(q.ours, 2)}%`, kind: 'ours' }, { name: 'Ordinary, no bracing', value: q.other, text: `${fmt(q.other, 2)}%` }] }),
-      sums: ['=push at the base = (1.20 ÷ R) × (structure + racks and plant) × g\nR = 5.0 for ours, 4.5 for the ordinary frame', `=lean = 4 × push ÷ (1.5 × stiffness × storey height)`, `Ours is ${fmt(f4.structural_dead_mass_reduction_pct)}% lighter, and the push follows the weight. The back-and-forth movement is drawn. The sum gives the largest lean only.`] },
+      sums: ['=push at the base = (1.20 ÷ R) × (structure + roof plant + a quarter of the racks) × g\nR = 5.0 for ours, 4.5 for the ordinary frame', `=lean = 4 × push ÷ (1.5 × stiffness × storey height)`, `Ours is ${fmt(f4.structural_dead_mass_reduction_pct)}% lighter, and the push follows the weight. The back-and-forth movement is drawn. The sum gives the largest lean only.`] },
     power: { name: 'Power cut', icon: 'store', wins: true, go: ['store', 'See the cold battery'], watch: 'The cooling plant stops. Batteries keep the servers running. Three tanks of cold salt start to melt.',
       ours: ['ok', 'Still cool', `The salt soaks up the heat of every server for ${fmt(v.cold.ours)} minutes. That gives the generators time to start and take over.`],
       other: ['bad', `Warm after ${fmt(v.cold.other, 2)} minutes`, `The same three tanks full of plain chilled water run out well before that. To last as long, water needs ${fmt(v.cold.otherTank)} m³ of tank instead of ${fmt(v.cold.oursTank)} m³.`],

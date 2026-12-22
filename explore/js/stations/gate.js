@@ -282,7 +282,7 @@ const station = {
         const three = [11, 12, 13].map((i) => ({ id: KEYS[i], name: LIMITS[KEYS[i]], value: 0, text: '', kind: 'ours' }));
         const b3 = ui.bars({ title: 'How much of each limit is used up', max: 1.42, limit: { value: 1, text: 'Limit' }, rows: [{ id: 'jump', name: 'Size of the jump against the room left', value: 0, text: '', kind: 'other' }, ...three] });
         const rest = ui.bars({ max: 1.42, limit: { value: 1, text: 'Limit' }, rows: P.fixed_names.map((k) => ({ id: k, name: LIMITS[k], value: 0, text: '' })) });
-        const more = h('details', h('summary', { style: 'font-weight:600;cursor:pointer;min-height:32px' }, 'The other 11 limits, which these changes do not move'), rest);
+        const more = h('details', h('summary', { style: 'font-weight:600;cursor:pointer' }, 'The other 11 limits, which these changes do not move'), rest);
         const mk = (key, min, max, step, scale, format, more2) => ui.slider({ label: GENE[key].name, min, max, step, value: draft[key] / scale, format: format ?? ((x) => GENE[key].show(x * scale)), onInput: (x) => { draft = { ...draft, [key]: Math.round(x * scale) }; preset = 'own'; chips.set('own'); ask(); }, ...more2 });
         const S = { pcm_kwh: mk('pcm_kwh', 0, 6000, 10, 1), capture_ppm: mk('capture_ppm', 50, 200, 0.1, 1e4), wall_u_mw: mk('wall_u_mw', 0.06, 2.5, 0.002, 1000, null, { ends: ['Thick', 'Thin and leaky'] }), floor_kw: mk('floor_kw', 0, 1500, 2, 1), shed_ppm: mk('shed_ppm', 0, 100, 1, 1e4) }, scale = { pcm_kwh: 1, capture_ppm: 1e4, wall_u_mw: 1000, floor_kw: 1, shed_ppm: 1e4 };
         const chips = ui.choice({ label: 'What is on the lorry', options: Object.entries(PRESETS).filter(([k]) => k !== 'own').map(([k, [n]]) => [k, n]), value: preset, onChange: pick });
@@ -297,7 +297,7 @@ const station = {
         };
         const bare = ui.toggle({ label: 'Take the gate away', value: noGate, onChange: (x) => { noGate = x; ask(); } });
         const fresh = SINCE && ui.toggle({ label: `Give it the newest sums for the column collars (${pct(SINCE.since.utilisation * 1e6)})`, value: newest, onChange: (x) => { newest = x; pick('careful'); } });
-        el.append(h('div', { style: 'display:grid;gap:14px' }, go, v, chips, h('div', bare, fresh)), b3, nums, h('details', h('summary', { style: 'font-weight:600;cursor:pointer;min-height:32px' }, 'Load your own numbers'), h('div', { style: 'display:grid;gap:12px;padding-top:6px' }, Object.values(S))), more,
+        el.append(h('div', { style: 'display:grid;gap:14px' }, go, v, chips, h('div', bare, fresh)), b3, nums, h('details', h('summary', { style: 'font-weight:600;cursor:pointer' }, 'Load your own numbers'), h('div', { style: 'display:grid;gap:12px;padding-top:6px' }, Object.values(S))), more,
           ui.button('Start again', () => { held = { ...START }; budget = M.budget; noGate = newest = false; bare.set(false); fresh?.set(false); pick('none'); }, { kind: 'quiet' }));
         here.onClick(lorry, send); here.onClick(gate, send);
         const wide = innerWidth > 1000; here.tag('14 limits, one bar each', V(GX, 8.7, GZ + 0.5), { prio: 3 }); if (wide) here.tag('Proved code, nobody inside', V(GX + 7, 2.8, GZ + 0.6), { prio: 2 });

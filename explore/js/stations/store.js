@@ -38,7 +38,7 @@ export default {
     g.add(box(4.6, 0.1, 12.8, 'concrete', TX, 0, 9));
     const shell = mat('glass', { opacity: 0.22, roughness: 0.1 });
     const tanks = TZ.map((z) => {
-      const caps = many(new THREE.SphereGeometry(0.17, 12, 10), own(0xffffff, { roughness: 0.4 }), N, (i, d) => {
+      const caps = many(new THREE.SphereGeometry(0.17, 8, 6), own(0xffffff, { roughness: 0.4 }), N, (i, d) => {
         const y = Math.floor(i / PER), k = i % PER, a = k * 2.4 + y * 0.7, r = 1.45 * Math.sqrt((k + 0.5) / PER);
         d.position.set(Math.cos(a) * r, 0.5 + y * 0.225, Math.sin(a) * r);
       });
