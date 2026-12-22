@@ -1,0 +1,49 @@
+{
+  "about": "Results published upstream after the commits this repository pins. The explorer shows them beside the pinned figures. They are not part of results/certificate.json.",
+  "notes": [
+    {
+      "id": "collar_pattern_load",
+      "stations": ["collar"],
+      "repo": "aska-physical/funi-floors",
+      "commit": "1b258f4302f5599af3c87ec1cbb111c88ca77f21",
+      "path": "results/certificate.json",
+      "key": "aci318_punching_collar_313psf.funi_floor_with_collar_aci318_pattern_moment_fails",
+      "pinned": {"utilisation": 0.8011},
+      "since": {"utilisation": 1.0748, "vu_total_MPa": 2.6478, "phi_vn_MPa": 2.4635, "unbalanced_moment_kNm": 546.21, "passes": false},
+      "plain": "When racks fill one side of a column and leave the other side empty, the collar goes to 107% of its capacity and fails. It needs a larger column head, or a frame that takes the twist."
+    },
+    {
+      "id": "duct_hole_shear",
+      "stations": ["floor"],
+      "repo": "aska-physical/funi-floors",
+      "commit": "1b258f4302f5599af3c87ec1cbb111c88ca77f21",
+      "path": "results/certificate.json",
+      "key": "funicular_cassette_9mx3m_313psf.phi_V_45deg_octagonal_mep_hole_kN",
+      "pinned": {"capacity_kN": 373.48, "demand_kN": 185.6, "utilisation": 0.4969},
+      "since": {"capacity_kN": 238.49, "demand_kN": 185.6, "utilisation": 0.7782, "passes": true},
+      "plain": "A stricter limit on how far the carbon may stretch cut the strength of the braced hole from 373 kN to 238 kN. It still carries the 186 kN it has to."
+    },
+    {
+      "id": "half_bay_pattern",
+      "stations": ["floor"],
+      "repo": "aska-physical/funi-floors",
+      "commit": "1b258f4302f5599af3c87ec1cbb111c88ca77f21",
+      "path": "results/certificate.json",
+      "key": "funicular_cassette_9mx3m_313psf.e_quarter_halfbay_pattern_mm",
+      "pinned": {},
+      "since": {"eccentricity_mm": 43.91, "shell_kern_mm": 9.17, "rib_kern_mm": 19.17, "within_kern": false},
+      "plain": "With racks on half a bay only, the line of thrust leaves the middle of the arch, so the floor bends as well as squeezes. It needs reinforcement there and cannot rely on squeeze alone."
+    },
+    {
+      "id": "venturi_power",
+      "stations": ["venturi"],
+      "repo": "aska-physical/venturi-collars",
+      "commit": "9f5dd2d974c198915452dee2a34e5febceb2f99f",
+      "path": "results/certificate.json",
+      "key": "hybrid_cfrp_pcb_coil_sweep[0].P_total_harvested_mW",
+      "pinned": {"power_mW_at_1_8": 0.104, "pressure_Pa_at_4": 1.615},
+      "since": {"power_mW_at_1_8": 0.2291, "pressure_Pa_at_4": 2.212},
+      "plain": "Version 1.1 of the collar model removed an unexplained constant. Power at low airflow rose from 0.104 to 0.229 mW, and the pressure loss at normal airflow rose from 1.6 to 2.2 Pa. No collar has been tested on a bench."
+    }
+  ]
+}
