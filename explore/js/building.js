@@ -119,7 +119,8 @@ export function createBuilding(world) {
     for (const z of pairs) for (const s of [-1, 1]) for (let i = 0; i < perRow; i++) { const bay = i < Math.ceil(perRow / 2) ? -9 : 0; out.push([bay + 1.15 + (i % Math.ceil(perRow / 2)) * 1.32, z + s * 1.75]); }
     return out;
   }
-  const hall = {};
+  const hall = {}, lamps = [];
+  const lampMat = own(0xffffff, { roughness: 0.4 }); lampMat.emissive.set(0xfff0d6); lampMat.emissiveIntensity = 0.6;
   function hallParts(k, y, perRow, t0) {
     const spots = rackSpots(perRow);
     const racks = new THREE.InstancedMesh(rackGeo, rackMats, spots.length), d = new THREE.Object3D();
@@ -146,6 +147,10 @@ export function createBuilding(world) {
     const D = part(`ducts${k}`, 'N1', [t0 - 0.05, t0], pipe([[-24, 4.55, 9], [22, 4.55, 9]], 0.34, 'galv', 18), pipe([[-24, 4.55, -9], [22, 4.55, -9]], 0.34, 'galv', 18));
     for (const x of [-15, -4.5, 4.5, 15]) for (const s of [-1, 1]) D.add(pipe([[x, 4.55, s * 9], [x, 4.55, s * 9 + 5.6], [x, 3.9, s * 9 + 5.6]], 0.1, 'galv', 14), box(0.7, 0.08, 0.7, 'white', x, 3.82, s * 9 + 5.6));
     D.position.y = y; parts[`ducts${k}`].home.y = y;
+    // Two lamps a storey that come on at night. The strips they stand for hang from the floor and roof above.
+    const L = part(`lights${k}`, null, [t0 - 0.05, t0]);
+    for (const x of [-13, 9]) { const p = new THREE.PointLight(0xffe2b8, 0, 34, 1.4); p.position.set(x, 4.2, 3); L.add(p); lamps.push(p); }
+    L.position.y = y; parts[`lights${k}`].home.y = y;
     hall[k] = { racks, spots };
   }
   hallParts(0, 0, 8, 0.72);
@@ -214,6 +219,9 @@ export function createBuilding(world) {
   }
   roof.position.y = DIM.roofBase; parts.roof.home.y = DIM.roofBase;
 
+  const strips = (y) => many(new THREE.BoxGeometry(5.4, 0.05, 0.14), lampMat, 30, (i, d) => d.position.set(-20 + (i % 5) * 9, y, -22.5 + Math.floor(i / 5) * 9));
+  parts.floor1.g.add(strips(-0.5)); roof.add(strips(-0.45));
+
   // ============================================================== plant yard
   const chiller = part('chiller', 'H1', [0.86, 0.9],
     box(7.5, 0.3, 4.2, 'concrete'),
@@ -276,7 +284,7 @@ export function createBuilding(world) {
   const crowd = [[-6, 0, 21, 0.4], [-4.8, 0, 21.4, -1], [8, 0, 20, 2.6], [30, 0, 2, -1.2], [40.5, 0, 14.5, 2.2], [-38, 0, 14.5, 0.3], [-40, 0, 14, 1.2], [3, 0, 29, 3], [12, 5.45, 21, 2.4], [-3, 5.45, 19.4, 0.5], [31.2, 0, -10, 1.5]];
   part('people', null, null, ...crowd.map(([x, y, z, r], i) => person(x, y, z, r, i % 3 ? 'hivis' : 'hot')));
   const trees = [];
-  for (const [x, z, s] of [[-58, 28, 1.2], [-51, 30, 0.9], [-60, -8, 1.3], [-57, -18, 1], [-20, 32, 0.9], [22, 31, 1], [30, 32, 1.25], [58, 38 - 8, 0.9], [-60, -36, 1.1], [18, -36, 1.2], [6, -38, 1], [-10, -37, 1.3]]) trees.push(group(cyl(0.18 * s, 2.4 * s, 'trunk', x, 0, z), many(new THREE.IcosahedronGeometry(1.5 * s, 1), 'leaf', 3, (i, d) => { d.position.set(x + (i - 1) * 0.8 * s, (3 + (i % 2) * 0.9) * s, z + (i === 1 ? 0.7 : -0.3) * s); })));
+  for (const [x, z, s] of [[-28, -38, 1.2], [-52, -38, 0.9], [-60, -8, 1.3], [-57, -18, 1], [-20, 32, 0.9], [22, 31, 1], [30, 32, 1.25], [58, 38 - 8, 0.9], [-60, -36, 1.1], [18, -36, 1.2], [6, -38, 1], [-10, -37, 1.3]]) trees.push(group(cyl(0.18 * s, 2.4 * s, 'trunk', x, 0, z), many(new THREE.IcosahedronGeometry(1.5 * s, 1), 'leaf', 3, (i, d) => { d.position.set(x + (i - 1) * 0.8 * s, (3 + (i % 2) * 0.9) * s, z + (i === 1 ? 0.7 : -0.3) * s); })));
   part('trees', null, null, ...trees);
 
   // ================================================= states: open, fade, build
@@ -288,7 +296,7 @@ export function createBuilding(world) {
   });
   const statusMats = Object.fromEntries(Object.entries(STATUS).map(([k, c]) => [k, own(c)]));
   let open = 0, build = null, lens = null, focus = { hide: [], ghost: [] };
-  const upper = ['floor1', 'racks1', 'power1', 'pipes1', 'ducts1', 'columns1', 'control'];
+  const upper = ['floor1', 'racks1', 'power1', 'pipes1', 'ducts1', 'lights1', 'columns1', 'control'];
   const extra = { up: 0, roof: 0 };
 
   function paint() {
@@ -327,7 +335,7 @@ export function createBuilding(world) {
   }
   paint();
 
-  const night = (k) => { rackFace.emissiveIntensity = lerp(1.1, 2.6, k); screenMat.emissiveIntensity = lerp(0.5, 1.6, k); glassMat.emissive.set(0xffd9a0); glassMat.emissiveIntensity = k * 0.5; };
+  const night = (k) => { rackFace.emissiveIntensity = lerp(1.1, 2.6, k); screenMat.emissiveIntensity = lerp(0.5, 1.6, k); glassMat.emissive.set(0xffd9a0); glassMat.emissiveIntensity = k * 0.5; lampMat.emissiveIntensity = lerp(0.6, 2.2, k); lamps.forEach((p) => { p.intensity = k * 60; }); };
   world.onNight(night);
 
   return {

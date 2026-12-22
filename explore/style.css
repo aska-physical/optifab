@@ -84,7 +84,7 @@ code{font:400 .9em var(--mono);overflow-wrap:anywhere}
 body.panelled #dock{left:calc(var(--panel) + (100vw - var(--panel))/2)}
 
 /* ------------------------------------------------------------------ panel */
-#panel{position:fixed;left:16px;top:74px;bottom:16px;width:calc(var(--panel) - 16px);display:flex;flex-direction:column;border-radius:14px;background:var(--paper);box-shadow:var(--shadow);overflow:hidden}
+#panel{position:fixed;left:16px;top:74px;max-height:calc(100dvh - 90px);width:calc(var(--panel) - 16px);display:flex;flex-direction:column;border-radius:14px;background:var(--paper);box-shadow:var(--shadow);overflow:hidden}
 #panel .head{display:flex;gap:10px;align-items:flex-start;padding:18px 12px 12px 20px}
 #panel .head>div{flex:1}
 #panel .zone{font-size:14px;font-weight:600;color:var(--ink-2)}
@@ -139,6 +139,7 @@ body.panelled #dock{left:calc(var(--panel) + (100vw - var(--panel))/2)}
 .toggle .knob::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
 .toggle[aria-checked=true] .knob{background:var(--ok)}.toggle[aria-checked=true] .knob::after{left:23px}
 .verdict{padding:11px 14px;border-radius:9px;background:var(--paper);line-height:1.35}
+.verdict .row{margin-top:10px}
 .verdict strong{display:block;font:700 22px/1.1 var(--cond)}.verdict strong:empty{display:none}
 .verdict[data-state=ok]{background:var(--ok-bg)}.verdict[data-state=ok] strong{color:var(--ok)}
 .verdict[data-state=bad]{background:var(--bad-bg)}.verdict[data-state=bad] strong{color:var(--bad)}
