@@ -42,3 +42,20 @@ jobs:
         run: |
           python3 tools/render_map.py
           git diff --exit-code -- docs
+
+  explorer:
+    # The interactive page at index.html: its figures come from the certificates, and its models agree with them.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: The page's figures match the certificates
+        run: python3 tools/build_explorer_facts.py --check
+      - name: The page's models agree with the certificates
+        run: node --test explore/tests/*.test.mjs

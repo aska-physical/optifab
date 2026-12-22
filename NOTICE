@@ -5,7 +5,7 @@ https://github.com/aska-physical/optifab
 This repository is licensed by content type. Noncommercial use is permitted under both licences.
 Commercial use needs the written permission of the copyright holder.
 
-  * Source code (verify.py, loop.py, tools/, formal/, the workflow files) is licensed under the PolyForm
+  * Source code (verify.py, loop.py, tools/, formal/, index.html, explore/ other than explore/vendor/, the workflow files) is licensed under the PolyForm
     Noncommercial License 1.0.0 (LICENSE).
     Required Notice: Copyright 2026 Aska Physical and the optifab contributors
     (https://github.com/aska-physical/optifab)
@@ -28,6 +28,18 @@ This repository redistributes two third-party files, unmodified:
     https://www.apache.org/licenses/LICENSE-2.0
     "ML Weft", "Weft" and "Moissanite Labs" are names of Moissanite Labs. They are used here only to
     say where the file comes from.
+
+The interactive page redistributes these third-party files, unmodified, under explore/vendor/:
+
+  three.module.min.js, three.core.min.js, OrbitControls.js
+    from three.js r180, https://github.com/mrdoob/three.js
+    Copyright 2010-2025 Three.js Authors. MIT License: explore/vendor/three.LICENSE
+  fonts/barlow*.woff2
+    the Barlow and Barlow Semi Condensed typefaces, Copyright 2017 The Barlow Project Authors.
+    SIL Open Font License 1.1: explore/vendor/fonts/barlow.LICENSE
+  fonts/ibm-plex-mono*.woff2
+    the IBM Plex Mono typeface, Copyright IBM Corp.
+    SIL Open Font License 1.1: explore/vendor/fonts/ibm-plex-mono.LICENSE
 
 The function plant_gate in verify.py implements the predicate of Weft interface I3. It was written from
 Weft's interface note, its conformance vectors and its reference implementation, and its arithmetic

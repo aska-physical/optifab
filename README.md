@@ -2,6 +2,10 @@
 
 Modelling the ideal datacenter.
 
+**[Walk around it](https://aska-physical.github.io/optifab/).** The project page is a 3D model of the building. You
+can open it, load it, shake it and cut its power, and every figure on it comes from the certificates here. The
+[monograph](https://aska-physical.github.io/optifab/monograph.html) tells the same story in words.
+
 **Status: v0.3.3, claimed.** An AI agent wrote this version and no person has reviewed it. Nothing in it is
 measured. Every number is derived from the certificates of other repositories, which are themselves models.
 
@@ -132,6 +136,9 @@ python3 verify.py --upstream ../upstream
 ## Layout
 
 ```
+index.html, explore/      the project page: the building in 3D, a station for each part, and the models behind them
+monograph.html            the project in words
+tools/build_explorer_facts.py  writes the page's figures from the certificates; --check fails if they are stale
 verify.py                 the verifier: derivations, the gates, the frame, the loop, graph and unit checks, 29 must-fail controls
 loop.py                   the improvement loop: the seeded proposer, the replay of recorded proposals, the ledger
 formal/                   the exact gate, the plant model and the loop, proved in Lean, in the Proven Commons layout
