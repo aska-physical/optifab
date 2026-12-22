@@ -43,6 +43,7 @@ export default {
     const { THREE, V, C, own, mat, box, cyl, ball, group, many, pipe, clamp, lerp, damp, smooth } = kit;
     const S = facts.venturi, sweep = S.hybrid_cfrp_pcb_coil_sweep;
     const NEED = { small: sweep.find((r) => r.U_duct_m_s === 4).P_total_harvested_mW / S.telemetry_power_margin_at_4ms_x, large: facts.campus.margins.sensor_with_larger_node.larger_node_mW };
+    const quiet = sweep[0].P_total_harvested_mW, newer = facts.since.find((q) => q.id === 'venturi_power').since;
 
     // The exhibit is drawn five times larger than the real 200 mm duct, lying along x with the air going left to right.
     const g = group(); g.position.set(...AT);
@@ -99,7 +100,7 @@ export default {
     const knob = group(box(0.3, 0.09, 0.12, 'hot', 0, -0.045, 0), ball(0.07, 'hot', 0.17, 0, 0)); knob.position.z = 0.12; lever.add(knob); g.add(lever);
     const lamp = own(0x3a444b, { roughness: 0.3 }), hub = group(box(0.42, 0.17, 0.26, 'white'), box(0.44, 0.03, 0.28, 'carbon', 0, 0.06), ball(0.055, lamp, -0.1, 0.19, 0.03), cyl(0.012, 0.4, 'carbon', 0.15, 0.17, 0, 0.007, 8), box(0.5, 0.04, 0.1, 'steel', 0, -0.03)); hub.position.set(0.1, 0.55, -0.02); g.add(hub);
     g.add(pipe(new THREE.CatmullRomCurve3([V(0.16, 0.53, -0.18), V(0.3, 0.57, -0.17), V(0.35, 0.62, -0.05), V(0.31, 0.63, 0)]), 0.012, 'memory', 6));
-    const waves = [0, 1, 2].map(() => { const m = own('good', { basic: true, opacity: 0.6 }), t = new THREE.Mesh(new THREE.TorusGeometry(1, 0.03, 6, 40, Math.PI * 0.7), m); t.rotation.z = Math.PI * 0.15; t.position.set(0.25, 1.12, 0); t.scale.setScalar(0.1); g.add(t); return t; });
+    const waves = [0, 1, 2].map(() => { const m = own('good', { basic: true, opacity: 0.6 }), t = new THREE.Mesh(new THREE.TorusGeometry(1, 0.03, 6, 40, Math.PI * 0.7), m); t.rotation.z = Math.PI * 0.15; t.position.set(0.25, 1.22, 0); t.scale.setScalar(0.1); g.add(t); return t; });
 
     let U = 0, goal = 0, ramp = false, plain = false, slide = 0, node = 'small', T = 0, ui_ = null, awake = null;
     const now = () => collar(U, plain ? 1 : BETA);
@@ -133,7 +134,7 @@ export default {
       else if (!q.moving) ui_.v.say('bad', `The air passes the reeds at ${air_}. Below ${n(CUT_IN, 2)} m/s they do not move, so they make nothing.`, 'Asleep');
       else if (q.power < need) ui_.v.say('warn', `The reeds flutter, but they make ${n(q.power)} mW and this sensor needs ${n(need)} mW. That is ${n((need / q.power) * 100, 0)}% of what there is.`, 'Not enough');
       else ui_.v.say('ok', `The reeds make ${n(q.power)} mW. The sensor needs ${n(need)} mW.`, 'Awake');
-      t.fan.text(`${n(U, 1)} m/s from the fan`); t.mid.text(plain ? `Still ${air_}` : `${air_} in the throat`); t.mid.el.className = plain ? 'tag' : 'tag cold';
+      t.fan.text(innerWidth > 760 ? `${n(U, 1)} m/s from the fan` : `${n(U, 1)} m/s`); t.mid.text(plain ? `Still ${air_}` : `${air_} in the throat`); t.mid.el.className = plain ? 'tag' : 'tag cold';
       const s = q.power >= need; t.hub.text(s ? 'Sensor awake' : 'Sensor asleep'); t.hub.el.className = `tag ${s ? 'ok' : U ? 'bad' : ''}`;
       ui_.go.label(!U ? 'Start the fan' : plain ? 'Put the throat back' : 'Pull the throat out'); ui_.air.set(U); chart.at(U);
     }
@@ -144,10 +145,10 @@ export default {
       { h: 'Why the throat matters', p: 'The same air has to fit through 64% of the area, so it goes 1 ÷ 0.64 = 1.56 times faster there. The reeds start to flutter only when the air is quick enough to beat their own stiffness. The throat moves that point from 2.23 m/s in the duct down to 1.43 m/s.' },
       { eq: 'U_throat = U_duct ÷ β,  β = 0.64\nstart = 0.95 √(D ÷ (ρ w L³))\n      = 2.23 m/s\nswing = 2.6 mm × √(\n  (U² − 2.23²) ÷ (2.23² + 6))\n  and 4 mm at most' },
       'D is the bending stiffness of one reed, ρ the density of air, w = 30 mm its width and L = 70 mm its length. U is the air speed at the reed. Each magnet sweeps past a flat coil printed on a circuit board, and the changing field drives a current. The film on the reed adds a little more. It was tried alone first and made 0.048 mW at 4 m/s, which is too little.',
-      { h: 'It costs the fan very little', p: `At 4 m/s the collar takes ${ui.fmt(sweep[2].dP_total_Pa, 1)} Pa of pressure. The air loses ${ui.fmt(sweep[2].P_fluid_loss_mW, 0)} mW and the coils collect ${ui.fmt(sweep[2].P_total_harvested_mW, 2)} mW. The reeds can never collect more than the air loses, and the checker tests that.` },
-      { h: 'Where it runs out', p: `At 1.8 m/s the collar makes 0.104 mW. The small sensor needs 0.080 mW, so 77% is spoken for. A larger sensor that needs 0.150 mW would take 144% of it. Two small ones on one collar would not fit either.` },
+      { h: 'It costs the fan very little', p: `At 4 m/s the collar takes ${ui.fmt(sweep[2].dP_total_Pa, 1)} Pa of pressure. The air loses ${ui.fmt(sweep[2].P_fluid_loss_mW, 0)} mW and the reeds collect ${ui.fmt(sweep[2].P_total_harvested_mW, 2)} mW. The reeds can never collect more than the air loses, and the checker tests that. The newer version of the model puts the pressure at ${ui.fmt(newer.pressure_Pa_at_4, 1)} Pa.` },
+      { h: 'Where it runs out', p: `At 1.8 m/s the collar makes ${ui.fmt(quiet, 3)} mW. The small sensor needs ${ui.fmt(NEED.small, 3)} mW, so ${ui.fmt((NEED.small / quiet) * 100)}% is spoken for. A larger sensor that needs ${ui.fmt(NEED.large, 3)} mW would take ${ui.fmt((NEED.large / quiet) * 100)}% of it. Two small ones on one collar would not fit either.` },
       ui.chart({ title: 'The formula changed after we pinned it', height: 170, x: { min: 1, max: 4, label: 'Air in the duct (m/s)', unit: 'm/s', ticks: [1, 2, 3, 4] }, y: { min: 0, max: 1, unit: 'mW', ticks: [0, 0.5, 1], fmt: (v) => ui.fmt(v, v % 0.5 ? 3 : 1) }, series: [{ name: 'Newer', kind: 'cold', pts: line(BETA, NEWER).filter(([x]) => x >= 1 && x <= 4), labelAt: 0.42 }, { name: 'Used here', kind: 'ours', pts: line(BETA).filter(([x]) => x >= 1 && x <= 4), labelAt: 0.63 }] }),
-      `The constant 6 in the swing formula has no reason behind it, and the newer version drops it. On paper the larger sensor would then run from ${ui.fmt(wakeSpeed(NEED.large, BETA, NEWER), 1)} m/s instead of ${ui.fmt(wakeSpeed(NEED.large), 1)} m/s. Only a bench test can say which curve is right.`,
+      `The constant 6 in the swing formula has no reason behind it, and the newer version drops it. That makes ${ui.fmt(newer.power_mW_at_1_8, 3)} mW at 1.8 m/s, so on paper the larger sensor would run from ${ui.fmt(wakeSpeed(NEED.large, BETA, NEWER), 1)} m/s instead of ${ui.fmt(wakeSpeed(NEED.large), 1)} m/s. Only a bench test can say which curve is right.`,
       { h: 'What is drawn', p: `The four published airflows and the curve between them come from the same formula. The reeds swing at their real rate, ${ui.fmt(FLUTTER_HZ, 2)} times a second, which does not change with airflow in this model. The air streaks are slowed and drawn, not computed.` },
     ];
 
@@ -158,20 +159,20 @@ export default {
         const v = ui.verdict(), nums = ui.readouts({ v: ['Air at the reeds', 'm/s'], p: ['Power made', 'mW'], dp: ['Pressure lost', 'Pa'] });
         const go = ui.button('Start the fan', () => { if (!goal) { goal = 1.8; sound.play('whoosh'); if (calm) set(1.8); else ramp = true; } else swap(); }, { kind: 'main' });
         const airS = ui.slider({ label: 'Air from the fan', min: 0, max: 6, step: 0.1, value: 0, unit: 'm/s', ends: ['Off', 'Full'], onInput: set });
-        const tags = { fan: here.tag('', V(AT[0] - 1.92, AT[1] + 0.62, AT[2])), mid: here.tag('', V(AT[0] + 0.05, AT[1] - 0.52, AT[2] + 0.55), { prio: 2 }), hub: here.tag('', V(AT[0] + 0.85, AT[1] + 0.72, AT[2]), { prio: 3 }) };
-        here.tag('Six carbon reeds', V(AT[0] - 0.19, AT[1] + 0.4, AT[2]), { prio: 1 });
+        const tags = { fan: here.tag('', V(AT[0] - 1.92, AT[1] + 0.62, AT[2])), mid: here.tag('', V(AT[0] + 0.05, AT[1] - 0.52, AT[2] + 0.55), { prio: 2 }), hub: here.tag('', V(AT[0] + 0.15, AT[1] + 0.96, AT[2]), { prio: 3 }) };
+        if (innerWidth > 1000) here.tag('Six carbon reeds', V(AT[0] - 0.19, AT[1] + 0.4, AT[2]), { prio: 1 });
         ui_ = { v, nums, go, air: airS, tags };
         el.append(go, v, nums, airS, ui.choice({ label: 'What it has to power', options: [['small', `Small sensor, ${ui.fmt(NEED.small, 3)} mW`], ['large', `Larger, ${ui.fmt(NEED.large, 3)} mW`]], value: node, onChange: (x) => { node = x; pose(); say(); } }), chart,
           ui.note('The model is five times real size and cut open. The real duct is 200 mm across. The swing of the reeds is drawn six times larger again. You can also drag the orange lever, or click the white throat.'));
         let u0 = 0; here.onDrag(lever, V(0, 1, 0), (m, w) => { if (w === 'start') u0 = U; set(u0 + (m / LV) * 6); });
         here.onClick(throat, swap);
-        pose(); say(); widen(world, here, 2.2);
+        pose(); say(); widen(world, here, 2.6);
       },
       tick(dt) {
         T += dt;
         if (ramp) { U = Math.min(goal, U + dt * 1.5); if (U >= goal) { ramp = false; U = goal; } say(); }
         slide = calm ? (plain ? 1 : 0) : damp(slide, plain ? 1 : 0, 5, dt);
-        rotor.rotation.x += dt * U * 3.2;
+        if (!calm) rotor.rotation.x += dt * U * 3.2;
         if (!calm) for (const b of bits) { const w = plain ? R : wall(b.x); b.x += U * (R / w) ** 2 * dt * 0.42; if (b.x > 2) b.x -= 3.7; }
         pose();
       },

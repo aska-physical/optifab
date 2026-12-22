@@ -26,3 +26,7 @@ test('our strip passes its limit only well past the design load', () => {
   assert.ok(a > 1.9 * R.Q_DESIGN && b > a); near(R.strip(a).squeeze, R.FC_ALLOW, 1e-6);
 });
 test('small sums', () => { near(R.footSlideToFlat(), 0.0757, 0.0001); near(R.tonnes(R.Q_DESIGN), 84.4, 0.05); near(R.uRoof(), d.U_roof_W_m2K, 0.00005); });
+test('the squeeze dips to 7.6 MPa near 10 kPa and passes the limit at 22.9, as the chart says', () => {
+  let low = [0, 99]; for (let q = 0; q < 30; q += 0.1) { const v = R.strip(q).squeeze; if (v < low[1]) low = [q, v]; }
+  near(low[0], 10, 0.15); near(low[1], 7.64, 0.01); near(R.strip(0).squeeze, 8.54, 0.01); near(R.loadAt(R.FC_ALLOW), 22.88, 0.01);
+});

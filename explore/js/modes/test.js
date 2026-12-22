@@ -1,10 +1,10 @@
 // Test it: seven things to throw at the whole campus. Two of them beat our building, and it says so.
 import { tornado, quake, columnHead, copLimit, warmestSink, versus } from '../models/test.js';
 
-/** A sky that can turn to dusk, storm or heat behind the model, and goes back when the visitor leaves. */
+/** A sky that can turn to dusk or storm behind the model, and goes back when the visitor leaves. */
 export function sky(ctx, here) {
   const el = document.createElement('div'), dark = () => document.documentElement.dataset.theme === 'dark';
-  const looks = { dusk: 'linear-gradient(#0b1c38,#274a78 55%,#d98a5b)', storm: 'linear-gradient(#46555c,#7d9093 55%,#c3c9b6)', heat: 'linear-gradient(#e8863a,#f6bf62 55%,#ffe9b8)' };
+  const looks = { dusk: 'linear-gradient(#0b1c38,#274a78 55%,#d98a5b)', storm: 'linear-gradient(#46555c,#7d9093 55%,#c3c9b6)' };
   Object.assign(el.style, { position: 'fixed', inset: '0', opacity: '0', transition: 'opacity 1.2s' }); el.setAttribute('aria-hidden', 'true'); document.body.prepend(el);
   let state = '';
   const light = (e) => { if (ctx.world.renderer) ctx.world.renderer.toneMappingExposure = e; };
@@ -12,28 +12,39 @@ export function sky(ctx, here) {
   return { set(k, look = 'dusk') { const s = k ? look : ''; if (s === state) return; state = s; if (k) el.style.background = looks[look]; el.style.opacity = k ? '1' : '0'; ctx.world.setNight(dark() || s === 'dusk'); light(s === 'storm' ? 0.72 : 1); } };
 }
 
-/** A camera flight that keeps these wide scenes in frame on a phone, where a panel covers the lower half. */
+/**
+ * A camera flight for wide scenes. `width` is how many metres to show across the part of the screen no panel covers, as
+ * [on a wide view, on a tall one]. Without it, `pos` is used as given, and moved back a little on a phone.
+ */
 export function framer(ctx, here) {
-  const { world } = ctx, { camera: c, controls: o } = world, was = o.maxDistance; o.maxDistance = 760; here.leave(() => { o.maxDistance = was; });
-  return ({ pos, target, ...more }) => {
-    // Ask the stage how far it will step back by itself, then add only what is missing.
+  const { world } = ctx, { camera: c, controls: o } = world, was = o.maxDistance; o.maxDistance = 900; here.leave(() => { o.maxDistance = was; });
+  return ({ pos, target, width, fov = 30, ...more }) => {
+    // Ask the stage how far it will step back by itself, then ask for what is missing.
     const p = c.position.clone(), t = o.target.clone(), f = c.fov; world.flyTo({ pos: [0, 0, 1], target: [0, 0, 0], time: 0 }); const own = c.position.length() || 1; c.position.copy(p); o.target.copy(t); c.fov = f;
-    const k = Math.max(1, (innerWidth <= 760 ? 1.04 / (innerWidth / innerHeight) : 1) / own);
-    return world.flyTo({ fov: 30, ...more, pos: pos.map((x, i) => target[i] + (x - target[i]) * k), target });
+    const small = innerWidth <= 760, clear = (small ? innerWidth : innerWidth - 420) / innerHeight; // shape of the clear part, against the full height
+    let k = Math.max(1, (small ? 1.04 / clear : 1) / own);
+    if (width) k = width[small || clear < 0.85 ? 1 : 0] / (Math.min(clear, 1.25) * 2 * Math.tan((fov * Math.PI) / 360)) / Math.hypot(...pos.map((x, i) => x - target[i])) / own;
+    return world.flyTo({ fov, ...more, pos: pos.map((x, i) => target[i] + (x - target[i]) * k), target });
   };
 }
+
+/** Links to the sums behind both buildings, used here and in Side by side. */
+export const sources = (F, ui) => ui.note(`The sums are in ${['funi-frame', 'funi-floors'].map((n) => `[${n}/verify.py](https://github.com/aska-physical/${n}/blob/${F.commits[`aska-physical/${n}`]}/verify.py)`).join(' and ')}, and the plant is worked through in [optifab/docs/MODEL.md](https://github.com/aska-physical/optifab/blob/main/docs/MODEL.md).`);
 
 const css = `
 .ts-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .ts-grid .btn{justify-content:flex-start;text-align:left;min-height:54px;padding:4px 10px;background:var(--paper);border-color:transparent;box-shadow:0 1px 3px #10222b30;font-size:15.5px;position:relative}
+.ts-grid .btn:first-child{grid-column:1/-1}
+.ts-grid .btn.first{background:var(--act);color:var(--act-ink);font-size:18px}
 .ts-grid .btn:hover{background:var(--hivis);color:#10222b}
 .ts-grid .btn[aria-pressed=true]{border-color:var(--act)}
 .ts-grid .btn em{margin-left:auto;flex:none;font:600 13px/1.2 var(--cond);padding:2px 6px;border-radius:5px;background:var(--ok-bg);color:var(--ok)}
 .ts-grid .btn em.lost{background:var(--bad-bg);color:var(--bad)}
-.ts-out{display:grid;gap:12px}.ts-out h3{font-size:22px}
+.ts-out{display:grid;gap:12px}
 .ts-out .side{display:block;font-size:14px;font-weight:600;color:var(--ink-2);margin-bottom:3px}
 .ts-out details{font-size:15px;line-height:1.45}.ts-out summary{cursor:pointer;font-weight:600;min-height:34px}.ts-out details>*+*{margin-top:8px}`;
 
+const HOME = { pos: [84, 36, 112], target: [2, 3, 0] };
 let live = null;
 
 export default {
@@ -43,7 +54,7 @@ export default {
     live ??= make(ctx); const L = live, E = results(facts, ui); world.scene.add(L.group); L.group.visible = true;
     const air = sky(ctx, here), fly = framer(ctx, here), log = store.get('test', {});
     let id = null, T = 0, ended = false, tags = [];
-    const el = ctx.sheet({ title: 'Throw something at it', lede: 'Pick a bad day and watch what it does to the whole campus. Then see how an ordinary data centre does with the same thing. Two of these beat our building.' });
+    const el = ctx.sheet({ title: 'Throw something at it', lede: 'Pick a bad day and watch. You also see how an ordinary data centre would do. Two of these beat our building.' });
     const box = h('div.try'), grid = h('div.ts-grid'), score = h('p.note', { role: 'status' }), out = h('div.ts-out', { hidden: true }), tidy = ui.button('Clear up', () => clear(true), { kind: 'quiet' }), btn = {};
     for (const [k, e] of Object.entries(E)) grid.append((btn[k] = ui.button(e.name, () => play(k), { icon: e.icon })));
     box.append(h('style', css), grid, score, out); el.append(box, ui.note('Each scene is a picture of a sum. The results are by calculation, using the same models as the rest of this page. Nothing has been tested on a real building.'));
@@ -51,25 +62,26 @@ export default {
     function mark() {
       const ks = Object.keys(E).filter((k) => log[k]), lost = ks.filter((k) => !E[k].wins).length;
       for (const k in btn) { btn[k].querySelector('em')?.remove(); if (log[k]) btn[k].append(h(`em${E[k].wins ? '' : '.lost'}`, E[k].wins ? 'held' : 'beaten')); btn[k].setAttribute('aria-pressed', String(k === id)); }
+      btn.tornado.classList.toggle('first', !ks.length && !id);
       score.textContent = ks.length ? `${ks.length} of ${Object.keys(E).length} tried. The building held ${ks.length - lost} and lost ${lost}.` : 'Nothing tried yet. Start with the tornado.';
     }
     function clear(back) {
       if (id) L.ev[id].end?.(); L.reset(); tags.forEach((t) => t.remove()); tags = []; id = null; T = 0; ended = false; out.hidden = true;
-      if (back) { air.set(0); ctx.building.isolate(); ctx.open(0); fly({ pos: [96, 40, 128], target: [0, 8, 0], time: 1.2 }); mark(); }
+      if (back) { air.set(0); ctx.building.isolate(); ctx.open(0); fly({ ...HOME, time: 1.2 }); mark(); }
     }
     function play(k) {
       clear(false); id = k; const e = L.ev[k]; mark();
       ctx.building.isolate(e.isolate ?? {}); ctx.open(e.open ?? 0); air.set(e.sky ? 1 : 0, e.sky);
       if (calm) ctx.building.setOpen(e.open ?? 0); fly({ time: 1.3, ...e.view });
       e.begin?.(); T = calm ? e.secs * (e.still ?? 1) - 0.001 : -0.6;
-      out.hidden = false; out.replaceChildren(h('h3', E[k].name), h('p', E[k].watch)); reveal();
+      out.hidden = false; out.replaceChildren(h('p', E[k].watch)); reveal();
     }
     const reveal = () => { if (innerWidth <= 760) out.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }); };
     function finish() {
       const e = E[id]; ended = true; if (!log[id]) { log[id] = 1; store.set('test', log); } mark();
       const go = ctx.stations.some((s) => s.id === e.go[0]);
       const side = (who, [state, word, text]) => h('div', h('span.side', who), ui.verdict('', 'idle').say(state, text, word));
-      out.replaceChildren(h('h3', e.name), side('Our building', e.ours), side('The ordinary way', e.other), ...[e.plot?.()].filter(Boolean), h('div.row', go && ui.button(e.go[1], () => ctx.go(e.go[0])), tidy), h('details', h('summary', 'The sums'), ...e.sums.map((x) => (x[0] === '=' ? ui.formula(x.slice(1)) : h('p', ui.rich(x))))));
+      out.replaceChildren(side('Our building', e.ours), side('The ordinary way', e.other), ...[e.plot?.(), e.scale && ui.note(e.scale)].filter(Boolean), h('div.row', go && ui.button(e.go[1], () => ctx.go(e.go[0])), tidy), h('details', h('summary', 'The sums'), ...e.sums.map((x) => (x[0] === '=' ? ui.formula(x.slice(1)) : h('p', ui.rich(x)))), sources(facts, ui)));
       L.ev[id].tags?.forEach(([text, at, cls]) => tags.push(world.tag(text, at.clone(), { cls: `tag ${cls ?? ''}`, prio: 2 })));
       reveal(); sound.play(e.wins ? 'chime' : 'no');
     }
@@ -80,7 +92,7 @@ export default {
       e.run(u, dt, t); if (T >= 0) for (const [at, k] of e.sound ?? []) if (was / e.secs < at && u >= at && !calm) sound.play(k);
       if (!ended && (T >= e.secs || calm)) finish();
     });
-    mark(); fly({ pos: [96, 40, 128], target: [0, 8, 0], time: 1.6 });
+    mark(); fly({ ...HOME, time: 1.6 });
   },
   exit() {},
 };
@@ -95,28 +107,28 @@ function results(F, ui) {
       other: ['bad', 'Weight is not enough', `A gravel-weighted roof relies on being heavy. At this wind each strip still has ${fmt(t.ballastNet)} kN of lift that its weight does not cancel, so it needs tie-downs as well.`],
       plot: () => ui.bars({ title: 'One roof strip, 24 m by 3 m', max: 900, rows: [{ name: 'Wind pulling up', value: t.factored, text: `${fmt(t.factored)} kN`, kind: 'hot' }, { name: 'Tie-downs holding', value: t.hold, text: `${fmt(t.hold)} kN`, kind: 'ours' }] }),
       sums: [`=net uplift = (suction − 0.9 × own weight) × 24 m × 3 m\n${fmt(t.net)} kN = (${fmt(t.suction_kPa, 1)} − 0.9 × 2.15 kPa) × 72 m²`, `=share used = 1.5 × ${fmt(t.net)} ÷ ${fmt(t.hold)} = ${fmt(t.share, 2)}`, 'The ordinary roof uses the same sum with the certificate’s 460 kg/m² ballasted roof and no ties. The tie-down strength is a stated design value, not one worked out from a detail.'] },
-    quake: { name: 'Earthquake', icon: 'frame', wins: true, go: ['frame', 'See how the frame copes'], watch: 'Both frames get the same earthquake. Ours is the building. The red outline is an ordinary frame with no bracing. Leaning is drawn 12 times larger.',
+    quake: { name: 'Earthquake', icon: 'frame', wins: true, go: ['frame', 'See how the frame copes'], watch: 'Both frames get the same earthquake. Ours is the building. The red outline is an ordinary frame with no bracing.', scale: 'Leaning is drawn 12 times larger than the sum gives.',
       ours: ['ok', 'Leans, and comes back', `Each storey leans ${fmt(q.ours, 2)}% of its height, about ${fmt(q.lean_mm)} mm. The limit for a building that must keep working is ${fmt(q.limit)}%.`],
-      other: ['bad', 'Leans too far', `An ordinary heavy frame without bracing leans ${fmt(q.other, 1)}%, over four times the limit. It is heavier, so the ground pushes it harder: ${fmt(q.otherPush)} kN against ${fmt(q.push)} kN.`],
+      other: ['bad', 'Leans too far', `An ordinary heavy frame without bracing leans ${fmt(q.other, 1)}%, over four times the limit. It is heavier, so the push on it is bigger: ${fmt(q.otherPush)} kN against ${fmt(q.push)} kN. Bracing would cut the lean. Our certificates have no figure for that.`],
       plot: () => ui.bars({ title: 'Lean of one storey, share of its height', max: 4.8, limit: { value: q.limit, text: 'Limit 1%' }, rows: [{ name: 'Ours', value: q.ours, text: `${fmt(q.ours, 2)}%`, kind: 'ours' }, { name: 'Ordinary, no bracing', value: q.other, text: `${fmt(q.other, 2)}%` }] }),
       sums: ['=push at the base = (1.20 ÷ R) × (structure + racks and plant) × g\nR = 5.0 for ours, 4.5 for the ordinary frame', `=lean = 4 × push ÷ (1.5 × stiffness × storey height)`, `Ours is ${fmt(f4.structural_dead_mass_reduction_pct)}% lighter, and the push follows the weight. The back-and-forth movement is drawn. The sum gives the largest lean only.`] },
-    power: { name: 'Power cut', icon: 'store', wins: true, go: ['store', 'See the cold battery'], watch: 'The cooling plant stops. The servers do not. Three tanks of cold salt start to melt.',
+    power: { name: 'Power cut', icon: 'store', wins: true, go: ['store', 'See the cold battery'], watch: 'The cooling plant stops. Batteries keep the servers running. Three tanks of cold salt start to melt.',
       ours: ['ok', 'Still cool', `The salt soaks up the heat of every server for ${fmt(v.cold.ours)} minutes. That gives the generators time to start and take over.`],
       other: ['bad', `Warm after ${fmt(v.cold.other, 2)} minutes`, `The same three tanks full of plain chilled water run out well before that. To last as long, water needs ${fmt(v.cold.otherTank)} m³ of tank instead of ${fmt(v.cold.oursTank)} m³.`],
       plot: () => ui.bars({ title: 'Minutes of cooling from the same tanks', max: 16, rows: [{ name: 'Melting salt', value: v.cold.ours, text: `${v.cold.ours} min`, kind: 'ours' }, { name: 'Plain water', value: v.cold.other, text: `${v.cold.other} min` }] }),
       sums: ['=time = store ÷ load\n15 min = 2,500 kWh ÷ 10,000 kW', `That counts heat from the servers only. With lights and other fixed loads it is ${tb.full_load_ride_through_min_with_fixed_heat_load} minutes. The moment the generators start is drawn, not worked out.`] },
-    heat: { name: 'Heat wave', icon: 'sinks', wins: false, go: ['sinks', 'See where the heat goes'], watch: 'Our chiller has no compressor. It needs somewhere cool to put its heat. Watch the ground warm up from 30 °C to 42 °C.',
+    heat: { name: 'Hot ground', icon: 'sinks', wins: false, go: ['sinks', 'See where the heat goes'], watch: 'Our plant puts its heat into the ground all year round. If that heat builds up, the ground gets warmer. Here it goes from 30 °C to 42 °C.',
       ours: ['bad', 'This one beats us', `At 42 °C the chiller can no longer work as designed. No machine of this kind could, above ${f5.T_recooling_max_for_design_cop_C} °C. The campus must slow down, or bring in ordinary chillers.`],
-      other: ['ok', 'Keeps going, and drinks', `Electric chillers and cooling towers can push heat out in hotter weather. On an average day they use ${fmt(v.power.other, 1)} MW and evaporate ${fmt(v.water.other)} litres. We have no figure for how hard they would work in this heat.`],
+      other: ['ok', 'Not affected', `Electric chillers and cooling towers put their heat into the air, so warm ground does not trouble them. The price is ${fmt(v.power.other, 1)} MW of electricity and ${fmt(v.water.other)} litres of water on an average day.`],
       plot: () => ui.chart({ title: 'The most cooling physics allows, per unit of heat', x: { min: 25, max: 45, label: 'Temperature of the heat sink, °C', unit: '°C' }, y: { min: 0, max: 4, label: '', ticks: [0, 1, 2, 3, 4] }, limit: { y: f5.cop_ads_design, text: `Our chiller needs ${f5.cop_ads_design}` }, series: [{ name: 'Best possible', kind: 'hot', pts: Array.from({ length: 41 }, (_, i) => [25 + i / 2, copLimit(25 + i / 2)]) }] }).at(42),
-      sums: ['=best COP = Tc ÷ (Ta − Tc) × (Th − Ta) ÷ Th\nTh = 58 °C drive water, Tc = 18 °C chilled water, Ta = heat sink, all in kelvin', `At 30 °C the limit is ${fmt(copLimit(30), 2)}. At 42 °C it is ${fmt(copLimit(42), 3)}, below the ${f5.cop_ads_design} the design needs. The two meet at ${fmt(warmestSink(f5.cop_ads_design), 2)} °C.`, 'A real chiller does worse than this limit, so it gives up sooner. The 30 °C design temperature is a proposal that nobody has confirmed yet.'] },
-    leak: { name: 'A leak', icon: 'leak', wins: true, go: ['leak', 'See the floor feel it'], watch: 'A joint drips onto the upper floor, behind the racks where nobody is looking. The rib under the puddle feels it.',
+      sums: ['=best COP = Tc ÷ (Ta − Tc) × (Th − Ta) ÷ Th\nTh = 58 °C drive water, Tc = 18 °C chilled water, Ta = heat sink, all in kelvin', `At 30 °C the limit is ${fmt(copLimit(30), 2)}. At 42 °C it is ${fmt(copLimit(42), 3)}, below the ${f5.cop_ads_design} the design needs. The two meet at ${fmt(warmestSink(f5.cop_ads_design), 2)} °C.`, `A real chiller does worse than this limit, so it gives up sooner. The 30 °C design temperature is a proposal that nobody has confirmed yet. The plant would send about ${fmt(F.campus.plant.pue_reproduction.annual_heat_to_aquifer_GWh_th)} GWh of heat a year into the ground, all one way. How fast that would warm it has not been worked out.`] },
+    leak: { name: 'A leak', icon: 'leak', wins: true, go: ['leak', 'See the floor feel it'], watch: 'A joint drips onto the upper floor, beside a cooling unit where nobody is looking. The rib under the puddle feels it.',
       ours: ['ok', 'The floor feels it', `The reading from the wet rib shifts by ${fmt(eis.eis_50khz_coolant_leak_reactance_shift_pct)}%. The weight of the racks shifts it by ${fmt(eis.eis_50khz_rack_load_crosstalk_pct)}%, so a heavy load does not look like a leak.`],
       other: ['warn', 'Someone has to find it', 'An ordinary slab cannot tell wet from dry. It needs separate leak cables or trays, laid where a leak is expected. Our certificates have no figure for how well those do.'],
       sums: ['The rib is part of a small electric circuit. Water changes how it stores charge, which shows up at 50 kHz as a change in reactance.', 'The path to the control room is drawn. In the design the reading goes there, but nothing connects the two yet.'] },
-    fill: { name: 'Fill it with racks', icon: 'racks', wins: true, go: ['collar', 'See the column collar'], watch: 'Racks go in everywhere, up to the full design load. In front stands one ordinary column with a flat slab, carrying the same.',
-      ours: ['ok', 'The floor holds', `With 15 kPa everywhere, like a car on every square metre, each column head carries ${fmt(c.load)} kN. The collar holds ${fmt(c.hold)} kN. It is ${pct(c.ours)} used, the tightest part of the whole building.`],
-      other: ['bad', 'The column punches through', `A 250 mm flat slab with no collar gets ${fmt(c.otherLoad)} kN and holds ${fmt(c.otherHold)} kN. That is ${pct(c.other)} of what it can take.`],
+    fill: { name: 'Fill it with racks', icon: 'racks', wins: true, go: ['collar', 'See the column collar'], watch: 'Racks go in everywhere, up to the full design load. In front stands one plain column under a flat slab, with the same load on it.',
+      ours: ['ok', 'The floor holds', `With 15 kPa everywhere, like a family car on every square metre, each column head carries ${fmt(c.load)} kN. The collar holds ${fmt(c.hold)} kN. It is ${pct(c.ours)} used, the tightest part of the whole building.`],
+      other: ['bad', 'The column punches through', `A 250 mm flat slab with no collar gets ${fmt(c.otherLoad)} kN and holds ${fmt(c.otherHold)} kN. That is ${pct(c.other)} of what it can take. Real flat slabs avoid this with a thicker slab, or a wide head on each column.`],
       plot: () => ui.bars({ title: 'Load on one column head, share of its strength', max: 3, limit: { value: 1, text: 'Limit 100%' }, rows: [{ name: 'Ours, with a collar', value: c.ours, text: pct(c.ours), kind: 'ours' }, { name: 'Flat slab, no collar', value: c.other, text: pct(c.other) }] }),
       sums: [`=share used = load on the head ÷ strength\n${fmt(c.ours, 3)} = ${fmt(c.load)} ÷ ${fmt(c.hold)}`, 'This is punching shear to ACI 318-19 with an even load. The next button changes one thing about it.'] },
     side: { name: 'Racks on one side', icon: 'collar', wins: false, go: ['collar', 'See the column collar'], watch: 'The same racks, all on the left of one row of columns. Watch the collar.',
@@ -135,7 +147,7 @@ function make({ world, building: B, kit, facts }) {
   const struts = (pairs, m, r) => many(new THREE.BoxGeometry(1, 1, 1), m, pairs.length, (i, o) => { const a = V(...pairs[i][0]), b = V(...pairs[i][1]).sub(a); o.position.copy(a).addScaledVector(b, 0.5); o.scale.set(r, b.length(), r); o.quaternion.setFromUnitVectors(Y, b.normalize()); });
   const scene = (...k) => { const o = group(...k); o.visible = false; g.add(o); return o; };
   const floorY = () => parts.floor1.g.position.y + DIM.level1; // top of the upper floor, wherever the lid is
-  const ev = {};
+  const ev = {}, head = columnHead(facts);
 
   // ================================================================== tornado
   {
@@ -185,7 +197,7 @@ function make({ world, building: B, kit, facts }) {
     const rings = Array.from({ length: 4 }, () => { const o = new THREE.Mesh(new THREE.TorusGeometry(1, 0.012, 6, 90).rotateX(Math.PI / 2), own(0x8a5a35, { opacity: 0.8 })); return o; });
     const dust = puffs(V(0, 0.2, 26), { n: 30, rise: 3.5, spread: 28, size: 1.5, color: 0xd9c3a0, opacity: 0.3, speed: 1.6 });
     const s = scene(frame, ...rings, dust);
-    ev.quake = { secs: 7, view: { pos: [46, 17, 124], target: [4, 5, 0] }, isolate: { hide: ['trees'] }, begin() { s.visible = true; }, end() { s.visible = false; still(); },
+    ev.quake = { secs: 7, view: { pos: [44, 21, 118], target: [3, 4.5, 0] }, isolate: { hide: ['trees'] }, begin() { s.visible = true; }, end() { s.visible = false; still(); },
       sound: [[0.02, 'thud'], [0.1, 'thud'], [0.18, 'crack'], [0.28, 'thud'], [0.38, 'thud'], [0.5, 'crack'], [0.62, 'thud']],
       tags: [['Ours is back upright', V(-12, 13.4, 25), 'ok'], ['Ordinary frame, bent too far', V(33, 15.6, 25.5), 'bad']],
       run(u, dt, t) {
@@ -210,7 +222,7 @@ function make({ world, building: B, kit, facts }) {
     let shown = '', was = 0.6;
     ev.power = { secs: 8, sky: 'dusk', open: 0.5, view: { pos: [84, 25, 78], target: [17, 7, 6] }, isolate: { hide: ['pcm', 'trees'] }, begin() { s.visible = true; was = strip?.emissiveIntensity; }, end() { s.visible = false; const n = world.isNight(); glass.emissiveIntensity = n ? 0.5 : 0; if (strip) strip.emissiveIntensity = was; B.rackMats.face.emissiveIntensity = n ? 2.6 : 1.1; B.rackMats.side.emissive.setHex(0); },
       sound: [[0.16, 'clunk'], [0.18, 'alarm'], [0.44, 'no'], [0.86, 'clunk']],
-      tags: [['Racks never stopped', V(-3, 13, 16)], ['Salt has melted', V(36, 4.4, 13.5), 'hot'], ['Generators running', V(48, 7.5, 12), 'ok']],
+      tags: [['Racks never stopped', V(5, 13, 16)], ['Salt has melted', V(36, 4.4, 13.5), 'hot'], ['Generators running', V(48, 7.5, 12), 'ok']],
       run(u, dt, t) {
         const cut = u > 0.16, back = u > 0.86, lit = !cut || (back && (u > 0.9 || Math.sin(t * 50) > 0)), m = 15 * win(u, 0.18, 0.86), k = 1 - m / 15;
         on.color.setHex(lit ? 0xffe6ae : 0x3a4148); pool.opacity = lit ? 0.3 : 0; glass.emissiveIntensity = lit ? 0.6 : 0; if (strip) strip.emissiveIntensity = lit ? 2 : 0; hall.forEach((p) => (p.g.visible = lit)); // with the lights out, the racks are all you see
@@ -222,16 +234,17 @@ function make({ world, building: B, kit, facts }) {
       } };
   }
 
-  // ================================================================= heat wave
+  // ================================================================= hot ground
   {
     const y = (T) => 2.2 + (T - 25) * 0.62, P = [31, 19.5], fluid = own('cold', { glow: 0.35 }), tube = cyl(0.62, 1, fluid, P[0], 0, P[1], 0.62, 24), bulb = ball(1.25, fluid, P[0], 1.7, P[1]);
-    const sun = ball(11, own(0xfff2b0, { basic: true }), -70, 74, -130), aquifer = parts.soil.g.children[3].material, blue = aquifer.color.clone(), side = B.rackMats.side;
+    const aquifer = parts.soil.g.children[3].material, blue = aquifer.color.clone(), side = B.rackMats.side;
     const run = [['fromWell', -1], ['toWell', 1]].map(([n]) => flow(B.flows.yard[n], { color: 'cool', size: 0.36, gap: 2, speed: 5 })), chill = flow(B.flows.yard.coldBack, { color: 'cold', size: 0.38, gap: 1.7, speed: 6 });
     const steam = puffs(V(36, 4, -6), { n: 22, rise: 8, spread: 3.4, size: 0.9, color: 0xffa27a, opacity: 0.38 });
     const s = scene(cyl(1.6, 0.4, 'concrete', P[0], 0, P[1]), tube, bulb, cyl(0.95, y(45) - 1.6, own('glass', { opacity: 0.28, roughness: 0.1 }), P[0], 1.8, P[1], 0.95, 28), cyl(1, 0.3, 'white', P[0], y(45) + 0.1, P[1], 1), many(new THREE.BoxGeometry(1, 0.09, 0.09), 'carbon', 21, (i, o) => { o.position.set(P[0] + 1.35, y(25 + i), P[1]); o.scale.x = i % 5 ? 0.5 : 1; }),
-      ...[30, 35, 40].map((T) => { const q = kit.sign(`${T}`, { w: 1.7, h: 1.1, bg: '#ffffff', size: 0.85 }); q.position.set(P[0] + 2.9, y(T), P[1]); q.rotation.y = 0.5; return q; }), (() => { const o = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.13, 10, 36).rotateX(Math.PI / 2), own('bad', { glow: 0.5 })); o.position.set(P[0], y(41.46), P[1]); return o; })(), sun, ...run, chill, steam);
-    ev.heat = { secs: 8, sky: 'heat', open: 0.5, view: { pos: [118, 17, 96], target: [25, -9, 6] }, isolate: { hide: ['trees', 'people'] }, begin() { s.visible = true; }, end() { s.visible = false; aquifer.color.copy(blue); side.emissive.setHex(0); },
-      sound: [[0.1, 'whoosh'], [0.5, 'whoosh'], [0.8, 'alarm']], tags: [['Limit 41.46 °C', V(P[0] - 4.4, y(41.46) - 0.4, P[1]), 'bad'], ['Chiller stalls', V(36, 9, -6), 'bad'], ['The ground is too warm', V(40, -21.5, 46), 'hot'], ['Hall air warming', V(-3, 13.4, 16), 'hot']],
+      ...[30, 35, 40].map((T) => { const q = kit.sign(`${T}`, { w: 1.7, h: 1.1, bg: '#ffffff', size: 0.85 }); q.position.set(P[0] + 2.9, y(T), P[1]); q.rotation.y = 0.5; return q; }), (() => { const o = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.13, 10, 36).rotateX(Math.PI / 2), own('bad', { glow: 0.5 })); o.position.set(P[0], y(41.46), P[1]); return o; })(), ...run, chill, steam);
+    const LIMIT = facts.frame.domain_5_6_three_tier_tes_and_closed_loop_cooling.T_recooling_max_for_design_cop_C;
+    ev.heat = { secs: 8, open: 0.5, view: { pos: [118, 17, 96], target: [25, -9, 6] }, isolate: { hide: ['trees', 'people'] }, begin() { s.visible = true; }, end() { s.visible = false; aquifer.color.copy(blue); side.emissive.setHex(0); },
+      sound: [[0.1, 'whoosh'], [0.5, 'whoosh'], [0.8, 'alarm']], tags: [[`Limit ${LIMIT} °C`, V(P[0] - 5.5, y(LIMIT) - 1, P[1]), 'bad'], ['Chiller stalls', V(36, 9, -6), 'bad'], ['The ground is too warm', V(40, -21.5, 46), 'hot'], ['Hall air warming', V(-12, 13.4, 16), 'hot']],
       run(u, dt) {
         const T = lerp(30, 42, smooth(win(u, 0.08, 0.8))), h = y(T) - 1.7, k = win(T, 30, 42), over = win(u, 0.8, 0.96);
         tube.scale.y = h; tube.position.y = 1.7 + h / 2; heat(0.2 + 0.66 * k, fluid.color); fluid.emissive.copy(fluid.color);
@@ -249,8 +262,8 @@ function make({ world, building: B, kit, facts }) {
     const warmM = own('hot', { opacity: 0.55, glow: 0.5 }), pan = group(box(9, 0.03, 3, warmM, 13.5, 0.004, 3)), edge = struts([[[9, 0.05, 1.5], [18, 0.05, 1.5]], [[9, 0.05, 4.5], [18, 0.05, 4.5]], [[9, 0.05, 1.5], [9, 0.05, 4.5]], [[18, 0.05, 1.5], [18, 0.05, 4.5]]], own('hot', { glow: 0.7 }), 0.12);
     const pulse = flow([[13, 0.12, 3], [9, 0.12, 3], [9, 0.12, 17.6], [-13, 0.12, 17.6]], { color: 'hot', size: 0.2, gap: 1.5, speed: 11 }), lamp = ball(0.55, own('hot', { glow: 1 }), -13.4, 4, 17.6), post = cyl(0.07, 0.8, 'steel', -13.4, 3.3, 17.6);
     floor.add(pan, edge, pulse, lamp, post);
-    ev.leak = { secs: 7, open: 0.62, view: { pos: [37, 27, 33], target: [9, 11, 5], fov: 30 }, isolate: { hide: ['people'] }, begin() { floor.visible = true; }, end() { floor.visible = false; }, sound: [[0.08, 'drip'], [0.16, 'drip'], [0.24, 'drip'], [0.32, 'drip'], [0.4, 'drip'], [0.5, 'alarm'], [0.75, 'alarm']],
-      get tags() { const y0 = floorY(); return [['The leak', V(14.6, y0 + 2.2, 4.3), 'cold'], ['This rib feels it', V(17.2, y0 + 0.2, 2.2), 'hot'], ['Control room', V(-18.6, y0 + 5.2, 17.6)]]; },
+    ev.leak = { secs: 7, open: 0.62, view: { pos: [30, 44, 62], target: [0, 11, 7], fov: 30 }, isolate: { hide: ['people', 'roof', 'ducts1'] }, begin() { floor.visible = true; }, end() { floor.visible = false; }, sound: [[0.08, 'drip'], [0.16, 'drip'], [0.24, 'drip'], [0.32, 'drip'], [0.4, 'drip'], [0.5, 'alarm'], [0.75, 'alarm']],
+      get tags() { const y0 = floorY(); return [['The leak', V(14.6, y0 + 2.2, 4.3), 'cold'], ['This rib feels it', V(17.2, y0 + 0.2, 2.2), 'hot'], ['Control room', V(-9.5, y0 + 5, 17.6)]]; },
       run(u, dt, t) {
         floor.position.y = floorY(); const w = Math.sqrt(win(u, 0.1, 0.95)), f = win(u, 0.42, 0.52);
         pud.forEach((o) => { const r = Math.max(o.userData.r * w, 0.001); o.scale.set(r, 1, r); });
@@ -280,15 +293,15 @@ function make({ world, building: B, kit, facts }) {
     const CX = 34, CZ = 30.5, slab = group(box(8, 0.3, 8, 'concreteDark', 0, 0), many(rack.geometry, rackGrey(), 12, (i, q) => q.position.set((i % 4 - 1.5) * 1.75, 1.5, (Math.floor(i / 4) - 1) * 2.4))), column = box(0.5, 5.4, 0.5, 'concrete', CX, 0, CZ), crumbs = many(new THREE.DodecahedronGeometry(0.28), 'concreteDark', 34, () => {}); crumbs.frustumCulled = false;
     function rackGrey() { return mat(0x3a4650); }
     const dust = puffs(V(CX, 0.6, CZ), { n: 26, rise: 4, spread: 6.5, size: 1.4, color: 0xcfcabd, opacity: 0.4, speed: 1.8 }), s = scene(o, slab, column, box(9, 0.3, 9, 'concrete', CX, 0, CZ), crumbs, dust);
-    ev.fill = { secs: 7, open: 0.8, view: { pos: [44, 34, 112], target: [5, 9.5, 4] }, isolate: { hide: ['people', 'trees', 'truck'] }, begin() { s.visible = true; g.add(heads); heads.visible = true; }, end() { s.visible = false; heads.visible = false; },
+    ev.fill = { secs: 7, open: 0.52, view: { pos: [40, 28, 110], target: [3.5, 7, 6] }, isolate: { hide: ['people', 'trees', 'truck'] }, begin() { s.visible = true; g.add(heads); heads.visible = true; }, end() { s.visible = false; heads.visible = false; },
       sound: [[0.06, 'clunk'], [0.16, 'thud'], [0.28, 'clunk'], [0.4, 'thud'], [0.52, 'clunk'], [0.64, 'thud'], [0.74, 'crack']],
-      get tags() { return [['Full on both floors', V(-4, floorY() + 3, 23)], ['Column collars at 80%', V(9, 5.6, 18), 'ok'], ['Ordinary flat slab', V(CX, 6.4, CZ), 'bad']]; },
+      get tags() { return [['Full on both floors', V(-4, floorY() + 3, 23)], [`Column collars at ${Math.round(head.ours * 100)}%`, V(9, 5.6, 18), 'ok'], ['Ordinary flat slab', V(CX, 6.4, CZ), 'bad']]; },
       run(u, dt) {
         drop(o, list, u, 2.6); const k = win(u, 0.05, 0.7), f = win(u, 0.72, 0.8), y = 5.4 - f * f * 4.75;
         for (let i = 0; i < 25; i++) heads.setColorAt(i, c.setHex(0xb8894f).lerp(new THREE.Color(0xffb52e), k)); heads.instanceColor.needsUpdate = true;
         slab.position.set(CX, y, CZ); slab.rotation.z = f * 0.07; slab.children[1].visible = true; slab.children[1].count = Math.round(12 * win(u, 0.1, 0.62));
         crumbs.visible = f > 0; for (let i = 0; i < 34; i++) { const a = i * 2.4, e = win(u, 0.72, 0.9), r = 0.4 + e * (2 + 4.4 * rnd(i)); d.position.set(CX + Math.cos(a) * r, Math.max(0.35, 5.4 + 3 * e - 12 * e * e), CZ + Math.sin(a) * r); d.rotation.set(i, i * 2, e * 9); d.scale.setScalar(0.5 + rnd(i + 4)); d.updateMatrix(); crumbs.setMatrixAt(i, d.matrix); } crumbs.instanceMatrix.needsUpdate = true;
-        dust.amount = f * (1 - 0.6 * win(u, 0.9, 1)); dust.tick(dt);
+        dust.amount = f * (1 - win(u, 0.88, 0.98)); dust.tick(dt);
       } };
   }
 
@@ -302,7 +315,7 @@ function make({ world, building: B, kit, facts }) {
     const push = Array.from({ length: 4 }, (_, i) => arrow([-1.7 - i * 1.9, 9.9, 24.4], [-1.7 - i * 1.9, 8.1, 24.4], 'hot', 0.12)); const turn = group(new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.07, 10, 40, 3.7), mat('hot')), arrowHead()); function arrowHead() { const q = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.5, 14), mat('hot')); q.position.set(0.95, -0.1, 0); q.rotation.z = Math.PI; return q; } turn.position.set(0, y0 - 1.02, Z + 0.6);
     const s = scene(o, collar, web, legs, chips, dust, ...push, turn);
     ev.side = { secs: 6.5, view: { pos: [13, 2.8, 45], target: [-1.2, 5.6, 18], fov: 28 }, isolate: { hide: ['wallFront', 'wallRight', 'racks1', 'pipes1', 'control', 'trees', 'people', 'truck', 'roof', 'columns1', 'ducts1', 'power1'] }, begin() { s.visible = true; }, end() { s.visible = false; },
-      sound: [[0.08, 'clunk'], [0.2, 'clunk'], [0.34, 'thud'], [0.5, 'no'], [0.66, 'crack'], [0.76, 'crack']], tags: [['Loaded side', V(-5, 9.9, 24), 'hot'], ['Empty side', V(5.5, 6.1, 24)], ['Collar at 107%', V(0, y0 - 2.7, Z + 0.6), 'bad']],
+      sound: [[0.08, 'clunk'], [0.2, 'clunk'], [0.34, 'thud'], [0.5, 'no'], [0.66, 'crack'], [0.76, 'crack']], tags: [['Loaded side', V(-5, 9.9, 24), 'hot'], ['Empty side', V(5.5, 6.1, 24)], [`Collar at ${Math.round(head.oneSide * 100)}%`, V(0, y0 - 2.7, Z + 0.6), 'bad']],
       run(u, dt, t) {
         drop(o, list, u, 3); const k = win(u, 0.1, 0.62), f = win(u, 0.64, 0.8);
         hot.color.setHex(0xb8894f).lerp(c.setHex(0xe02214), k); hot.emissive.setHex(0xff2a10); hot.emissiveIntensity = k * 0.55 + (f && u < 0.999 ? 0.25 * Math.sin(t * 22) : 0); push.forEach((a, i) => (a.visible = u > 0.12 + i * 0.05)); turn.visible = u > 0.45; turn.rotation.z = 0.2 + (u < 0.999 ? 0.16 * Math.sin(t * 3) : 0);

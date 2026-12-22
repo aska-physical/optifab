@@ -23,3 +23,7 @@ test('full load stops being enough between 40 and 41 degrees', () => { const t =
 test('heat to the wells matches, by the hour and by the year', () => {
   const q = M.toWells(10, d.Q_energy_piles_MW, d.Q_sky_roof_peak_MW); near(q, r.Q_ates_MW, 6e-4); near(M.perYear(q), r.annual_heat_to_aquifer_GWh_th, 0.006);
 });
+test('what the panel prints is what the certificate says', async () => {
+  const s = (await import('../js/stations/sinks.js')).default, text = JSON.stringify([s.value, s.hood, s.sure]);
+  for (const v of [`${r.Q_ates_MW.toFixed(2)} MW`, `${d.Q_energy_piles_MW} MW`, `${d.Q_sky_roof_peak_MW} MW`, `${d.T_recooling_max_for_design_cop_C} °C`, `${c.max_recooling_C_at_chilled_15C} °C`, `${Math.round(r.annual_heat_to_aquifer_GWh_th)} GWh`]) assert.ok(text.includes(v), v);
+});

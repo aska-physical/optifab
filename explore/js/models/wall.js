@@ -21,8 +21,6 @@ const FLOOR = 2500, STOREY = 5.45, FACE = 4 * Math.sqrt(FLOOR) * STOREY;
 /** How much quieter the hall is with our liner and ceiling than with bare concrete, dB. `a` is the share of sound the wall takes in. */
 export const quieter = (a = 0.72) => 10 * Math.log10((FACE * a + FLOOR * 0.35) / (FACE * 0.03 + FLOOR * 0.04));
 export const SOAK = { liner: 0.72, bare: 0.03 };
-/** Loudness heard against another sound: 10 dB is about twice as loud. */
-export const loudness = (db) => 2 ** (db / 10);
 
 export const RISE = 11, MELTS_AT = 28, LIMIT = 35, START = LIMIT - RISE, LEAK = 750;
 const AIR = 0.45 * FLOOR * STOREY * 1.18 * 1.006 * RISE; // kJ

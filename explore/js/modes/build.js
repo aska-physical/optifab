@@ -26,7 +26,7 @@ export default {
     const dark = sky(ctx, here), fly = framer(ctx, here), J = job(facts), steps = script(J, facts, fmt), N = steps.length;
     let P = 0, playing = false, step = -1, mine = false, old = 0;
 
-    const el = ctx.sheet({ title: 'Build it yourself', lede: 'Put the building up from bare ground. Press play, or pull the slider back and forth. A crane, a few people and some parts you may not have met before.' });
+    const el = ctx.sheet({ title: 'Build it yourself', lede: 'Put the building up from bare ground. Press the button, or pull the slider back and forth.' });
     const box = h('div.try'), go = ui.button('Start building', () => press(), { kind: 'main' });
     const bar = ui.slider({ label: 'The job', min: 0, max: N, step: 0.01, value: 0, format: (v) => (v >= N ? 'Finished' : `Step ${Math.min(N, Math.floor(v) + 1)} of ${N}`), onInput: (v) => { hold(); P = v; }, ends: ['Bare ground', 'Switched on'] });
     const title = h('h3'), say = h('p'), was = h('p.was'), big = h('b'), what = h('span'), now = h('div.bd-now', { 'aria-live': 'polite' }, title, say, was, h('p.fig', big, what));
@@ -55,7 +55,8 @@ export default {
         P = Math.min(N, P + dt / steps[Math.min(N - 1, Math.floor(P))].secs);
         if (P >= N) { hold(); sound.play('fanfare'); toast('Finished. Hats off to the crew.'); }
       }
-      if (P !== old && playing) bar.set(P); if (ctx.calm && P !== old) { bar.set(P); go.label(P >= N - 0.002 ? 'Start again' : 'Next step'); }
+      if (P !== old && (playing || ctx.calm)) bar.set(P >= N - 0.002 ? N : Math.floor(P * 100) / 100); // rounded down, so the end of a step does not read as the next one
+      if (ctx.calm && P !== old) go.label(P >= N - 0.002 ? 'Start again' : 'Next step');
       show();
       if (playing) L.sounds(old, P, sound);
       old = P; L.pose(P, dt, t, ctx.calm);
@@ -74,27 +75,27 @@ function script(J, F, fmt) {
     { title: 'Piles that do two jobs', secs: 8, soil: 0.32, view: { pos: [92, 30, 122], target: [0, 3, 0] },
       say: 'The piles hold the building up. Each one also has water pipes cast inside it, so it can pass heat into the ground.', was: 'the piles only carry weight.', big: '200', what: `piles, each 25 m long. Together they pass ${fmt(f5.Q_energy_piles_MW * 1000)} kW of heat into the ground.` },
     { title: 'The ground slab', secs: 5, view: { pos: [58, 34, 82], target: [0, 1, 2] },
-      say: 'Plain concrete on the ground, poured from a pump. Nothing clever here.', big: '50 × 50 m', what: 'square, the same as the building above.' },
+      say: 'Plain concrete on the ground, poured from a pump.', big: '50 × 50 m', what: 'square, the same as the building above.' },
     { title: 'Columns with a tight collar', secs: 8, view: { pos: [48, 25, 72], target: [-5, 6.5, 0] },
-      say: 'A collar of carbon fibre and memory steel goes round the head of each column. Warm the steel once and it tries to shrink, so it grips. That stops the column punching through the floor.', was: 'a thicker slab, or a wide concrete head cast on every column.', big: `${fmt(col.phi_Vn_active_collar_kN)} kN`, what: `held at each column head. Without the collar it is ${fmt(col.phi_Vc_uncollared_kN)} kN.` },
-    { title: 'Floor pans off one truck', secs: 13, view: { pos: [38, 36, 104], target: [-9, 8, 4] },
-      say: 'The pans nest like paper cups. They are designed to stack 25 high on one flatbed. A crane drops each one between the columns.', was: 'plywood moulds, props and shuttering, built up and taken down on every bay.', big: `${J.pans} pans`, what: `of 27 m² cover one floor. That is ${J.trucks} truckloads. The cut edge pieces make 102 in this model.` },
+      say: 'A collar of carbon fibre and memory steel goes round the head of each column. Warm the steel once and it tries to shrink, so it grips. That stops the column punching through the floor.', was: 'a thicker slab, or a wide concrete head cast on every column.', big: `${fmt(col.phi_Vn_active_collar_kN)} kN`, what: `held at each column head, with the load spread evenly. Without the collar it is ${fmt(col.phi_Vc_uncollared_kN)} kN.` },
+    { title: 'Floor pans that stack', secs: 13, view: { pos: [38, 36, 104], target: [-9, 8, 4] },
+      say: 'The pans nest like paper cups. They are designed to stack 25 high on one flatbed. A crane lowers each one in between the columns.', was: 'plywood moulds, props and shuttering, built up and taken down on every bay.', big: `${J.pans} pans`, what: `of 27 m² cover one floor. That is ${J.trucks} truckloads. The cut edge pieces make 102 in this model.` },
     { title: 'Pour, and leave the mould in', secs: 7, view: { pos: [46, 30, 74], target: [2, 5, 4] },
       say: 'Concrete goes straight into the pans. The pan is the mould, and it stays there for good. There is no formwork to strip.', was: 'a flat slab four times as thick, then all its formwork to strip out.', big: `${fmt(J.concrete_m3)} m³`, what: `of concrete in one floor. A flat slab for the same load takes ${fmt(J.otherConcrete_m3)} m³.` },
     { title: 'Tighten the floor with a current', secs: 8, view: { pos: [40, 2.0, 39], target: [15, 5.6, 9], fov: 26 },
-      say: 'Bronze strips of memory steel run under each rib. Pass a current through them until they are hot, and they pull the floor tight by themselves. No hydraulic jacks.', was: 'steel cables pulled by a jack crew, one by one, and then grouted.', big: `${J.panWarmth_kWh} kWh`, what: `to tighten one pan. A 2 kW room heater uses that in about ${fmt(J.panWarmth_kWh / 2, 1)} hours.` },
-    { title: 'Ducts go through the ribs', secs: 6, view: { pos: [11.5, 3.4, 34], target: [6.2, 5.3, 21.5], fov: 29 },
+      say: 'Bronze strips of memory steel run under each rib. Pass a current through them until they are hot, and they pull the floor tight by themselves. No hydraulic jacks.', was: 'steel cables pulled by a jack crew, one by one, and then grouted.', big: `${fmt(J.panWarmth_kWh, 1)} kWh`, what: `to tighten one pan. A 2 kW room heater uses that in about ${fmt(J.panWarmth_kWh / 2, 1)} hours.` },
+    { title: 'Ducts go through the ribs', secs: 6, view: { pos: [11.8, 3.9, 31.5], target: [8.9, 5.0, 24.6], fov: 32 },
       say: 'Each rib has an eight-sided hole with carbon bracing round it. Air ducts and water pipes slide through the floor. They do not have to hang below it.', was: 'a flat slab with a second ceiling of ducts hung underneath.', big: `${cas.story_height_saved_vs_pt_plenum_mm} mm`, what: 'of height saved on each floor.' },
     { title: 'Light walls, up in panels', secs: 9, view: { pos: [74, 44, 92], target: [0, 5, 0] },
       say: 'Two thin skins with insulation between them, tied together by carbon pins. Carbon hardly carries heat, so the cold does not leak through the pins.', was: 'solid concrete panels tilted up, with steel pins that let heat through.', big: `${fmt(J.panel_t, 1)} t`, what: `for a full-height panel 3 m wide. The usual concrete one is ${fmt(J.otherPanel_t, 1)} t.` },
     { title: 'Roof arches, each in one piece', secs: 11, view: { pos: [72, 48, 92], target: [0, 8, 0] },
       say: 'Every arch comes down whole, with its carbon tie already fitted. Tie-downs hold it to the columns, so there is no gravel on top to stop the wind lifting it.', was: 'deep steel trusses, then a deck, then tonnes of ballast.', big: `${fmt(J.arch_t, 1)} t`, what: `for one arch, 24 m across and 3 m wide. It is ${fmt(f1.mass_reduction_vs_460kg_ballasted_roof_pct)}% lighter than the usual ballasted roof.` },
-    { title: 'Pipes, power and racks', secs: 9, open: 0.8, view: { pos: [72, 58, 98], target: [-2, 11, 0] },
-      say: 'The lid is lifted here so you can see in. Warm water carries most of the heat away from the servers, so the pipes matter more than the fans.', was: 'cold air blown at everything by big fans.', big: '15 kPa', what: 'is what the floor is designed to carry (313 psf). That is about a small car on every square metre.' },
-    { title: 'The plant yard', secs: 9, view: { pos: [98, 32, 58], target: [30, 2, 0] },
+    { title: 'Pipes, power and racks', secs: 9, open: 0.52, view: { pos: [70, 48, 98], target: [0, 8, 0] },
+      say: 'The lid is lifted here so you can see in. Warm water carries most of the heat away from the servers, so the pipes matter more than the fans.', was: 'cold air blown at everything by big fans.', big: '15 kPa', what: 'is what the floor is designed to carry (313 psf). That is about a family car on every square metre.' },
+    { title: 'The plant yard', secs: 9, view: { pos: [92, 34, 64], target: [24, 2, 0] },
       say: 'A chiller that runs on the servers’ own waste heat. Tanks of salt that hold cold. Pumps and generators on memory-steel springs, so their shaking stays outside.', was: 'compressor chillers, and cooling towers that evaporate drinking water.', big: '0 litres', what: `of water evaporated. Shaking at the racks is ${fmt(f3.oem_utilization_pct)}% of the limit, by calculation.` },
-    { title: 'Switch on', secs: 9, open: 0.62, view: { pos: [84, 52, 112], target: [-3, 10, 0] },
-      say: 'The racks light up. Warm water starts to move, and the building begins to cool itself.', big: `${f4.total_building_height_m} m`, what: `to the top, and ${fmt(f4.structural_dead_mass_tonnes)} tonnes of structure. The ordinary one is ${fmt(f4.total_building_height_m + f4.height_saved_vs_conv_m, 1)} m and ${fmt(f4.conv_structural_dead_mass_tonnes)} tonnes.` },
+    { title: 'Switch on', secs: 9, open: 0.52, view: { pos: [78, 40, 104], target: [0, 6.5, 0] },
+      say: 'The racks light up. Warm water starts to move, and the building begins to cool itself.', big: `${f4.total_building_height_m} m`, what: `to the top, and ${fmt(f4.structural_dead_mass_tonnes)} tonnes of structure. The ordinary one is ${fmt(f4.total_building_height_m + f4.height_saved_vs_conv_m, 1)}\u00a0m and ${fmt(f4.conv_structural_dead_mass_tonnes)} tonnes.` },
   ];
 }
 
@@ -322,12 +323,12 @@ function make({ world, building, kit }) {
     rigs.forEach((r, i) => { r.visible = n === 0; r.position.set((i ? -1 : 1) * lerp(-29, 1, win(u, 0, 0.9)) , 0, i ? 8 : -8); });
     // Pours
     pour0.set(at(1)); pour1.set(at(4)); setBoom(n === 1 || n === 4, u, n === 1 ? 0 : L1);
-    warm(u, n === 5);
+    warm(calm ? 0.55 : u, n === 5); // with no motion, show the strips half way, hot
     thru.forEach((o, i) => { const e = win(at(6), i * 0.1, 0.45 + i * 0.1), k = 1 - (1 - e) ** 2; o.visible = e > 0 && n < 9; o.position.z = (1 - k) * 53; });
     // Truck
     const drive = n === 3 ? smooth(win(u, 0, 0.14)) : n > 3 ? 1 : 0, away = n === 4 ? smooth(win(u, 0, 0.3)) : n > 4 ? 1 : 0;
     parts.truck.g.visible = (n === 3 || (n === 4 && away < 1) || n === 11); truck.position.x = n === 11 ? 0 : lerp(lerp(-30, 18, drive), 74, away);
-    stack.count = n === 11 ? 25 : n >= 4 ? 1 : 25 - Math.max(0, Math.floor((u - panLift.a) / panLift.c + 0.9)) * 4;
+    stack.count = n < 3 || n === 11 ? 25 : n > 3 ? 0 : clamp(25 - Math.floor((u - panLift.a) / panLift.c + 0.9) * 4, 0, 25);
     // Crane
     const J = jobs[n]?.(u); for (const o of Object.values(loads)) o.visible = false; setSlings(false);
     crane.visible = block.visible = n < 11; cables.forEach((c) => (c.visible = n < 11));

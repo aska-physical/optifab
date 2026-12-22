@@ -15,3 +15,8 @@ test('volumes and the water comparison match', () => {
   near(volume(PCM_KWH, PCM_KWH_M3), d.pcm_ride_through_volume_m3, 0.005); near(volume(PCM_KWH, WATER_KWH_M3), d.water_equivalent_volume_m3, 0.005);
   near(rideThrough(d.pcm_ride_through_volume_m3 * WATER_KWH_M3, 10, 0), d.water_only_ride_through_in_same_volume_min, 0.005);
 });
+test('what the panel prints is what the certificate says', async () => {
+  const s = (await import('../js/stations/store.js')).default, text = JSON.stringify([s.value, s.site, s.hood]);
+  for (const v of [`${tb.full_load_ride_through_min} min`, `${d.water_only_ride_through_in_same_volume_min} min`, `${Math.round(d.pcm_ride_through_volume_m3)} m³`, `${Math.round(d.water_equivalent_volume_m3)} m³`, `${Math.round((1 - d.pcm_ride_through_volume_m3 / d.water_equivalent_volume_m3) * 100)}% less room`, `${tb.full_load_ride_through_min_with_fixed_heat_load} minutes`]) assert.ok(text.includes(v), v);
+});
+test('11.5 kWh in a cubic metre of water is a rise of about 10 degrees, not 9', () => { near(WATER_KWH_M3 / (998 * 4.18 / 3600), 10, 0.1); });

@@ -4,18 +4,18 @@ export default {
   id: 'cooling', zone: 'cool', el: ['H1'], prio: 9,
   pin: [36, 4.6, -6], name: 'Cooling run by heat', hook: 'Switch on the servers and watch their heat make the cold',
   title: 'The servers’ own heat runs the cooling',
-  lede: 'You know the little packets of dry beads in a shoe box. They pull water out of the air. Here a tank full of them pulls vapour off cold water, which makes the water colder still. Hot water from the servers dries the beads so they can do it again. There is no compressor.',
+  lede: 'The little packets of beads in a shoe box pull water out of the air. Here a tank full of them pulls vapour off water, and that chills the water. Hot water from the servers then dries the beads so they can start again. There is no compressor.',
   view: { pos: [47.6, 9.2, 19.2], target: [36.0, 2.55, -5.2] },
   isolate: { hide: ['trees', 'people', 'pcm', 'plinths', 'chiller', 'yardpipes', 'basalt'] },
   value: [
-    { big: '85% less', label: 'electricity spent on cooling at full load', was: 'Ours 0.54 MW, compressor chiller 3.60 MW' },
+    { big: '85% less', label: 'electricity spent on cooling at full load', was: 'Ours 0.54 MW, compressors 3.60 MW in the same model' },
     { big: '1.074', label: 'PUE: watts drawn by the whole site for each watt the servers use', was: 'Ordinary site in the same model: 1.38' },
     { big: '0 litres', label: 'of drinking water evaporated to get rid of heat', was: 'A site using cooling towers: 158 million litres a year' },
   ],
   site: [
     { h: 'What you would install', p: 'Steel vessels in a frame on a concrete pad. Inside are two beds of silica gel wrapped round finned tubes, with a cold tank below and a warm tank above. From the outside it is flanged pipes, valves and insulation.' },
     { h: 'What is different on the job', p: 'There is no compressor, no large motor and no refrigerant gas to handle. The vessels work under vacuum, so every weld and flange has to be leak tight and tested. The pipes bring it hot water from the racks as well as taking chilled water back.' },
-    { h: 'Why it matters to the owner', p: 'The grid connection sets how many servers a site can run. In the model this cooling frees 3.06 MW of a connection sized for an ordinary plant. That is room for 2.85 to 2.96 MW more servers on the same cable.' },
+    { h: 'Why it matters to the owner', p: 'The grid connection sets how many servers a site can run. In the model this cooling needs 3.06 MW less from the grid than compressors do. On the same cable that is room for 2.85 to 2.96 MW more servers.' },
   ],
   hood: [
     { h: 'Two beds, taking turns', p: 'Water at 58 °C from the cold plates heats one bed. The gel lets go of its vapour, which turns back to water in the warm tank on top. The other bed is dry and kept cool, so it draws vapour from the cold tank below. Evaporation takes heat with it, and the water in that tank’s tubes leaves at 15 to 18 °C. Then the valves swap the beds over.' },
@@ -27,10 +27,11 @@ export default {
     { eq: 'P_min = q / ((1 + COP)·α − 1)\n      = 0.564 MW at α = 85%' },
     { h: 'Electricity', p: 'The pumps still need power. The model charges 1 unit of electricity for every 28 units of heat moved to the ground, plus 0.195 MW for the plant. The ordinary chiller moves 3 units of heat for each unit of electricity, plus 0.27 MW.' },
     { eq: 'PUE = (servers + cooling + 0.2 MW other) / servers\nours:     (10 + 0.539 + 0.2) / 10 = 1.074\nordinary: (10 + 3.603 + 0.2) / 10 = 1.380' },
+    { h: 'Water', p: 'The 158 million litres is 1.8 litres for each kWh the servers use, over a year at full load. Both that rate and our own zero are typed into the upstream model.' },
     { h: 'What is drawn and what is computed', p: 'Every number in the panel is computed as you move the sliders. The beads, the colours and the speed of the swap are drawn, and the swap is far faster than life. The racks stand outside only for this picture. The machine is laid out so you can see both beds at once.' },
   ],
   sure: [
-    { h: 'What we are assuming', p: '' }, { list: ['The 0.62 is a stated value in the upstream model. It is not computed there and nobody has measured it for this design.', 'The machine keeps its 0.62, its 58 °C water and its 85% catch at every load. A real one may not at low load.', 'The 0.2 MW of lights and other loads stays on when the servers idle, and all of it ends up as heat in the hall.', 'The fixed heat leaves out sunshine, fresh air and people. Each would raise the smallest load.', 'The heat has somewhere cool to go. [That part](#sinks) has a hard limit of its own.'] },
+    { h: 'What we are assuming', p: '' }, { list: ['The ordinary site runs compressors on all 10 MW of heat. A site that already cools its chips with warm water could send much of that heat to dry coolers, and the gap would be smaller.', 'The 0.62 is a stated value in the upstream model. It is not computed there and nobody has measured it for this design.', 'The machine keeps its 0.62, its 58 °C water and its 85% catch at every load. A real one may not at low load.', 'The 0.2 MW of lights and other loads stays on when the servers idle, and all of it ends up as heat in the hall.', 'The fixed heat leaves out sunshine, fresh air and people. Each would raise the smallest load.', 'The heat has somewhere cool to go. [That part](#sinks) has a hard limit of its own.'] },
     { h: 'What would prove us wrong', p: 'Run one machine on 58 °C water with 30 °C cooling water and measure the cold it makes. Below 0.62 the thresholds here all rise.' },
   ],
   sources: [['aska-physical/funi-frame', 'results/certificate.json', 'heat flows, COP, both PUE values'], ['aska-physical/funi-frame', 'verify.py', 'pump and chiller electricity'], ['aska-physical/optifab', 'docs/MODEL.md', 'sections 1 and 3, the load floor']],
@@ -72,7 +73,7 @@ export default {
 
     // -------------------------------------------------------------------- two beds
     const X = [-1.85, 1.85], beds = [], NX = 15, NY = 12, NZ = 3, N = NX * NY * NZ, mix = new THREE.Color(), DRY = new THREE.Color(0xffe2a6), WET = new THREE.Color(0x1f6fc4), HOTGEL = new THREE.Color(0xff8a3a);
-    const wiggle = (x, z = 0.72) => { const p = [[x - 1.0, 2.05, 1.35], [x - 1.0, 2.62, z]]; for (let k = 0; k < 4; k++) { const y = 2.62 + k * 0.42, s = k % 2 ? 1 : -1; p.push([x - s * -0.95 * 1, y, z], [x - s * 0.95, y, z]); } p.push([x - 0.95, 4.35, z], [x - 0.95, 4.5, 0.2]); return p; };
+    const wiggle = (x, z = 0.72) => { const p = [[x - 1.0, 2.05, 1.35], [x - 1.0, 2.62, z]]; for (let k = 0; k < 4; k++) { const y = 2.62 + k * 0.42, s = k % 2 ? 1 : -1; p.push([x + s * 0.95, y, z], [x - s * 0.95, y, z]); } p.push([x - 0.95, 4.35, z], [x - 0.95, 4.5, 0.2]); return p; };
     X.forEach((x, b) => {
       const shell = drum(1.32, 1.98, 2.15, false); shell.position.set(x, 2.32, 0); shell.rotation.y = 0.12; gel.add(shell);
       const seeds = [];
@@ -101,8 +102,8 @@ export default {
     // ------------------------------------------------------------------- the racks
     const RX = -8.7, racks = group(); g.add(racks);
     racks.add(box(1.9, 0.3, 4.4, 'concrete', RX, 0, -0.35));
-    const shut = many(new THREE.BoxGeometry(1.15, 2.35, 1.2), [building.rackMats.side, building.rackMats.side, building.rackMats.side, building.rackMats.side, building.rackMats.face, building.rackMats.face], 2, (i, q) => { q.position.set(RX, 1.475, -0.55 - i * 1.24); q.rotation.y = PI / 2; });
-    racks.add(shut);
+    const { side, face } = building.rackMats, shut = many(new THREE.BoxGeometry(1.15, 2.35, 1.2), 'rack', 2, (i, q) => { q.position.set(RX, 1.475, -0.55 - i * 1.24); q.rotation.y = PI / 2; });
+    shut.material = [side, side, side, side, face, face]; racks.add(shut);
     const chip = own('hot', { glow: 0.7 }), hazeMat = own(0xe02a10, { opacity: 0.001 }), doorMat = own('cold', { roughness: 0.4 });
     racks.add(box(1.2, 0.06, 1.15, 'rack', RX, 0.3, 0.7), box(1.2, 0.06, 1.15, 'rack', RX, 2.59, 0.7), box(1.2, 2.35, 0.04, 'rack', RX, 0.3, 0.13),
       many(new THREE.BoxGeometry(0.05, 2.35, 0.05), 'steel', 4, (i, q) => q.position.set(RX + (i % 2 ? 0.57 : -0.57), 1.475, i < 2 ? 0.16 : 1.25)),
@@ -149,13 +150,14 @@ export default {
       pipe([[-1.6, 3, 0], [-2.4, 3, 0], [-2.4, 2.1, 0.95]], 0.24, 'galv'), pipe([[-0.9, 3.75, 0], [-0.9, 4.1, 0], [-3, 4.1, -0.95], [-3, 2.1, -0.95]], 0.2, 'galv'),
       many(new THREE.BoxGeometry(0.4, 0.4, 2.8), 'concreteDark', 2, (i, q) => q.position.set(i ? 2.4 : -2.4, 0.45, 0)));
     // -------------------------------------------- electricity, counted in blocks
-    const BX = 5.6, BZ = 3.9, UNIT = 0.25, blockMat = own('hivis', { roughness: 0.55 }), dim = own(0xffd21f, { opacity: 0.001 });
+    const BX = 5.7, BZ = 5.1, UNIT = 0.25, blockMat = own('hivis', { roughness: 0.55 }), dim = own(0xffd21f, { opacity: 0.001 });
     const MAXB = 16, blocks = Array.from({ length: MAXB }, (_, i) => { const o = box(0.62, 0.42, 0.62, blockMat, BX + (i % 2) * 0.68, 0.1 + Math.floor(i / 2) * 0.47, BZ); g.add(o); return o; });
     g.add(box(1.7, 0.1, 1, 'concrete', BX + 0.34, 0, BZ));
     const lamp = own(0x12a150, { glow: 0.9 }), lever = group(box(0.09, 0.5, 0.09, 'hot')); lever.position.set(BX - 1.15, 1.35, BZ + 0.42);
     const board = sign('GRID', { w: 0.8, h: 0.26 }); board.position.set(BX - 1.15, 0.8, BZ + 0.415);
     g.add(box(1, 2.2, 0.8, 'steel', BX - 1.15, 0, BZ), box(1.06, 0.08, 0.86, 'carbon', BX - 1.15, 2.2, BZ), kit.ball(0.12, lamp, BX - 1.15, 2.4, BZ), lever, board, box(0.5, 0.62, 0.03, 'carbon', BX - 1.15, 1.18, BZ + 0.4));
-    const cable = pipe([[3.98, 0.4, BZ], [3.4, 0.12, BZ], [2.8, 0.12, 2.7], [2.6, 0.36, 2.0]], 0.07, 'carbon'), volts = flow([[3.98, 0.4, BZ], [3.4, 0.12, BZ], [2.8, 0.12, 2.7], [2.6, 0.36, 2.0]], { color: 'hivis', size: 0.1, gap: 0.45, speed: 3 }); g.add(cable, volts);
+    const wire = [[BX - 1.62, 0.4, BZ], [BX - 2.2, 0.12, BZ], [2.8, 0.12, 3.2], [2.6, 0.36, 2.0]], cable = pipe(wire, 0.07, 'carbon'), volts = flow(wire, { color: 'hivis', size: 0.1, gap: 0.45, speed: 3 }); g.add(cable, volts);
+    const smoke = puffs(V(BX - 1.15, 2.3, BZ), { n: 16, rise: 2.8, spread: 0.7, size: 0.4, color: 0x59636a, opacity: 0.5 }); g.add(smoke);
 
     // ----------------------------------------------------------------------- state
     let on = false, P = FULL, alpha = d.Q_liquid_w45_MW / FULL, machine = 'gel', drying = 0, U = null, tags = null, spin = 0, shown = { short: 0, blocks: 0 };
@@ -182,17 +184,18 @@ export default {
       const e = ui.fmt(S.power, 2);
       if (!on) U.v.say('idle', 'The servers are off, so there is nothing to cool and no heat to cool it with.');
       else if (machine === 'comp') S.trip ? U.v.say('bad', `Servers, compressor and lights would draw ${ui.fmt(S.site, 1)} MW. This grid connection gives ${ui.fmt(GRID, 1)} MW, which is what our design needs at full load. With a compressor it runs out at ${ui.fmt(M.ordinaryLoadOn(GRID), 1)} MW of servers.`, 'Breaker tripped')
-        : U.v.say('warn', `The hall is cold, and the compressor draws ${e} MW to keep it so. The hot water is thrown away unused. Our machine would draw ${ui.fmt(M.ours(P), 2)} MW.`, 'Cold, at a price');
+        : U.v.say('warn', `The hall is cold, and the compressor draws ${e} MW to keep it so. The heat in the hot water goes to waste. Our machine would draw ${ui.fmt(M.ours(P), 2)} MW.`, 'Cold, at a price');
       else if (b.selfCools) U.v.say('ok', `The hall needs ${ui.fmt(b.air, 2)} MW of cold. The hot water can make ${ui.fmt(b.canMake, 2)} MW.`, 'Cools itself');
-      else if (M.captureNeeded(P) > 0.95 || alpha > M.threshold() + 0.03) U.v.say('bad', `The racks are too quiet. Walls and lights still need cooling, and there is too little waste heat to do it. At this setting it needs ${ui.fmt(M.loadFloor(alpha), 2)} MW of servers. Until then the ground loop has to help.`, `Short by ${ui.fmt(b.short, 2)} MW`);
-      else U.v.say('bad', `Too much heat gets into the air and too little into the water. At this load at least ${pct(M.captureNeeded(P), 1)} must be caught in water.`, `Short by ${ui.fmt(b.short, 2)} MW of cold`);
-      U.bars.set('need', b.air, `${ui.fmt(b.air, 2)} MW`); U.bars.set('can', machine === 'gel' ? b.canMake : 0, machine === 'gel' ? `${ui.fmt(b.canMake, 2)} MW` : 'not used');
+      else if (M.captureNeeded(P) > 0.95 || alpha > M.threshold() + 0.03) U.v.say('bad', `The racks are too quiet. Walls and lights still need cooling, and there is too little waste heat to do it. The hall warms up unless the ground loop or a chiller helps. At this setting the machine needs ${ui.fmt(M.loadFloor(alpha), 2)} MW of servers.`, `Short by ${ui.fmt(b.short, 2)} MW`);
+      else U.v.say('bad', `Too much heat gets into the air and too little into the water. At this load the machine needs at least ${pct(M.captureNeeded(P), 1)} caught in water.`, `Short by ${ui.fmt(b.short, 2)} MW of cold`);
+      U.bars.set('need', on ? b.air : 0, on ? `${ui.fmt(b.air, 2)} MW` : '–'); U.bars.set('can', on && machine === 'gel' ? b.canMake : 0, !on ? '–' : machine === 'gel' ? `${ui.fmt(b.canMake, 2)} MW` : 'not used');
       U.nums.set({ power: on ? e : '0', pue: on ? ui.fmt(M.pue(P, S.power), P < 1 ? 2 : 3) : '–' });
       U.go.label(!on ? 'Turn on the servers' : machine === 'gel' ? 'Swap the two beds' : 'Back to hot water and gel');
-      tags.a.el.textContent = drying === 0 ? 'Drying out' : 'Soaking up'; tags.b.el.textContent = drying === 1 ? 'Drying out' : 'Soaking up';
-      tags.a.el.className = `tag ${drying === 0 ? 'hot' : 'cold'}`; tags.b.el.className = `tag ${drying === 1 ? 'hot' : 'cold'}`; tags.a.w = tags.b.w = 0;
-      tags.a.visible = tags.b.visible = tags.evap.visible = machine === 'gel'; tags.comp.visible = machine === 'comp'; tags.power.el.textContent = on ? `${e} MW of electricity` : 'Electricity for cooling'; tags.power.w = 0;
-      tags.rack.el.textContent = S.trip ? 'No power' : S.short > 0.02 ? 'Hall warming up' : 'Racks, moved outside'; tags.rack.el.className = `tag ${S.trip || S.short > 0.02 ? 'bad' : ''}`; tags.rack.w = 0;
+      const name = (i) => (on ? (drying === i ? 'Drying out' : 'Soaking up') : beds[i].wet > 0.5 ? 'Wet beads' : 'Dry beads');
+      tags.a.el.textContent = name(0); tags.b.el.textContent = name(1);
+      tags.a.el.className = `tag ${!on ? '' : drying === 0 ? 'hot' : 'cold'}`; tags.b.el.className = `tag ${!on ? '' : drying === 1 ? 'hot' : 'cold'}`; tags.a.w = tags.b.w = 0;
+      tags.a.visible = tags.b.visible = tags.evap.visible = machine === 'gel'; tags.comp.visible = machine === 'comp'; tags.power.el.textContent = S.trip ? `Would need ${e} MW` : on ? `${e} MW of electricity` : 'Electricity for cooling'; tags.power.w = 0;
+      tags.rack.el.textContent = S.trip ? 'No power' : S.short > 0.02 ? 'Hall warming up' : 'Racks'; tags.rack.el.className = `tag ${S.trip || S.short > 0.02 ? 'bad' : ''}`; tags.rack.w = 0;
     }
     function setBeds() {
       const live = on && machine === 'gel';
@@ -219,13 +222,14 @@ export default {
         U = { v, nums, go, bars };
         const act = (f) => (x) => { f(x); if (!on) { on = true; done('cooling'); } refresh(); };
         const pick = ui.choice({ label: 'Make the cold with', options: [['gel', 'Hot water and gel'], ['comp', 'Ordinary compressor']], value: machine, onChange: act((x) => { machine = x; sound.play('clunk'); }) });
-        el.append(go, v,
+        el.append(go, v, pick,
           ui.slider({ label: 'Server load', min: 0.2, max: 10, step: 0.1, value: P, unit: 'MW', onInput: act((x) => { P = x; }) }),
           ui.slider({ label: 'Heat caught in water', min: 40, max: 95, step: 1, value: Math.round(alpha * 100), unit: '%', onInput: act((x) => { alpha = x / 100; }), hint: 'The rest gets into the air of the hall.' }),
-          bars, pick, nums, ui.note('Each yellow block is 0.25 MW of electricity for cooling. You can also click a bed to swap them.'));
-        if (innerWidth <= 760) { const { pos, target } = view; world.flyTo({ pos: pos.map((v, i) => target[i] + (v - target[i]) * 1.95), target, time: 1.7 }); } // a phone shows less width
+          bars, nums, ui.note('Each yellow block is 0.25 MW of electricity for cooling. You can also click a bed to swap them.'));
+        if (innerWidth <= 760) { const { pos, target } = view; const at = [target[0] - 0.6, target[1] + 0.9, target[2]]; world.flyTo({ pos: pos.map((v, i) => at[i] + (v - target[i]) * 2.2), target: at, time: 1.7 }); } // a phone shows less width
         const T = (t, x, y, z, cls = 'tag', prio = 0) => here.tag(t, V(x + O.x, y + O.y, z + O.z), { cls, prio });
-        tags = { a: T('Drying out', X[0], 4.35, 1.3, 'tag hot', 5), b: T('Soaking up', X[1], 4.35, 1.3, 'tag cold', 5), evap: T('Vapour leaves, water chills', 0, 1.35, 1.2, 'tag cold', 3), rack: T('Racks, moved outside', RX, 3.2, 0.7, 'tag', 4), power: T('Electricity for cooling', BX + 0.34, 1, BZ, 'tag', 2), comp: T('Compressor', 0.4, 4.1, 0, 'tag', 5), gnd: T('To the ground', 6, 2.3, -2.2, 'tag hot', 1) };
+        tags = { a: T('Drying out', X[0], 4.35, 1.3, 'tag hot', 5), b: T('Soaking up', X[1], 4.35, 1.3, 'tag cold', 5), evap: T('Vapour leaves, water chills', 0, 1.35, 1.2, 'tag cold', 3), rack: T('Racks', RX, 3.2, 0.7, 'tag', 4), power: T('Electricity for cooling', BX + 0.34, 1, BZ, 'tag', 2), comp: T('Compressor', 0.4, 4.1, 0, 'tag', 5), gnd: T('To the ground', 6, 2.3, -2.2, 'tag hot', 1) };
+        if (innerWidth <= 760) tags.gnd.visible = false;
         beds.forEach((b) => here.onClick(b.hit, () => { if (machine !== 'gel') return; if (!on) go.click(); else swap(); }));
         shown.blocks = on ? S.power : 0; refresh(); layBlocks();
       },
@@ -234,6 +238,7 @@ export default {
         shown.short = damp(shown.short, S.short, calm ? 99 : 1.8, dt);
         hazeMat.opacity = 0.42 * clamp(shown.short * 1.6) * (calm ? 1 : 0.85 + 0.15 * Math.sin(t * 5)); haze.visible = shown.short > 0.01;
         doorMat.color.setHex(C.cold).lerp(k1.setHex(C.hot), clamp(shown.short * 1.5)); fume.amount = clamp(shown.short * 2); fume.visible = fume.amount > 0.01; fume.tick(dt);
+        smoke.visible = S.trip; if (S.trip) smoke.tick(dt);
         if (S.trip || !on) return;
         for (const f of Object.values(F)) if (f.visible) f.tick(dt); air.forEach((a) => a.tick(dt)); volts.tick(dt);
         if (machine === 'comp') { spin += dt; if (!calm) shake.position.set(Math.sin(spin * 90) * 0.008, Math.abs(Math.sin(spin * 70)) * 0.01, 0); return; }

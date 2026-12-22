@@ -33,6 +33,8 @@ export function own(color, o = {}) {
   const { glow = 0, basic = false, ...rest } = o;
   const c = typeof color === 'string' ? C[color] : color;
   if (rest.opacity !== undefined && rest.opacity < 1) { rest.transparent = true; rest.depthWrite ??= false; }
+  // A see-through double-sided material would otherwise be drawn twice and rebuilt every frame.
+  if (rest.side === THREE.DoubleSide) rest.forceSinglePass = true;
   if (basic) return new THREE.MeshBasicMaterial({ color: c, toneMapped: false, ...rest });
   const m = new THREE.MeshStandardMaterial({ color: c, roughness: 0.82, metalness: 0, ...rest });
   if (glow) { m.emissive = new THREE.Color(c); m.emissiveIntensity = glow; }

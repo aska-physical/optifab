@@ -3193,7 +3193,7 @@ export default {
     "power_mW_at_1_8": 0.2291,
     "pressure_Pa_at_4": 2.212
    },
-   "plain": "Version 1.1 of the collar model removed an unexplained constant. Power at low airflow rose from 0.104 to 0.229 mW, and the pressure loss at normal airflow rose from 1.6 to 2.2 Pa. No collar has been tested on a bench."
+   "plain": "Version 1.1 of the collar model removed an unexplained constant and counts more of the friction in the widening cone. Power at low airflow rose from 0.104 to 0.229 mW, and the pressure loss at normal airflow rose from 1.6 to 2.2 Pa. No collar has been tested on a bench."
   }
  ]
 };

@@ -10,18 +10,18 @@ export const ORDINARY = { height: 2 * 6 + 2.4, storey: 6, floor: 744, roof: 460,
 
 /** Tonnes of structure: two plan areas (floor and roof) plus the four walls. Weights in kg/m². */
 export const deadMass = (b, roof = b.roof, wall = b.wall) => (PLAN * (b.floor + roof) + PERIMETER * b.height * wall) / 1000;
-/** Tonnes the earthquake also has to move: a quarter of a 15 kPa rack floor, and 7.5 kPa of plant. */
-export const LOAD_T = (PLAN * (0.25 * 15 * 101.97 + 7.5 * 101.97)) / 1000;
+/** Tonnes the earthquake also has to move: a share of a 15 kPa rack floor (the certificate counts a quarter), and 7.5 kPa of plant. */
+export const loadT = (racks = 0.25) => (PLAN * (racks * 15 * 101.97 + 7.5 * 101.97)) / 1000;
 /** Sideways force at the base, kN. `shaking` is a multiple of the design earthquake. */
-export const baseShear = (b, dead, shaking = 1) => (DEMAND / b.R) * (dead + LOAD_T) * G * shaking;
+export const baseShear = (b, dead, shaking = 1, racks) => (DEMAND / b.R) * (dead + loadT(racks)) * G * shaking;
 /** Storey drift: how far one floor moves past the one below, in percent of the storey height. */
 export const drift = (b, V, K = b.K) => ((V * CD) / (K * IE * b.storey)) * 100;
 /** The shaking, as a multiple of the design earthquake, that uses up the whole limit. The model is linear. */
 export const shakingAtLimit = (driftAtDesign) => LIMIT / driftAtDesign;
 
 /** Everything about both buildings at one level of shaking. Without its box of walls ours has the ordinary frame's stiffness. */
-export function compare(roof, wall, { shaking = 1, boxed = true } = {}) {
-  const ma = deadMass(OURS, roof, wall), mc = deadMass(ORDINARY), Va = baseShear(OURS, ma, shaking), Vc = baseShear(ORDINARY, mc, shaking);
+export function compare(roof, wall, { shaking = 1, boxed = true, racks } = {}) {
+  const ma = deadMass(OURS, roof, wall), mc = deadMass(ORDINARY), Va = baseShear(OURS, ma, shaking, racks), Vc = baseShear(ORDINARY, mc, shaking, racks);
   return { ours: { mass: ma, shear: Va, drift: drift(OURS, Va, boxed ? OURS.K : ORDINARY.K) }, ordinary: { mass: mc, shear: Vc, drift: drift(ORDINARY, Vc) } };
 }
 

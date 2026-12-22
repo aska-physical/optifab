@@ -10,13 +10,27 @@
 <meta property="og:description" content="Step inside a data centre design you can take apart. Open the roof, load the floors, cut the power.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffd21f'/%3E%3Cpath d='M4 22C9 8 23 8 28 22M4 22h24' fill='none' stroke='%2310222b' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preload" href="explore/vendor/fonts/barlow-semi-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+// The theme is set before the first paint, so a dark screen does not flash white.
+(() => {
+  const root = document.documentElement; let night = null;
+  try { night = JSON.parse(localStorage.getItem('optifab.night')); } catch { /* private window or sandboxed frame */ }
+  if (night !== null || !root.dataset.theme) root.dataset.theme = night ?? matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+})();
+</script>
 <link rel="stylesheet" href="explore/style.css">
 <script type="importmap">{ "imports": { "three": "./explore/vendor/three.module.min.js", "three/addons/OrbitControls.js": "./explore/vendor/OrbitControls.js" } }</script>
+<link rel="modulepreload" href="explore/vendor/three.core.min.js">
+<link rel="modulepreload" href="explore/vendor/three.module.min.js">
+<link rel="modulepreload" href="explore/vendor/OrbitControls.js">
+<link rel="modulepreload" href="explore/data/facts.js">
+<link rel="modulepreload" href="explore/js/kit.js">
+<link rel="modulepreload" href="explore/js/ui.js">
+<link rel="modulepreload" href="explore/js/world.js">
+<link rel="modulepreload" href="explore/js/building.js">
+<link rel="modulepreload" href="explore/js/sound.js">
 </head>
 <body class="landing">
-<canvas id="view" tabindex="0" aria-label="3D model of the data centre. Drag to turn it, scroll or pinch to zoom. Every part is also in the list under What's inside."></canvas>
-<div id="tags"></div>
-
 <header id="bar">
   <a id="brand" href="#start" aria-label="OptiFab, back to the start">
     <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 23C8 7 24 7 29 23M3 23h26"/></svg>OptiFab
@@ -26,16 +40,29 @@
 
 <main id="hello">
   <h1>Step inside a data centre you can take apart</h1>
-  <p>Load the floors. Cut the power. Send a tornado at the roof. Most parts of this building work in a new way, and you can try each one with your own hands.</p>
-  <div id="starts"></div>
-  <p id="honest">It is a design. Nobody has built it, and nothing in it has been measured. <a href="#sure">See how sure we are, part by part</a>.</p>
+  <p>Load the floors. Cut the power. Send a tornado at the roof. Most of this building works in a new way, and you can try each part yourself.</p>
+  <div id="starts"><a class="btn main" href="#tour">Take the tour</a><a class="btn" href="#walk">Walk around inside</a></div>
+  <p id="honest">It is a design. Nobody has built it or measured it. <a href="#sure">See how sure we are</a>.</p>
 </main>
 
-<aside id="panel" hidden aria-live="off"></aside>
+<aside id="panel" aria-label="About this part" hidden></aside>
 <nav id="dock" aria-label="Ways to look at the building"></nav>
+<canvas id="view" tabindex="0" role="img" aria-label="3D model of the data centre. Drag to turn it, scroll or pinch to zoom. Every part is also in the list under What’s inside."></canvas>
+<div id="tags"></div>
+<p id="wait" role="status"><i></i><span>Setting up the model</span></p>
 <dialog id="inside" aria-labelledby="inside-title"></dialog>
 <div id="toast" role="status"></div>
-<noscript><p style="position:fixed;inset:auto 16px 16px;background:#fff;padding:16px;z-index:9">This page needs JavaScript. The same work is written up in the <a href="monograph.html">monograph</a> and on <a href="https://github.com/aska-physical/optifab">GitHub</a>.</p></noscript>
-<script type="module" src="explore/js/main.js"></script>
+<noscript><style>#wait,#starts{display:none!important}</style><p style="position:fixed;inset:auto 16px 16px;background:#fff;color:#10222b;padding:16px;z-index:9">This page needs JavaScript. The same work is written up in the <a href="monograph.html">monograph</a> and on <a href="https://github.com/aska-physical/optifab">GitHub</a>.</p></noscript>
+<script>
+// Runs even if the module below does not load, so nobody is left looking at an empty sky.
+(() => {
+  const line = document.querySelector('#wait span'), ready = () => document.documentElement.dataset.ready;
+  const fail = () => { if (ready()) return; document.documentElement.dataset.ready = 'no'; line.parentNode.innerHTML = '<span>The model did not load. <a href="">Try again</a>, or read the <a href="monograph.html">monograph</a> instead.</span>'; };
+  setTimeout(() => { if (!ready()) line.textContent = 'Still loading. The first visit fetches about 2 MB'; }, 8000);
+  addEventListener('error', (e) => { if (e.target.id === 'main' || /main\.js|world\.js|building\.js/.test(e.filename || '')) fail(); }, true);
+  addEventListener('unhandledrejection', (e) => { if (!ready()) { console.error(e.reason); fail(); } });
+})();
+</script>
+<script id="main" type="module" src="explore/js/main.js"></script>
 </body>
 </html>

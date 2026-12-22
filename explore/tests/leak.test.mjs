@@ -13,3 +13,4 @@ test('the ends of the slider are the two certified ribs', () => {
   for (const f of PITCHES_KHZ) { near(impedance(f, rib(0)).im, impedance(f, DRY).im, 1e-12); near(impedance(f, rib(1)).im, impedance(f, SOAKED).im, 1e-9); }
   near(impedance(1e-9, DRY).re, 640, 0.01); near(Math.abs(shift(wetFor(10))), 10, 1e-6);
 });
+test('load adds the same resistance at every pitch, about 0.14 ohm', () => { for (const f of PITCHES_KHZ) { const a = impedance(f, rib(0, true)), b = impedance(f, DRY); near(a.re - b.re, 0.1386, 1e-6); near(a.im, b.im, 1e-9); } });

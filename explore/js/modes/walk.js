@@ -1,5 +1,5 @@
 // Walk in: go round the building at eye height. Press the floor to walk there, drag to look, or use the keys.
-import { offerReturn } from './tour.js';
+import { offerReturn, bands } from './tour.js';
 
 // ------------------------------------------------------- what is solid, and how to get round it
 // Boxes seen from above: { x0, x1, z0, z1, top }. Kept apart from the drawing so it can be tested.
@@ -15,10 +15,12 @@ export function solids(level, { spots, grid, crowd = [] }) {
   const L = LIFT, h = L.w / 2; s.push(R(L.x + h, L.z, 0.14, L.w, 5), R(L.x, L.z - h, L.w, 0.14, 5), R(L.x, L.z + h, L.w, 0.14, 5), R(L.x - h, L.z - 0.98, 0.14, 0.4, 5), R(L.x - h, L.z + 0.98, 0.14, 0.4, 5));
   for (const [x, py, z] of crowd) if (py === y) s.push(R(x, z, 0.5, 0.5, 1.75));
   s.push(R(0, -25.13, 50.6, 0.4, 5), R(-25.13, 0, 0.4, 50.6, 5));
+  // The boards. `board` keeps them off the plan and out of the pointer test, which has its own.
+  for (const [l, x, z, turn] of Object.values(SIGNS)) if (l === level) for (const k of [-0.6, 0, 0.6]) s.push({ ...R(x + k * Math.cos(turn), z - k * Math.sin(turn), 0.3, 0.3, 1.8), board: true });
   if (level) {
     for (const z of grid) s.push(R(0, z, 0.5, 0.5, 5));
     s.push(R(0, 25.13, 50.6, 0.4, 5), R(25.13, 0, 0.4, 50.6, 5));
-    const c = DOORS.control, a = c.z - c.w / 2, b = c.z + c.w / 2; s.push({ x0: -13.5, x1: -13.3, z0: 14.4, z1: a, top: 3.2 }, { x0: -13.5, x1: -13.3, z0: b, z1: 25, top: 3.2 }, R(-18.6, 14.5, 10.6, 0.2, 3.2));
+    const c = DOORS.control, a = c.z - c.w / 2, b = c.z + c.w / 2; s.push({ x0: -13.5, x1: -13.3, z0: 14.4, z1: a, top: 3.2 }, { x0: -13.5, x1: -13.3, z0: b, z1: 25, top: 3.2 }, R(-18.6, 14.65, 10.6, 0.6, 3.2));
     s.push(R(-20.8, 20.4, 1.8, 0.8, 1.2), R(-17.6, 20.4, 1.8, 0.8, 1.2), R(-20.8, 21.2, 0.5, 0.5, 1.75), R(-17, 21.3, 0.5, 0.5, 1.75));
     return s;
   }
@@ -26,12 +28,14 @@ export function solids(level, { spots, grid, crowd = [] }) {
   const f = DOORS.front, yd = DOORS.yard, wall = (o) => s.push({ top: 11, ...o });
   wall({ x0: -25.3, x1: f.x - f.w / 2, z0: 24.95, z1: 25.3 }); wall({ x0: f.x + f.w / 2, x1: 25.3, z0: 24.95, z1: 25.3 });
   wall({ x0: 24.95, x1: 25.3, z0: -25.3, z1: yd.z - yd.w / 2 }); wall({ x0: 24.95, x1: 25.3, z0: yd.z + yd.w / 2, z1: 25.3 });
+  for (const k of [-1, 1]) s.push(R(f.x + k * 2.2, 25.25, 1.55, 0.3, 3.05), R(f.x + k * 3.45, 27.6, 0.2, 0.2, 3.2)); // glass beside the door, posts of the canopy
+  s.push(R(23.4, -5.9, 3.6, 2.4, 1.9)); // pipes on their way out through the wall
   // The yard
   s.push(R(36, -6, 7.7, 4.4, 3.4), R(36, 9, 3.6, 11.8, 3.6), R(31, 2, 0.5, 14.4, 1.3), R(32.6, 9, 3.4, 0.5, 1.3), R(29.1, -5.9, 7.6, 2.5, 1.9), R(48, -18, 9.5, 4.3, 5), R(48, 0, 3.8, 2.2, 1.7), R(48, 4.6, 3.8, 2.2, 1.7), R(48, 9.2, 6.6, 3, 3), R(48, 14.4, 6.6, 3, 3), R(56, -30, 2.2, 2.2, 2.2), R(56, 26, 2.2, 2.2, 2.2));
   for (let i = 0; i < 5; i++) s.push(R(43, -28 + i * 5, 0.3, 0.7, 1.7), R(43.8, -1 + i * 6, 0.3, 0.7, 1.7));
   s.push(R(-37, -30, 17, 9.5, 4), R(-28.8, 38.4, 15.6, 2.8, 3.4));
   for (const x of [-55.2, -47, -38.8]) for (const z of [-0.2, 12.2]) s.push(R(x, z, 0.4, 0.4, 5));
-  for (const [x, z] of TREES) s.push(R(x, z, 0.6, 0.6, 4));
+  for (const [x, z] of TREES) s.push(R(x, z, 3, 2.4, 4)); // the leaves come down to head height
   return s;
 }
 /** Finds the way round the boxes on a half-metre grid. `reach` is how close to a wall a person gets. */
@@ -85,7 +89,7 @@ const START = { x: 4.5, z: 32.5, level: 0, yaw: 0, pitch: 0.05 };
 const css = `
 .wk-map{position:fixed;right:16px;top:74px;width:236px;padding:8px;border-radius:12px;background:var(--paper);box-shadow:var(--shadow);display:grid;gap:6px}
 .wk-map svg{display:block;width:100%;border-radius:7px;background:var(--paper-2);cursor:crosshair;touch-action:manipulation}
-.wk-tabs{display:flex;gap:3px;padding:3px;border-radius:9px;background:var(--line)}
+.wk-tabs{display:flex;flex-wrap:wrap;gap:3px;padding:3px;border-radius:9px;background:var(--line)}
 .wk-tabs button{flex:1 1 auto;min-height:38px;padding:2px 6px;border:0;border-radius:7px;background:none;font-weight:600;font-size:14px}
 .wk-tabs [aria-pressed=true]{background:var(--paper);box-shadow:0 1px 3px #10222b44}
 .wk-map .solid{fill:var(--other)}.wk-map .rack{fill:var(--ink)}.wk-map .wallb{fill:none;stroke:var(--ink);stroke-width:.7}.wk-map .door{stroke:var(--paper-2);stroke-width:1.1}
@@ -97,7 +101,8 @@ const css = `
 .wk-say.off{opacity:0}
 .wk-stick{position:fixed;left:22px;bottom:92px;width:122px;height:122px;border-radius:50%;background:#10222b59;border:2px solid #ffffffb0;touch-action:none}
 .wk-stick i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:#fff;box-shadow:0 2px 8px #10222b66}
-@media (max-width:760px){.wk-map{width:152px;right:12px;top:64px;padding:6px;gap:5px}.wk-tabs button{font-size:12.5px;padding:2px 1px;min-height:36px}.wk-say{bottom:228px;font-size:15px}}`;
+@media (min-width:761px){.wk-fold{display:none}}
+@media (max-width:760px){.wk-map{top:auto;bottom:92px;right:12px;width:min(236px,calc(100vw - 172px));padding:5px;gap:5px}.wk-map svg{order:-1}.wk-map.folded svg{display:none}.wk-tabs button{padding:2px;min-height:44px}.wk-tabs .wk-fold{flex-basis:100%}.wk-tabs [aria-expanded=true]{background:var(--paper)}.wk-say{bottom:228px;font-size:15px}}`;
 
 let live = null;
 const me = { ...START, been: false };
@@ -116,7 +121,7 @@ export default {
     // ------------------------------------------------------------- on screen
     const style = h('style', css), say = h('p.wk-say', { role: 'status' }), touch = matchMedia('(pointer: coarse)').matches, stick = h('div.wk-stick', { 'aria-hidden': 'true' }, h('i')), map = plan(ctx, sets, jump);
     document.body.append(style, say, map.el, stick); stick.hidden = !touch; map.el.tabIndex = -1;
-    say.textContent = touch ? 'Tap the floor to walk there. Drag to look round.' : 'Press the floor to walk there. Drag to look round. W A S D works too.';
+    say.textContent = touch ? 'Tap the floor to walk there. Drag to look round.' : 'Press the floor to walk there. Drag to look round. Or use W A S D and the arrow keys.';
     here.leave(() => { style.remove(); say.remove(); map.el.remove(); stick.remove(); });
     let hinted = false; const hint = () => { if (!hinted) { hinted = true; here.later(() => say.classList.add('off'), 1.2); } };
 
@@ -185,7 +190,7 @@ export default {
       const r = canvas.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera);
       const y = floorY(), o = ray.ray.origin; let d = 60, p = null;
       if (ray.ray.direction.y < -0.02) { const k = (y - o.y) / ray.ray.direction.y; if (k < 60) { d = k; p = V().copy(o).addScaledVector(ray.ray.direction, k); } }
-      let solid = false; for (const b of sets[me.level]) { box3.min.set(b.x0, y, b.z0); box3.max.set(b.x1, y + b.top, b.z1); if (ray.ray.intersectBox(box3, hitP)) { const k = hitP.distanceTo(o); if (k < d) { d = k; p = hitP.clone(); solid = true; } } }
+      let solid = false; for (const b of sets[me.level]) { if (b.board) continue; box3.min.set(b.x0, y, b.z0); box3.max.set(b.x1, y + b.top, b.z1); if (ray.ray.intersectBox(box3, hitP)) { const k = hitP.distanceTo(o); if (k < d) { d = k; p = hitP.clone(); solid = true; } } }
       const board = ray.intersectObjects(L.boards.filter((q) => q.visible && q.userData.level === me.level), true)[0]; if (board && board.distance < d) { let q = board.object; while (!q.userData.id) q = q.parent; return { id: q.userData.id, p: board.point, d: board.distance }; }
       return p && { p, d, solid };
     }
@@ -226,15 +231,19 @@ function plan({ ui, building, stations, facts }, sets, jump) {
     if (out) { svg.append(s('rect', { x: -63, y: 34, width: 126, height: 9, fill: 'var(--other)', opacity: 0.5 })); for (const [q, c] of [['hotOut', 'hot'], ['coldBack', 'cold'], ['toStore', 'cold'], ['toWell', 'hot'], ['fromWell', 'cold']]) { const p = Array.from({ length: 24 }, (_, i) => Y[q].getPoint(i / 23)); svg.append(s('path', { d: 'M' + p.map((v) => `${v.x.toFixed(1)},${v.z.toFixed(1)}`).join('L'), class: 'wet', stroke: `var(--${c})` })); } }
     svg.append(s('rect', { x: -25, y: -25, width: 50, height: 50, class: 'wallb' }));
     if (!lv) svg.append(s('line', { x1: 1.7, x2: 7.3, y1: 25, y2: 25, class: 'door' }), s('line', { x1: 25, x2: 25, y1: 19.6, y2: 22.4, class: 'door' }));
-    const n = building.hall[lv].spots.length; sets[lv].forEach((b, i) => { if (b.x1 - b.x0 > 40 || b.z1 - b.z0 > 40 || (!out && (Math.abs(b.x0) > 26 || b.z0 > 24.6)) || b.top === 1.75 || b.top === 11) return; svg.append(rect(b, i < n ? 'rack' : 'solid')); });
+    const n = building.hall[lv].spots.length; sets[lv].forEach((b, i) => { if (b.board || b.x1 - b.x0 > 40 || b.z1 - b.z0 > 40 || (!out && (Math.abs(b.x0) > 26 || b.z0 > 24.6)) || b.top === 1.75 || b.top === 11) return; svg.append(rect(b, i < n ? 'rack' : 'solid')); });
     svg.append(s('rect', { x: LIFT.x - 1.2, y: LIFT.z - 1.2, width: 2.4, height: 2.4, class: 'lift' }));
     for (const st of stations) { const q = SIGNS[st.id]; if (!q || q[0] !== lv || (!out && (Math.abs(q[1]) > 25 || q[2] > 25))) continue; const t = s('title'); t.textContent = st.name; svg.append(s('circle', { cx: q[1], cy: q[2], r: out ? 2 : 1.35, class: 'st', 'data-go': st.id }, t)); }
-    dot.setAttribute('r', out ? 2.2 : 1.25); cone.setAttribute('transform', out ? 'scale(1.9)' : ''); svg.append(who); for (const b of tabs.children) b.setAttribute('aria-pressed', String(b.dataset.k === k));
+    dot.setAttribute('r', out ? 2.2 : 1.25); cone.setAttribute('transform', out ? 'scale(1.9)' : ''); svg.append(who); for (const b of tabs.children) if (b.dataset.k) b.setAttribute('aria-pressed', String(b.dataset.k === k));
   }
-  svg.addEventListener('click', (e) => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()); jump(PLACES[shown][1], p.x, p.y, e.target.dataset?.go ?? e.target.getAttribute?.('data-go')); });
+  svg.addEventListener('click', (e) => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()); jump(PLACES[shown][1], p.x, p.y, e.target.dataset?.go ?? e.target.getAttribute?.('data-go')); setFold(true); });
   const tabs = h('div.wk-tabs', { role: 'group', 'aria-label': 'Go to' }, Object.entries(PLACES).map(([k, [name, lv, , at]]) => h('button', { type: 'button', 'data-k': k, onClick: () => jump(lv, ...at) }, name)));
+  // On a phone the plan stays folded away until it is asked for
+  const el = h('div.wk-map.folded', tabs, svg), fold = h('button.wk-fold', { type: 'button', onClick: () => setFold(!el.classList.contains('folded')) });
+  function setFold(on) { el.classList.toggle('folded', on); fold.textContent = on ? 'Show the plan' : 'Hide the plan'; fold.setAttribute('aria-expanded', String(!on)); }
+  tabs.append(fold); setFold(true);
   draw('out');
-  return { el: h('div.wk-map', tabs, svg), set(me, indoors) { const k = me.level ? 'up' : indoors ? 'in' : 'out'; if (k !== shown) draw(k); who.setAttribute('transform', `translate(${me.x.toFixed(2)},${me.z.toFixed(2)}) rotate(${((-me.yaw * 180) / Math.PI).toFixed(1)})`); } };
+  return { el, set(me, indoors) { const k = me.level ? 'up' : indoors ? 'in' : 'out'; if (k !== shown) draw(k); who.setAttribute('transform', `translate(${me.x.toFixed(2)},${me.z.toFixed(2)}) rotate(${((-me.yaw * 180) / Math.PI).toFixed(1)})`); } };
 }
 
 // ------------------------------------------------------------ doors, the lift and the boards
@@ -262,7 +271,7 @@ function make(ctx) {
   // the lift: one car on each floor, swapped behind closed doors
   const W = LIFT.w, H = W / 2, wallM = own(0xe9ece9, { roughness: 0.7 }), lampOn = own(0xffffff, { basic: true }), cars = [0, 1].map((k) => {
     const car = group(box(W, 0.02, W, 'carbon', 0, 0.005, 0), box(0.1, 2.75, W, wallM, H, 0, 0), box(W, 2.75, 0.1, wallM, 0, 0, -H), box(W, 2.75, 0.1, wallM, 0, 0, H), box(0.1, 2.75, 0.42, wallM, -H, 0, -0.96), box(0.1, 2.75, 0.42, wallM, -H, 0, 0.96), box(0.1, 0.45, W, wallM, -H, 2.3, 0), box(W, 0.08, W, 'white', 0, 2.75, 0), box(1.3, 0.03, 0.16, lampOn, 0, 2.71, 0), box(0.05, 0.05, W - 0.3, 'galv', H - 0.12, 0.95, 0), box(1.7, 0.05, 0.05, 'galv', 0.1, 0.95, -H + 0.12), box(1.7, 0.05, 0.05, 'galv', 0.1, 0.95, H - 0.12), box(W + 0.12, k ? 0.5 : 2, W + 0.12, 'galv', 0, 2.84, 0));
-    const doors = [-1, 1].map((s) => { const d = box(0.05, 2.3, 0.8, 'steel', -H + 0.08, 0, s * 0.39); car.add(d, box(0.02, 2.3, 0.012, 'carbon', -H + 0.115, 0, s * 0.012)); return { d, s }; });
+    const doors = [-1, 1].map((s) => { const d = box(0.05, 2.3, 0.8, 'steel', -H + 0.08, 0, s * 0.39); const e = box(0.02, 2.3, 0.012, 'carbon', -H + 0.115, 0, s * 0.012); car.add(d, e); return { d, e, s }; });
     // a slot of light that slides past while the car moves
     const slot = box(0.02, 1.5, 0.16, 'carbon', -H + 0.115, 0.7, -0.4), glow = box(0.03, 0.3, 0.12, lampOn, -H + 0.12, 0, -0.4); glow.visible = false; slot.visible = false; car.add(slot, glow); doors.slot = slot; doors.glow = glow;
     const out = sign(k ? 'LIFT  ▼ GROUND' : 'LIFT  ▲ UPSTAIRS', { w: 2, h: 0.36, bg: '#1467b3', ink: '#ffffff', size: 0.68 }); out.position.set(-H - 0.07, 2.55, 0); out.rotation.y = -Math.PI / 2; const num = sign(k ? '1' : 'G', { w: 0.5, h: 0.32, bg: '#10222b', ink: '#ffd21f', size: 0.9 }); num.position.set(-H + 0.06, 2.5, 0); num.rotation.y = Math.PI / 2; car.add(out, num);
@@ -275,16 +284,17 @@ function make(ctx) {
   });
   const ringG = new THREE.RingGeometry(0.3, 0.4, 40).rotateX(-Math.PI / 2), spot = new THREE.Mesh(ringG, own(0xff5a1f, { basic: true, opacity: 0.95 })), dim = new THREE.Mesh(ringG, own(0xffffff, { basic: true, opacity: 0.75 })); spot.visible = dim.visible = false; g.add(spot, dim);
   // Water moving in the pipes overhead
-  const band = (f, rad, len) => { f.geometry.dispose(); f.geometry = new THREE.CylinderGeometry(rad, rad, len, 18, 1, true).rotateX(Math.PI / 2); };
-  const beads = [0, 1].flatMap((k) => [['hot', 0xffe0c2], ['cold', 0xcfeaff]].flatMap(([n, color]) => building.flows[n + k].map((p) => { const f = flow(p, { color, size: 0.14, gap: 2.1, speed: 2.2, stretch: 1 }); band(f, 0.145, 0.34); f.position.y = k ? y1 : 0; g.add(f); return f; })));
-  const lampMat = P.floor1.g.children.at(-1).material, lamps = [P.lights0, P.lights1].flatMap((p) => p.g.children);
+  const beads = [0, 1].flatMap((k) => [['hot', 0xffe0c2], ['cold', 0xcfeaff]].flatMap(([n, color]) => building.flows[n + k].map((p) => { const f = flow(p, { color, size: 0.14, gap: 2.1, speed: 2.2, stretch: 1 }); bands(kit, f, 0.145, 0.34); f.position.y = k ? y1 : 0; g.add(f); return f; })));
+  const lampMat = building.lampMat, lamps = [P.lights0, P.lights1].flatMap((p) => p.g.children);
+  // The signs glow a little at night, as lit signs do
+  const faces = []; g.traverse((o) => { if (o.material?.map) { faces.push(o.material); o.material.emissive.set(0xffffff); o.material.emissiveMap = o.material.map; } });
   let fade = 0;
   return {
     boards,
     show() { g.visible = true; for (const [o, i] of cover) { o.setMatrixAt(i, zero); o.instanceMatrix.needsUpdate = true; } hidden.forEach((o) => { o.visible = false; }); this.doors(0, 1); this.doors(1, 1); },
     hide() { g.visible = false; for (const [o, i, m] of cover) { o.setMatrixAt(i, m); o.instanceMatrix.needsUpdate = true; } hidden.forEach((o) => { o.visible = true; }); const n = world.isNight(); lamps.forEach((p) => { p.intensity = n ? 60 : 0; }); lampMat.emissiveIntensity = n ? 2.2 : 0.6; },
-    light(night) { if (night) return; lamps.forEach((p) => { p.intensity = 34; }); lampMat.emissiveIntensity = 1.6; },
-    doors(k, open) { cars[k].forEach(({ d, s }) => { d.position.z = s * (0.39 + open * 0.56); d.scale.z = 1 - open * 0.5; }); cars[k].slot.visible = open < 0.05; if (open >= 0.05) cars[k].glow.visible = false; },
+    light(night) { faces.forEach((m) => { m.emissiveIntensity = night ? 0.5 : 0; }); if (night) return; lamps.forEach((p) => { p.intensity = 34; }); lampMat.emissiveIntensity = 1.6; },
+    doors(k, open) { cars[k].forEach(({ d, e, s }) => { d.position.z = s * (0.39 + open * 0.56); d.scale.z = 1 - open * 0.5; e.position.z = s * (0.012 + open * 0.75); }); cars[k].slot.visible = open < 0.05; if (open >= 0.05) cars[k].glow.visible = false; },
     slide(k, u, up) { const c = cars[k].glow, v = up ? 1 - (u % 1) : u % 1; c.visible = true; c.position.y = 0.72 + v * 1.16 + 0.15; },
     mark(x, y, z) { spot.position.set(x, y + 0.03, z); spot.visible = true; fade = 1; }, ghost(p, y) { dim.visible = !!p; if (p) dim.position.set(p.x, y + 0.025, p.z); },
     tick(dt) { beads.forEach((f) => dt && f.tick(dt)); if (fade > 0) { fade -= dt * 0.55; spot.material.opacity = Math.max(0, fade); spot.scale.setScalar(1 + (1 - fade) * 0.35); if (fade <= 0) spot.visible = false; } },

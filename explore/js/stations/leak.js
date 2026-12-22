@@ -8,9 +8,9 @@ export default {
   id: 'leak', zone: 'sense', el: ['N2'], prio: 5,
   pin: [20.6, 0.9, 16], name: 'Leak feeling', hook: 'Spring a leak and watch the floor notice',
   title: 'A floor that feels a leak',
-  lede: 'Some bathroom scales send a tiny current through your feet to guess how much water your body holds. This floor does the same to its own ribs. Damp concrete carries the current differently, so a small leak shows up before it drips on something that matters.',
+  lede: 'Some bathroom scales send a tiny current through your feet to guess how much water your body holds. This floor does the same to its own ribs. Damp concrete carries the current differently, so a rib that a leak is wetting gives a different reading. The aim is to know before water drips on something that matters.',
   view: { pos: [12.9, 5.75, 25.6], target: [10.12, 5.12, 18.35], fov: 18 },
-  isolate: { hide: ['roof', 'floor1', 'racks1', 'power1', 'pipes1', 'ducts1', 'columns1', 'control', 'wallFront', 'trees', 'people', 'truck', 'ducts0', 'pipes0', 'power0'] },
+  isolate: { hide: ['roof', 'floor1', 'racks1', 'power1', 'pipes1', 'ducts1', 'columns0', 'collars', 'columns1', 'control', 'wallFront', 'trees', 'people', 'truck', 'ducts0', 'pipes0', 'power0'] },
   value: [
     { big: '46%', label: 'change in the reading when the rib is soaked', was: 'Loading racks on it: 0.0000%' },
     { big: '7', label: 'pitches in each sweep, from 5 to 600 kHz', was: 'One pitch alone cannot tell the causes apart' },
@@ -18,20 +18,20 @@ export default {
   site: [
     { h: 'What you would install', p: 'Four small metal pads pressed on the side of a rib, near each pipe that carries coolant. Thin leads run to a reader box on the column. There is nothing to drill into the concrete.' },
     { h: 'What is different on the job', p: 'The pads need clean, dry concrete, and somebody has to take a first reading before the racks go in. Keep it with the handover file. Every later reading is compared with that one.' },
-    { h: 'Why it matters to the owner', p: 'Liquid cooling puts water pipes above live equipment. A drip tray tells you once there is water in the tray. The rib tells you while the concrete is still soaking it up.' },
+    { h: 'Why it matters to the owner', p: 'Liquid cooling puts water pipes above live equipment. A drip tray tells you once there is water in the tray. The rib is meant to tell you while the concrete is still soaking it up.' },
   ],
   hood: [
     { h: 'What the reader measures', p: 'It sends a small alternating current through the outer pads and measures the voltage between the inner pads. It does this at seven pitches: 5, 12, 28, 50, 110, 250 and 600 kHz. The answer has two parts: how much the rib resists the current, and how much it holds back and returns, a bit like a sponge. The second part is called reactance.' },
     { eq: 'Z = R∞ + (R0 − R∞)\n         ÷ (1 + (j 2π f τ)^α)' },
     'Z is the impedance and f the pitch, and j marks the part held back. R0 is the resistance at very low pitch, R∞ at very high pitch. τ is how long the charge takes to settle and α how spread out that time is. This is the Cole model, the same one used to measure water in the human body.',
     { table: [['', 'Dry rib', 'Soaked rib'], [['R0 (ohm)', '640', '390'], ['R∞ (ohm)', '18', '17.8'], ['τ (millionths of a second)', '2.2', '5.4'], ['α', '0.76', '0.71'], ['Reactance at 50 kHz (ohm)', '−205.4', '−110.6']]] },
-    { h: 'Why racks do not set it off', p: 'Squeezing or stretching the rib changes R∞ a little. In this model it leaves the difference R0 − R∞ and the settling time alone, and those are what set the reactance. So the load drops out of the reading.' },
+    { h: 'Why racks do not set it off', p: 'In this model, squeezing or stretching the rib adds the same small resistance, about 0.14 ohm, at every pitch. The difference R0 − R∞ and the settling time stay as they were, and those are what set the reactance. So the load drops out of the reading.' },
     { h: 'Why seven pitches', p: 'One pitch gives two numbers and there are four unknowns. Seven pitches pin all four down. They also show up a loose pad or a bad cable, which bends the curve in a way that water does not.' },
-    { h: 'What is drawn', p: 'The dry and the soaked rib are the two published cases. The slider runs in a straight line between them. The speed of the soaking, the shape of the damp patch and the 10% alarm line are choices made for this page.' },
+    { h: 'What is drawn', p: 'The dry and the soaked rib are the two published cases. The slider runs in a straight line between them. The speed of the soaking, the shape of the damp patch, the moment it starts to drip and the 10% alarm line are choices made for this page.' },
   ],
   sure: [
     { h: 'Nothing listens to it yet', p: 'No part of the control system reads this signal today. The [gate](#gate) checks twelve limits and a leak is not one of them. Connecting the two is work still to do.' },
-    { h: 'What we are assuming', list: ['The two sets of rib values are inputs to the model. Nobody has measured a rib like this one, wet or dry.', 'Load changes only R∞. That is written into the model, so the 0.0000% follows from it. It is not a test result.', 'Young concrete dries for months and moves with temperature. Both would shift the reading, and neither is in the model.'] },
+    { h: 'What we are assuming', list: ['The two sets of rib values are inputs to the model. Nobody has measured a rib like this one, wet or dry.', 'Water soaks into the rib before it drips on the cables. That is our picture and nothing here computes it. A joint that bursts, or sprays clear of the rib, would wet the cables first.', 'Load adds the same small resistance at every pitch. That is written into the model, so the 0.0000% follows from it. It is not a test result.', 'Young concrete dries for months and moves with temperature. Both would shift the reading, and neither is in the model.'] },
     { h: 'What would prove us wrong', p: 'Two ribs on a bench: load one, wet the other, and sweep both. If the loaded one moves the reading by more than a few per cent, the floor would raise false alarms.' },
   ],
   sources: [['aska-physical/funi-floors', 'results/certificate.json', 'the 46.16% shift and the 0% from racks'], ['aska-physical/funi-floors', 'verify.py', 'rib values, dry, loaded and soaked'], ['aska-physical/impedence-analyzers', 'verify.py', 'the seven pitches and the Cole model']],
@@ -40,6 +40,9 @@ export default {
     const { THREE, V, C, own, mat, box, cyl, group, many, pipe, slabShape, flow, clamp, damp, sign } = kit;
     const cert = facts.floors.embodied_carbon_and_eis_leak_twin;
     const g = group();
+    // The two columns that carry this slice. The rest are hidden with the floor they hold up.
+    const colH = building.DIM.storey - building.DIM.floorDepth, two = (w, h, m, y) => many(new THREE.BoxGeometry(w, h, w), m, 2, (i, d) => d.position.set(X + i * 9, y, 18));
+    g.add(two(0.5, colH, 'concrete', colH / 2), two(0.74, 0.16, 'memory', colH - 0.12), two(0.66, 0.34, 'carbon', colH - 0.42));
     // ------------------------------------------------- a slice of the arch floor, cut along the column line
     const low = (u) => -0.38 + 0.265 * (1 - (2 * u - 1) ** 2), under = (x) => (x < 0.25 ? -0.38 : low((x - 0.25) / 8.5));
     const oct = (cx, r) => Array.from({ length: 8 }, (_, i) => { const a = Math.PI / 8 + (i * Math.PI) / 4; return [cx + r * Math.cos(a), -0.2 + r * Math.sin(a)]; });
@@ -62,8 +65,8 @@ export default {
     // --------------------------------------------- pads, leads and the reader; the current drawn as moving beads
     const pads = [0.36, 0.52, 0.94, 1.12], padY = Y - 0.215;
     pads.forEach((x, i) => g.add(box(0.045, 0.1, 0.012, 'memory', X + x, padY - 0.05, Z + 0.004), pipe(new THREE.CatmullRomCurve3([V(X + x, padY - 0.04, Z + 0.014), V(X + x - 0.02, padY - 0.13 - i * 0.012, Z + 0.03), V(X + 0.12, Y - 0.43 - i * 0.012, Z + 0.06), V(X + 0.06 - i * 0.02, Y - 0.55, Z + 0.07), V(X + 0.06 - i * 0.02, Y - 0.66, Z + 0.05)]), 0.006, i % 2 ? 'hot' : 'carbon', 6)));
-    const screen = sign('DRY', { w: 0.36, h: 0.2, bg: '#0d2a3a', ink: '#8ff5c0', size: 0.62 }); 
-    g.add(box(0.44, 0.3, 0.09, 'white', X, Y - 0.95, Z + 0.035), screen, box(0.5, 0.035, 0.11, 'steel', X, Y - 0.985, Z + 0.035)); screen.position.set(X, Y - 0.8, Z + 0.083);
+    const screens = [['DRY', '#0d2a3a', '#8ff5c0'], ['LEAK', '#c2201f', '#ffffff']].map(([t, bg, ink]) => { const s = sign(t, { w: 0.36, h: 0.2, bg, ink, size: 0.62 }); s.material.emissive.set(0xffffff); s.material.emissiveMap = s.material.map; s.material.emissiveIntensity = 0.55; s.position.set(X, Y - 0.8, Z + 0.083); return s; });
+    g.add(box(0.44, 0.3, 0.09, 'white', X, Y - 0.95, Z + 0.035), ...screens, box(0.5, 0.035, 0.11, 'steel', X, Y - 0.985, Z + 0.035));
     const purple = 0x7a5be0, arcs = [0.045, -0.13].map((h, k) => flow(new THREE.CatmullRomCurve3([V(X + pads[0], padY, Z + 0.012), V(X + 0.58, padY + h, Z + 0.012), V(X + 0.86, padY + h, Z + 0.012), V(X + pads[3], padY, Z + 0.012)]), { color: purple, size: 0.0095, gap: 0.048, speed: 0.16, stretch: 1.5 })); g.add(...arcs);
     // ----------------------------------------------------------------------------------- the damp patch
     const PW = 3.2, PH = 0.36, cw = 640, ch = 72, cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
@@ -86,6 +89,7 @@ export default {
     // ----------------------------------------------------------------------------------- drops and sparks
     const ND = 46, water = own(0x3aa3ea, { roughness: 0.1, opacity: 0.9 }), drops = new THREE.InstancedMesh(new THREE.SphereGeometry(0.015, 8, 6), water, ND), d = new THREE.Object3D(); drops.frustumCulled = false; g.add(drops);
     const D = Array.from({ length: ND }, (_, i) => { const spray = i < 26, a = i * 2.4; return { p: (i * 0.618) % 1, spray, x: spray ? px : X + [0.44, 0.6, 0.74, 0.88, 1.05][i % 5], y: spray ? py - 0.03 : Y + under([0.44, 0.6, 0.74, 0.88, 1.05][i % 5]) - 0.04, z: spray ? fz : Z - 0.03, vx: spray ? Math.cos(a) * 0.5 : 0, vy: spray ? 0.25 + 0.35 * Math.sin(a) : 0, vz: spray ? 0.06 * Math.sin(a * 1.7) : 0 }; });
+    const spot = box(0.34, 0.34, 0.3, own(0xffffff, { opacity: 0 }), px, py - 0.17, fz); g.add(spot); // easier to hit than the pipe joint
     const pool = cyl(1, 0.006, own(0x4fb4f0, { roughness: 0.05, opacity: 0.75 }), px + 0.42, ty + 0.072, tz, 1, 36); g.add(pool);
     const spark = many(new THREE.BoxGeometry(0.01, 0.3, 0.01), own('hivis', { basic: true }), 9, (i, q) => { q.position.set(px + 0.05, ty + 0.09, tz + 0.02); q.rotation.set(i * 1.1, 0, i * 0.7); }); spark.castShadow = false; g.add(spark);
     // -------------------------------------------------------------------------------- racks to put on top
@@ -93,12 +97,12 @@ export default {
       r.add(box(1.19, 0.05, 1.14, 'steel', 0, 0.075), many(new THREE.CylinderGeometry(0.035, 0.045, 0.08, 12), 'galv', 4, (i, q) => q.position.set((i % 2 ? 1 : -1) * 0.48, 0.04, (i < 2 ? 1 : -1) * 0.45)), box(0.025, 0.7, 0.03, 'galv', 0.5, 0.75, 0.57)); r.position.set(X + x, Y + 0.02, Z - 0.65); g.add(r); return r; });
 
     let wet = 0, goal = 0, auto = false, on = false, h = [3, 3], T = 0, u = null, state = '', shown = -1;
-    const lines = (w) => { const f = (o) => Array.from({ length: 49 }, (_, i) => { const x = Math.log10(5) + (i / 48) * Math.log10(120); return [x, -impedance(10 ** x, o).im]; }); return [{ name: 'Dry', kind: 'other', pts: f(DRY), labelAt: 0.66 }, { name: 'Now', kind: 'cold', pts: f(rib(w, on)), labelAt: 0.3 }]; };
-    const chart = ui.chart({ title: 'What the reader hears at each pitch', height: 180, x: { min: Math.log10(5), max: Math.log10(600), ticks: PITCHES_KHZ.filter((f) => f !== 12 && f !== 28 && f !== 250).map(Math.log10), label: 'Pitch of the current (kHz)', unit: 'kHz', fmt: (v) => ui.fmt(10 ** v) }, y: { min: 0, max: 220, ticks: [0, 100, 200], unit: 'ohm', fmt: (v) => ui.fmt(v) }, alt: 'Reactance of the rib at each pitch, dry and now' });
+    const lines = (w) => { const f = (o) => Array.from({ length: 49 }, (_, i) => { const x = Math.log10(5) + (i / 48) * Math.log10(120); return [x, -impedance(10 ** x, o).im]; }); const dry = { name: 'Dry', kind: 'other', pts: f(DRY), labelAt: 0.7 }; return w < 0.01 ? [{ ...dry, label: true }] : [dry, { name: 'Now', kind: 'cold', pts: f(rib(w, on)), labelAt: 0.3 }]; };
+    const chart = ui.chart({ title: 'What the reader hears at each pitch, in ohm', height: 180, x: { min: Math.log10(5), max: Math.log10(600), ticks: PITCHES_KHZ.filter((f) => f !== 12 && f !== 28 && f !== 250).map(Math.log10), label: 'Pitch of the current (kHz)', unit: 'kHz', fmt: (v) => ui.fmt(10 ** v) }, y: { min: 0, max: 220, ticks: [0, 100, 200], unit: 'ohm', fmt: (v) => ui.fmt(v) }, alt: 'Reactance of the rib at each pitch, dry and now' });
     function say(force) {
       const s = shift(wet, on), felt = Math.abs(s) >= ALARM, drip = wet > 0.72;
       const k = felt ? (drip ? 'drip' : 'felt') : wet > 0.01 ? 'little' : on ? 'load' : 'dry';
-      if (k !== state) { if (k === 'felt' && u) { sound.play('alarm'); done('leak'); } if (k === 'drip') sound.play('no'); state = k; screen.text(felt ? 'LEAK' : 'DRY'); force = true; }
+      if (k !== state) { if (felt && u && goal > 0) { sound.play(k === 'felt' ? 'alarm' : 'no'); done('leak'); } state = k; screens.forEach((s, i) => (s.visible = felt === !!i)); force = true; }
       if (!u) return;
       const pct = `${s < -0.05 ? '−' : ''}${ui.fmt(Math.abs(s), 1)}`;
       u.nums.set({ s: pct, l: on ? ui.fmt(Math.abs(shift(0, true)), 4) : '–' });
@@ -107,7 +111,7 @@ export default {
       if (k === 'load') u.v.say('ok', 'Two racks are standing on it and the reading has not moved. No false alarm.', 'Still dry');
       if (k === 'little') u.v.say('warn', `The rib is getting damp. The reading has moved ${ui.fmt(Math.abs(s), 1)}%, which is under our 10% alarm line, so the floor says nothing yet.`, 'Too early to say');
       if (k === 'felt') u.v.say('ok', `The reading has dropped ${ui.fmt(Math.abs(s), 0)}%. The floor has felt the leak, and nothing below is wet yet.`, 'Leak found');
-      if (k === 'drip') u.v.say('ok', `The floor raised the alarm at ${ui.fmt(wetFor(ALARM) * 100, 0)}% wet. Without it, you would find out now, from water on the power cables.`, 'Leak found');
+      if (k === 'drip') u.v.say('ok', `The floor raised the alarm at ${ui.fmt(wetFor(ALARM) * 100, 0)}% wet. Without it, the first sign would be this water on the power cables.`, 'Leak found');
       u.floor.text(felt ? 'Rib: leak here' : wet > 0.01 ? 'Rib: a little damp' : on ? 'Rib: loaded and dry' : 'Rib: dry'); u.floor.el.className = `tag ${felt ? 'cold' : 'ok'}`;
       u.tray.text(drip ? 'Dripping on the power cables' : wet > 0.01 ? 'Down here, nobody knows' : 'Power cables'); u.tray.el.className = `tag ${drip ? 'bad' : ''}`;
       u.go.label(goal > 0 ? 'Mend the leak' : 'Spring a leak'); u.put.label(on ? 'Take the racks off' : 'Put racks on top');
@@ -134,14 +138,14 @@ export default {
         const slider = ui.slider({ label: 'How wet the rib is', min: 0, max: 100, value: 0, unit: '%', ends: ['Dry', 'Soaked'], onInput: (x) => { auto = false; goal = x > 0 ? 1 : 0; wet = x / 100; soak(wet); pose(); say(); } });
         u = { go, put, v, nums, slider, floor: here.tag('', V(X + 1.5, Y - 0.02, Z + 0.02), { prio: 3 }), tray: here.tag('', V(X + 1.55, ty + 0.1, tz + 0.17), { prio: 2 }) };
         here.tag('Pads and current', V(X + 0.28, Y - 0.12, Z + 0.02), { prio: 1 });
-        el.append(ui.row(go, put), v, nums, slider, chart, ui.note('Click the pipe joint to break it. The water moves at about half speed, and the purple beads stand for the current.'));
-        const spot = box(0.34, 0.34, 0.3, own(0xffffff, { opacity: 0 }), px, py - 0.17, fz); g.add(spot); here.onClick(spot, leak); here.leave(() => spot.removeFromParent());
+        el.append(ui.row(go, put), v, nums, slider, chart, ui.note('Click the pipe joint to break it, and again to mend it. The alarm sounds at a 10% change. When the drip starts is our guess. The water moves at about half speed, and the purple beads stand for the current.'));
+        here.onClick(spot, leak); here.onClick(valve, leak);
         racks.forEach((r) => here.onClick(r, load));
         say(true); pose(); widen(world, here, 1.5);
       },
       tick(dt) {
         T += dt; arcs.forEach((a) => { a.speed = 0.16 + Math.abs(shift(wet, on)) * 0.004; a.tick(calm ? 0 : dt); });
-        if (auto && wet !== goal) { wet = goal ? Math.min(1, wet + dt * 0.13) : Math.max(0, wet - dt * 0.6); soak(wet); say(); if (wet === goal) auto = goal > 0; }
+        if (auto && wet !== goal) { wet = goal ? Math.min(1, wet + dt * 0.13) : Math.max(0, wet - dt * 0.6); soak(wet); say(wet === goal); if (wet === goal) auto = goal > 0; }
         h = h.map((y, i) => { if (calm) return on ? 0 : 3; const to = on ? 0 : 3, n = on ? Math.max(0, y - dt * (i ? 3 : 4.2)) : Math.min(to, y + dt * 5); if (on && y > 0 && n === 0) sound.play('thud'); return n; });
         pose();
       },

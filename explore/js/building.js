@@ -288,6 +288,31 @@ export function createBuilding(world) {
   for (const [x, z, s] of [[-28, -38, 1.2], [-52, -38, 0.9], [-60, -8, 1.3], [-57, -18, 1], [-20, 32, 0.9], [22, 31, 1], [30, 32, 1.25], [58, 38 - 8, 0.9], [-60, -36, 1.1], [18, -36, 1.2], [6, -38, 1], [-10, -37, 1.3]]) trees.push(group(cyl(0.18 * s, 2.4 * s, 'trunk', x, 0, z), many(new THREE.IcosahedronGeometry(1.5 * s, 1), 'leaf', 3, (i, d) => { d.position.set(x + (i - 1) * 0.8 * s, (3 + (i % 2) * 0.9) * s, z + (i === 1 ? 0.7 : -0.3) * s); })));
   part('trees', null, null, ...trees);
 
+  // Fixed fittings that share a material become one mesh each, which spares a phone a few hundred draw calls.
+  function fuse(root, keep = () => false) {
+    root.updateMatrixWorld(true);
+    const sets = new Map(), inv = root.matrixWorld.clone().invert();
+    root.traverse((o) => { if (o.isMesh && !Array.isArray(o.material) && !o.material.transparent && !keep(o)) sets.set(o.material, [...(sets.get(o.material) ?? []), o]); });
+    for (const [m, list] of sets) {
+      if (list.length < 2) continue;
+      const pos = [], nor = [], idx = [], v = V(), M = new THREE.Matrix4(), I = new THREE.Matrix4(), T = new THREE.Matrix3();
+      for (const o of list) {
+        const { attributes: { position: p, normal: q }, index } = o.geometry;
+        for (let i = 0; i < (o.isInstancedMesh ? o.count : 1); i++) {
+          M.multiplyMatrices(inv, o.matrixWorld); if (o.isInstancedMesh) { o.getMatrixAt(i, I); M.multiply(I); }
+          T.getNormalMatrix(M); const from = pos.length / 3;
+          for (let j = 0; j < p.count; j++) { v.fromBufferAttribute(p, j).applyMatrix4(M); pos.push(v.x, v.y, v.z); v.fromBufferAttribute(q, j).applyNormalMatrix(T); nor.push(v.x, v.y, v.z); }
+          for (let j = 0; j < (index ?? p).count; j++) idx.push(from + (index ? index.getX(j) : j));
+        }
+        o.removeFromParent();
+      }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setIndex(idx);
+      const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; root.add(o);
+    }
+  }
+  for (const n of ['pipes0', 'pipes1', 'ducts1', 'wells', 'plinths', 'chiller', 'pcm', 'trees', 'truck', 'substation']) fuse(parts[n].g, (o) => n === 'truck' && o.count === 25); // the stack of pans shrinks in the build
+  parts.people.g.children.forEach((p) => fuse(p));
+
   // ================================================= states: open, fade, build
   const ghostMat = own(0x9fc4d6, { opacity: 0.13, roughness: 1, side: THREE.DoubleSide });
   const swap = (p, pick) => p.g.traverse((o) => {

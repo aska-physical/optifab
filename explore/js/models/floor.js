@@ -60,6 +60,10 @@ export function thrustLine(u, { live = F.live, T = F.warm, half = false } = {}) 
 }
 /** Height of the middle of the arch above the tie, m. */
 export const arch = (u) => 4 * F.rise * u * (1 - u);
+/** How far from the middle the big ducts pass through the ribs, m. Our drawing: upstream does not place them. */
+export const DUCT = F.L / 2 - 0.66;
+/** Shear in one cassette at the design load with code factors, kN, `x` m from the support, as a plain beam. */
+export const shear = (x) => (1.2 * ((deadMass() * F.g) / 1000 + F.sdl) + 1.6 * F.live) * F.w * (F.L / 2 - x);
 /** Plain word for the state of the floor. */
 export function judge(o) {
   const c = cassette(o);

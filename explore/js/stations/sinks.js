@@ -7,29 +7,28 @@ export default {
   id: 'sinks', zone: 'cool', el: ['G2', 'N4'], prio: 5,
   pin: [56, 2.6, 26], name: 'Heat to the ground', hook: 'Warm the ground up and find where the cooling gives out',
   title: 'The heat ends up in the ground and the sky',
-  lede: 'All the heat the servers make has to leave the site. Water carries most of it down a well into wet sand, about 25 m below. The foundation piles pass some to the soil, like radiators buried under the building. The roof throws a little at the cold sky.',
+  lede: 'All the heat the servers make has to leave the site. Water carries most of it down a well into wet sand. The foundation piles pass some to the soil, like radiators buried under the building. The roof gives off a little to the cold sky.',
   view: { pos: [160, 9, 74], target: [22, -7.5, -4.5] },
   isolate: { hide: ['trees', 'people', 'truck', 'site', 'soil'], soil: 0.15 },
   value: [
-    { big: '9.62 MW', label: 'of heat goes into the wet sand at full load', was: 'The piles take 0.25 MW. The roof takes 0.232 MW at its peak.' },
+    { big: '9.62 MW', label: 'of heat goes into the wet sand at full load', was: 'The piles take 0.25 MW, the roof 0.232 MW at its peak' },
     { big: '200', label: 'piles that hold up the building and cool it too', was: 'Ordinary piles only hold it up' },
-    { big: '41.46 °C', label: 'is the hard limit. Above it, no machine could do what ours claims', was: 'Our first design did not state one' },
+    { big: '41.46 °C', label: 'is the warmest the ground may be. Above it, no machine could do what ours claims', was: 'Our first design did not state a limit' },
   ],
   site: [
-    { h: 'What you would install', p: 'Two drilled wells into the wet sand, one to take cool water out and one to put warm water back. Loops of plastic pipe tied to the steel cages of 200 piles before the concrete goes in. Panels on the roof that give off heat to the sky.' },
+    { h: 'What you would install', p: 'Drilled wells into the wet sand, some to take cool water out and some to put warm water back. Loops of plastic pipe tied to the steel cages of 200 piles before the concrete goes in. Panels on the roof that give off heat to the sky.' },
     { h: 'What is different on the job', p: 'The pile loops go in with the cages, so the pipe crew works alongside the piling crew. Each loop needs a pressure test before and after the pour. Once the slab is down, nobody can get back to a crushed pipe.' },
-    { h: 'Why it matters to the owner', p: 'No cooling towers, so no water is boiled off. But the whole cooling plant depends on the ground staying cool enough. The site survey has to answer that before anyone pays for a machine.' },
+    { h: 'Why it matters to the owner', p: 'There are no cooling towers, so no water is lost to the air. The whole cooling plant depends on the ground staying cool enough, though. The site survey has to answer that before anyone pays for a machine.' },
   ],
   hood: [
-    { h: 'Why warm ground is trouble', p: 'Heat only runs downhill, from hot to cool. A heat-driven chiller earns its cold from the drop between the 58 °C water and the place where the heat ends up. A warmer sink means a smaller drop. The first and second laws of thermodynamics set the most that any machine can make:' },
+    { h: 'Why warm ground is trouble', p: 'Heat only flows from hot to cool. A heat-driven chiller earns its cold from the drop between the 58 °C water and the place where the heat ends up. A warmer sink means a smaller drop. The first and second laws of thermodynamics set the most that any machine can make:' },
     { eq: 'COP ≤ T_c/(T_a − T_c) · (T_h − T_a)/T_h\nT_h = 58 °C   hot water that drives it\nT_c = 18 °C   warmest chilled water\nT_a           where the heat goes\n(all in kelvin: add 273.15)' },
     'COP is the cold made for each unit of drive heat. Our design claims 0.62. Put that in and turn the formula round, and the sink can be no warmer than 41.46 °C. For chilled water at 15 °C the limit is 40.11 °C.',
     { h: 'It gives out before the limit', p: 'Real machines reach only part of that limit. At 30 °C the claimed 0.62 is 30% of it. **Assumption A-4** says the machine keeps that same share at any temperature. Then the smallest load that still cools itself climbs like this:' },
     { eq: 'P_min(T_a) = 0.2127 MW / ((1 + COP(T_a))·0.85 − 1)' },
-    { table: [['Heat goes to', 'COP', 'Smallest load'], [['30 °C', '0.620', '0.564 MW'], ['34 °C', '0.399', '1.127 MW'], ['38 °C', '0.266', '2.804 MW'], ['40 °C', '0.217', '6.113 MW'], ['41 °C', '0.196', 'none is enough']]] },
     'Below 30 °C the picture holds the COP at 0.62. The formula would give more, but nothing upstream supports a better machine.',
     { h: 'How the heat is shared out', p: '200 piles × 25 m × 50 W per metre is 0.25 MW. The roof is 2,500 m² × 93 W per square metre, which is 0.232 MW at its best moment. The balance counts 55% of that. The wells take the rest: 10 − 0.25 − 0.128 = 9.62 MW.' },
-    { h: 'What is drawn and what is computed', p: 'The numbers, the lit racks and the verdict are computed. The warm patch in the sand is drawn to show the idea. How far it would really spread has not been worked out.' },
+    { h: 'What is drawn and what is computed', p: 'The numbers, the lit racks and the verdict are computed. The warm patch, the two wells and their depth are drawn to show the idea. How far it would really spread has not been worked out.' },
   ],
   sure: [
     { h: 'We found this hole in our own design', p: 'The first version of the design claimed a COP of 0.62 and never said how warm the heat sink could be. When we checked it against the laws of physics, the claim turned out to have a limit at 41.46 °C. The next version states it, and names 30 °C as its design value.' },
@@ -103,23 +102,25 @@ export default {
     }
     function refresh() {
       const f = floor(T), rev = M.reversible(T), limit = M.warmestSink(), share = f / M.PLATE;
-      const st = T >= limit ? 'law' : f > M.PLATE ? 'none' : f > 2 ? 'warn' : 'ok';
+      const st = T >= limit ? 'law' : f > M.PLATE ? 'none' : f > 1.5 ? 'warn' : 'ok';
       column.scale.y = yOf(T) - 1; column.position.y = 1 + (yOf(T) - 1) / 2; grip.position.y = yOf(T); merc.color.copy(heat(0.12 + 0.72 * warm(T))); merc.emissive.copy(merc.color);
       paintRacks(st === 'law' || st === 'none' ? NR : Math.max(1, Math.round(share * NR)), st === 'law' || st === 'none');
-      const v = st === 'law' ? 0.12 : st === 'none' ? 0.3 : 1; F.forEach((q) => (q.speed = 7 * v));
+      const v = st === 'law' ? 0.12 : st === 'none' ? 0.3 : 1; F.forEach((q) => (q.speed = 7 * v)); up.color(heat(0.3 + 0.5 * warm(T)).getHex());
       if (st !== lastState) { if (lastState && (st === 'law' || st === 'none')) sound.play('alarm'); else if (lastState && st === 'ok') sound.play('chime'); lastState = st; }
       if (!U) return;
       if (st === 'ok') U.v.say('ok', `The campus cools itself with ${ui.fmt(f, 2)} MW of servers running or more. That is ${ui.fmt(share * 100, 1)}% of full load.`, 'Plenty of room');
       else if (st === 'warn') U.v.say('warn', `${ui.fmt(share * 100, 0)}% of the servers must stay busy just to make enough heat to cool the building. The lit racks show how many.`, 'Losing its margin');
-      else if (st === 'none') U.v.say('bad', 'Even with every rack flat out, the building can no longer cool itself. Another chiller or a cooler place for the heat is needed.', 'No load is enough');
-      else U.v.say('bad', `At ${ui.fmt(T, 1)} °C the best machine that physics allows makes ${ui.fmt(rev, 2)} units of cold for each unit of heat. Ours claims 0.62. The claim cannot be true here. We found this limit by checking our own first design.`, 'Against the laws of physics');
+      else if (st === 'none') U.v.say('bad', 'Even with every rack flat out, the building can no longer cool itself. It needs another chiller or a cooler place for the heat.', 'No load is enough');
+      else U.v.say('bad', `At ${ui.fmt(T, 1)} °C the best machine that physics allows makes ${ui.fmt(rev, 2)} units of cold for each unit of heat. Ours claims 0.62. The claim cannot be true here. We found this limit when we checked our own first design.`, 'Against the laws of physics');
       U.nums.set({ rev: rev > 9.99 ? 'over 10' : ui.fmt(rev, 2), cop: ui.fmt(cop(T), 2), floor: f > M.PLATE ? 'none' : `${ui.fmt(f, 2)} MW` }); U.sl.set(Math.round(T * 2) / 2);
       tags.t.el.textContent = `${ui.fmt(T, 1)} °C`; tags.t.w = 0; tags.t.at.y = yOf(T) + 0.9; tags.t.el.className = `tag ${st === 'ok' ? '' : st === 'warn' ? 'hot' : 'bad'}`;
+      tags.c.el.textContent = `Water comes up at ${ui.fmt(T, 1)} °C`; tags.c.el.className = `tag ${st === 'ok' ? 'cold' : st === 'warn' ? 'hot' : 'bad'}`; tags.c.w = 0;
       tags.r.el.textContent = st === 'law' || st === 'none' ? 'Cannot cool itself' : 'Racks that must stay busy'; tags.r.w = 0; tags.r.el.className = `tag ${st === 'law' || st === 'none' ? 'bad' : 'hot'}`;
     }
     const pts = (f) => Array.from({ length: 101 }, (_, i) => 30 + i * 0.12).map((t) => [t, f(t)]).filter((p) => p[1] <= 10.4);
     const chart = ui.chart({ title: 'Smallest load that cools itself. Dashed: the limit of physics', x: { min: 30, max: 42, label: 'Temperature of the place the heat goes', unit: '°C', ticks: [30, 34, 38, 42] }, y: { min: 0, max: 10, unit: 'MW', ticks: [0, 5, 10] }, series: [{ name: 'MW of servers', kind: 'hot', label: true, labelAt: 0.86, pts: pts(M.floorAt) }], limit: { x: M.warmestSink(), text: '' }, alt: 'The smallest load climbs slowly from 0.56 megawatts at 30 degrees and then steeply past 38. It leaves the chart before 41 degrees.' });
-    this.hood.splice(this.hood.findIndex((x) => x.table) + 1, 0, chart);
+    const sites = facts.campus.network_first_look.sites.map((s) => [`${s.recooling_C} °C`, ui.fmt(s.sorption_cop, 3), s.load_floor_MW === null ? 'none is enough' : `${ui.fmt(s.load_floor_MW, 3)} MW`]);
+    this.hood.splice(this.hood.findIndex((x) => x.eq?.startsWith('P_min(')) + 1, 0, { table: [['Heat goes to', 'COP', 'Smallest load'], sites] }, chart);
     refresh(); paintGround();
 
     return {
@@ -131,9 +132,9 @@ export default {
         const sl = ui.slider({ label: 'How warm is the place the heat goes?', min: T_MIN, max: T_MAX, step: 0.5, value: T, unit: '°C', onInput: (x) => { goal = T = x; refresh(); paintGround(); chart.at(T >= 30 && T <= 41 ? T : null); if (!going) go.click(); }, hint: 'Or drag the yellow ring on the thermometer. The design value is 30 °C.' });
         U = { v, nums, sl }; if (going) go.label('Start the warm patch again');
         el.append(go, sl, v, nums, ui.note(`Cold is counted for each unit of heat that drives the machine. At full load all year, ${ui.fmt(year, 0)} GWh of heat goes down and none comes back. What that does to the sand is not worked out yet.`));
-        tags = { t: here.tag(`${T} °C`, V(TX, yOf(T) + 0.9, TZ), { cls: 'tag', prio: 6 }), r: here.tag('Racks that must stay busy', V(5, 9.4, 12), { cls: 'tag hot', prio: 5 }), w: here.tag(`Wells: ${ui.fmt(wells, 2)} MW`, V(56, -20.5, -30), { cls: 'tag hot', prio: 4 }), p: here.tag(`200 piles: ${ui.fmt(d.Q_energy_piles_MW, 2)} MW`, V(12, -13, 23), { cls: 'tag hot', prio: 4 }), s: here.tag(`Roof: ${ui.fmt(d.Q_sky_roof_peak_MW, 3)} MW at its peak`, V(18, 14.5, -4), { cls: 'tag hot', prio: 3 }), c: here.tag('Cool water comes up', V(56, -20.5, 26), { cls: 'tag cold', prio: 3 }) };
+        tags = { t: here.tag(`${T} °C`, V(TX, yOf(T) + 0.9, TZ), { cls: 'tag', prio: 6 }), r: here.tag('Racks that must stay busy', V(5, 9.4, 12), { cls: 'tag hot', prio: 5 }), w: here.tag(`Wells: ${ui.fmt(wells, 2)} MW`, V(56, -20.5, -30), { cls: 'tag hot', prio: 4 }), p: here.tag(`200 piles: ${ui.fmt(d.Q_energy_piles_MW, 2)} MW`, V(12, -13, 23), { cls: 'tag hot', prio: 4 }), s: here.tag(`Roof: ${ui.fmt(d.Q_sky_roof_peak_MW, 3)} MW${innerWidth <= 760 ? '' : ' at its peak'}`, V(18, 14.5, -4), { cls: 'tag hot', prio: 3 }), c: here.tag('Water comes up', V(56, -20.5, 26), { cls: 'tag cold', prio: 3 }) };
         here.onDrag(grip, V(0, 1, 0), (m, phase) => { if (phase === 'start') dragFrom = T; const x = clamp(dragFrom + (m / (H1 - H0)) * (T_MAX - T_MIN), T_MIN, T_MAX); if (Math.abs(x - T) < 0.05 && phase !== 'end') return; sl.input.value = x; sl.input.dispatchEvent(new Event('input')); });
-        if (innerWidth <= 760) { const { pos, target } = view; world.flyTo({ pos: pos.map((v, i) => target[i] + (v - target[i]) * 1.72), target, time: 1.7 }); } // a phone shows less width
+        if (innerWidth <= 760) { const { pos, target } = view; const at = [target[0] + 2, target[1] + 4, target[2]]; world.flyTo({ pos: pos.map((v, i) => at[i] + (v - target[i]) * 1.75), target: at, fov: 38, time: 1.7 }); } // a phone shows less width
         refresh(); paintGround();
       },
       tick(dt) {

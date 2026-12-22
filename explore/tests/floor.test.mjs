@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import facts from '../data/facts.js';
-import { FLOOR, RUPTURE, SQUEEZE, thickness, deadMass, recovery, energy, cassette, thrustLine, arch, judge, walking, stiffness } from '../js/models/floor.js';
+import { FLOOR, RUPTURE, SQUEEZE, thickness, deadMass, recovery, energy, cassette, thrustLine, arch, judge, walking, stiffness, shear, DUCT } from '../js/models/floor.js';
 
 const f = facts.floors.funicular_cassette_9mx3m_313psf, vib = facts.floors.dg11_vibration_benchmark;
 const near = (a, b, tol) => assert.ok(Math.abs(a - b) <= tol, `${a} against ${b}`);
@@ -43,4 +43,15 @@ test('crown drop follows from the spread of the ends', () => {
   // The unit-crown shape of MECHANICS.md upstream: a = 128 f / (25 L), spread = a times drop.
   const c = cassette({ T: 20 }); near(c.drop * (128 * FLOOR.rise) / (25 * FLOOR.L), c.spread, 1e-9);
   assert.ok(c.drop > cassette().drop);
+});
+test('figures written into the text are the ones the sums give', () => {
+  near(shear(FLOOR.L / 4), f.V_quarter_mep_demand_uls_kN, 0.005);
+  const late = facts.since.find((s) => s.id === 'duct_hole_shear').since;
+  near(shear(FLOOR.L / 2 - DUCT), 317, 0.5); assert.ok(shear(FLOOR.L / 2 - DUCT) > late.capacity_kN);
+  // An empty floor warmed to 79 °C is whole and at 81 °C it is not. At the full 175 °C it needs about 5.6 kPa on it.
+  assert.equal(judge({ T: 79, live: 0 }).state, 'tight'); assert.equal(judge({ T: 81, live: 0 }).state, 'tooTight');
+  assert.equal(judge({ T: 175, live: 5.5 }).state, 'tooTight'); assert.equal(judge({ T: 175, live: 5.6 }).state, 'tight');
+  near(cassette({ T: 20 }).drop, 107, 0.6); near(cassette().drop, 14, 0.5);
+  // Carbon with the ordinary slab poured in our mix (132 kg a cubic metre, as upstream has it)
+  const c = facts.floors.embodied_carbon_and_eis_leak_twin; near(100 * (1 - c.ai_datacenter_313psf_funi_kgCO2e_m2 / (0.31 * 132 + 24.5)), 41, 0.5);
 });

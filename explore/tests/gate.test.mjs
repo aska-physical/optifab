@@ -69,6 +69,13 @@ test('gate verdicts, in the order the specification gives them', () => {
   assert.equal(G.gateAsymmetric(10, [5, 5], [-900, 5], 3, 1)[0], 'ok'); assert.equal(G.gateAsymmetric(10, [12, 5], [11, 5], 3, 1)[0], 'okRecovery'); assert.equal(G.gateAsymmetric(10, [12, 5], [12, 6], 3, 1)[0], 'noImprovement');
 });
 
+test('whole numbers past 2^53 are still compared exactly', () => {
+  // In ordinary numbers both of these squared distances round down to the squared radius and slip through. The Python refuses both.
+  assert.equal(G.gate([10178470119128, 899999], [-9082122, 980202], 10178479201250, 19, 4)[0], 'distance');
+  assert.equal(G.gateAsymmetric(0, [-(2 ** 50), -(2 ** 50)], [0, 1 - 2 ** 50], 9, 1)[0], 'distance');
+  assert.equal(G.distSq([0], [2 ** 40 + 1]), 2n ** 80n + 2n ** 41n + 1n);
+});
+
 test('three thousand hostile designs never move the plant past a limit, a bound or the budget', () => {
   let last = null, taken = 0, eta = G.objective(P, S, start);
   for (const r of G.attack(F.model, start)) {

@@ -7,8 +7,8 @@ const HALF = Q(1, 2), NONE = Q(0), at3 = (t) => Q(Math.round(t * 1000), 1000);
 const small = () => innerWidth <= 760;
 const look = (t, off, wide = 2) => { const k = small() ? wide : 1; return { pos: [t[0] + off[0] * k, t[1] + off[1] * k, t[2] + off[2] * k], target: t, fov: 30, time: 1.4 }; };
 const VIEWS = {
-  arm: () => look([AT[0] - 2.6, 2.1, AT[2]], [3.2, 4.4, 15.5]),
-  pair: () => look([AT[0] + 4.95, 1.65, AT[2] + 0.4], [1.6, 2.2, 11.6], 2.15),
+  arm: () => look([AT[0] - (small() ? 3.1 : 2.75), small() ? 2.9 : 2.1, AT[2]], [3.2, 4.4, 15.5], 2.15),
+  pair: () => look([AT[0] + (small() ? 4.7 : 5.35), small() ? 2.2 : 1.6, AT[2] + 0.4], [1.6, 2.2, 12.6], 2.15),
   board: () => look([AT[0], 2.35, AT[2] - 2], [1.2, 1.5, 13.2], 2.35),
 };
 
@@ -23,15 +23,15 @@ export default {
   id: 'workshop', zone: 'point', el: ['F1', 'M4', 'N3', 'N4', 'K2'], prio: 6,
   pin: [-47, 7, 6], name: 'Unfinished', hook: 'See what is still missing, and break it',
   title: 'What we have not solved yet',
-  lede: 'Every site has a corner for the jobs that are not done. This is ours. One robot that is only an idea, one real result that should worry us, and a list of what is still missing.',
+  lede: 'Every site has a corner for the jobs that are not done. This is ours. It has a robot that is only an idea, a sum that should worry us, and a list of what is still missing.',
   get view() { return VIEWS.arm(); },
   isolate: { hide: ['truck', 'people', 'fab'] },
   value: [
-    { big: '4 of 10', label: 'links in the control loop are checked', was: 'The other six are designed, proposed or missing' },
-    { big: '0.744', label: 'is the coupling at which two missing sensors spoil four good checks', was: 'Checked one at a time, all six still pass' },
+    { big: '4 of 10', label: 'links in the control loop have had their sums checked', was: 'The other six are drawings, ideas or missing' },
+    { big: '0.744', label: 'is how strongly the sensor errors may be linked, out of 1, before six good checks fail together', was: 'Checked one at a time, all six still pass' },
   ],
   site: [
-    { h: 'What this bay is for', p: 'One day, machines here could make the floor pans for the next building, with every move checked first. Today it is an open shed on the drawing. The robot you see is a cartoon of the idea.' },
+    { h: 'What this bay is for', p: 'One day, machines here could make the floor pans for the next building, with every move checked first. Today it is an open shed on the drawing, and the robot is a cartoon of the idea.' },
     { h: 'What a site already knows', p: 'You can check every prop, every tie and every bolt on its own and still lose the scaffold, because they lean on each other. The two missing sensors do the same thing to our checks.' },
     { h: 'What would help most', p: 'A sensor for rack vibration, a sensor for coolant temperature, and a working way to tell computers to slow down. If you build any of those, we would like to hear from you.' },
   ],
@@ -42,13 +42,13 @@ export default {
     { eq: 'D = | 0.8209  0.1000 |  vibration\n    | 0.1000  0.4884 |  temperature' },
     curve(),
     { h: 'What calibration does', p: 'Calibrating both sensors makes their own room larger: D becomes (1 + η) D. With η = 1/2 the system stands even at full coupling. With η = 1/4 it still falls.' },
-    'Whether it stands is decided here with exact fractions, the same way the study does it. The size of the lean is one over the smallest eigenvalue, drawn to a scale we picked. The table, the springs and the way it folds are a picture of the sums. They are not a structure anyone would build.',
+    'Whether it stands is decided here with exact fractions, the same way the study does it. The size of the lean is one over the smallest eigenvalue, drawn to a scale we picked. The table, the springs and the way it folds are only a picture of the sums.',
     { h: 'The robot', p: 'Nothing about it is modelled. Its reach, its fence and its speed were chosen for this picture. The idea it stands for is real: a machine asks, the [gate](#gate) checks the move against fixed limits, and the answer can be no.' },
   ]; },
   sure: [
-    { h: 'What we are assuming', p: 'If any of this is wrong, the 0.744 moves.' }, { list: ['The four existing margins come from the certificates. The strengths in B and the 0.1 between the two sensors were **chosen for the study**. Nobody has measured them, because the sensors do not exist.', 'The coupling is one number. Real errors would vary with time and load.'] },
-    { h: 'What the result does and does not say', p: 'It shows that checking margins one at a time can miss a failure. It does not say the building has this fault. To find out, someone has to build the two sensors and measure how their errors move together.' },
-    { h: 'Who has checked it', p: 'A program worked the result out in exact fractions, and this page repeats it. No independent person has reviewed the written specification for the gate yet.' },
+    { h: 'What we are assuming', p: 'If any of this is wrong, the 0.744 moves.' }, { list: ['The four existing margins are the ones this page is pinned to. Newer sums have changed two of them: the [collar](#collar) is too weak when racks fill one side only, and the [airflow sensor](#venturi) makes more power than this.', 'The strengths in B and the 0.1 between the two sensors were **chosen for the study**. Nobody has measured them, because the sensors do not exist.', 'The coupling is one number. Real errors would vary with time and load.', 'Calibrating by a half is enough for the pattern of links shown here. The same study has a harsher pattern, and that one needs the sensors to be more than twice as good.'] },
+    { h: 'What the result does and does not say', p: 'Checking margins one at a time can miss a failure. Whether this building would have that fault is not known. To find out, someone has to build the two sensors and measure how their errors move together.' },
+    { h: 'Who has checked it', p: 'A program worked the result out in exact fractions, and this page repeats it. No independent person has reviewed it, or the written specification for the gate.' },
   ],
   sources: [['aska-physical/optifab', 'studies/schur-metrology-closure/OPTIFAB_SCHUR_METROLOGY_REPORT.md', 'the two missing sensors'], ['aska-physical/optifab', 'data/unit.json', 'every part and every link, with its status'], ['aska-physical/optifab', 'docs/PROPOSALS.md', 'how each gap could be closed'], ['aska-physical/optifab', 'formal/SPEC.md', 'the specification waiting for a reviewer']],
 
@@ -60,8 +60,9 @@ export default {
     // ============================================================= the bay, half roofed
     g.add(box(17, 0.2, 13, 'concrete', 0, -0.2), many(new THREE.BoxGeometry(17, 0.006, 0.03), 'concreteDark', 3, (i, d) => d.position.set(0, 0.002, -3.25 + i * 3.25)), many(new THREE.BoxGeometry(0.03, 0.006, 13), 'concreteDark', 4, (i, d) => d.position.set(-5.1 + i * 3.4, 0.002, 0)));
     const shed = group(); g.add(shed);
-    const posts = []; for (const x of [-8.2, 0, 8.2]) for (const z of [-6.2, 6.2]) posts.push([x, z]);
-    for (const [x, z] of posts) { if (z > 0 && x === 0) continue; shed.add(box(0.22, 5.5, 0.05, 'steel', x, 0, z - 0.1), box(0.22, 5.5, 0.05, 'steel', x, 0, z + 0.1), box(0.05, 5.5, 0.18, 'steel', x, 0, z), box(0.5, 0.04, 0.5, 'galv', x, 0, z)); }
+    const posts = [], corner = group(); shed.add(corner); // this post stands between the camera and the table
+    for (const x of [-8.2, 0, 8.2]) for (const z of [-6.2, 6.2]) posts.push([x, z]);
+    for (const [x, z] of posts) { if (z > 0 && x === 0) continue; (z > 0 && x > 0 ? corner : shed).add(box(0.22, 5.5, 0.05, 'steel', x, 0, z - 0.1), box(0.22, 5.5, 0.05, 'steel', x, 0, z + 0.1), box(0.05, 5.5, 0.18, 'steel', x, 0, z), box(0.5, 0.04, 0.5, 'galv', x, 0, z)); }
     shed.add(box(17, 0.3, 0.2, 'steel', 0, 5.4, -6.2), box(17, 0.3, 0.2, 'steel', 0, 5.4, 6.2), many(new THREE.BoxGeometry(0.12, 0.26, 12.6), 'steel', 9, (i, d) => d.position.set(-8.2 + i * 2.05, 5.83, 0)));
     // Only the back half has its sheets on
     shed.add(many(new THREE.BoxGeometry(2, 0.05, 3.1), 'galv', 9, (i, d) => { d.position.set(-7.2 + i * 1.8, 5.99 + (i === 8 ? 0.06 : 0), -4.7); d.scale.x = 0.89; d.rotation.y = i === 8 ? 0.05 : 0; }));
@@ -117,7 +118,7 @@ export default {
     // The two sensors hang under the table and pull on the legs through springs
     const N3 = V(-0.42, 0.86, 0), N4 = V(0.74, 0.74, 0);
     const pod = (p, m) => { const o = group(box(0.34, 0.26, 0.3, m, 0, -0.13), box(0.36, 0.04, 0.32, 'carbon', 0, 0.1), many(new THREE.CylinderGeometry(0.05, 0.05, 0.02, 18).rotateX(Math.PI / 2), 'white', 1, (i, d) => d.position.set(0, 0, 0.16))); o.position.copy(p); return o; };
-    const pods = [pod(N3, 'warm'), pod(N4, 'cold')]; pair.add(...pods);
+    const pods = [pod(N3, 'hivis'), pod(N4, 'cold')]; pair.add(...pods);
     const ropes = [N3, N4].map(() => { const r = cyl(0.012, 1, 'carbon'); pair.add(r); return r; });
     const helix = (() => { const pts = []; for (let i = 0; i <= 150; i++) { const u = i / 150, r = u < 0.06 || u > 0.94 ? 0 : 1; pts.push(V(Math.cos(u * Math.PI * 2 * 9) * r, u, Math.sin(u * Math.PI * 2 * 9) * r)); } return pts; });
     const coilG = (k) => { const p = helix(); p.forEach((q) => { q.x *= 0.055; q.z *= 0.055; }); return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p), 260, k, 6); };
@@ -130,6 +131,7 @@ export default {
     const big = ball(0.24, sumOK, 0, 2.75, 0.1); big.castShadow = false; pole.add(big);
 
     let tau = 0.2, eta = NONE, shownTau = 0.2, sway = 0, clockT = 0, foldV = 0, upNow = true, lam = lambda(at3(0.2)), limit = failsAt();
+    const LIMITS = new Map([[NONE, limit], [HALF, failsAt(HALF)]]); // where it falls, as the sensors are and calibrated
     const HOT = new THREE.Color(C.hot);
     const lam0 = lambda(NONE);
     const lean = () => (upNow ? clamp(0.018 * lam0 / Math.max(lam, 1e-4), 0, 0.2) : 1.33);
@@ -152,14 +154,13 @@ export default {
     const board = group(); board.position.set(0, 0, -3.2); g.add(board);
     const U = facts.unit, el_ = (id) => U.elements.find((e) => e.id === id), ln = (id) => U.interfaces.find((e) => e.id === id), collar = facts.since.find((s) => s.id === 'collar_pattern_load');
     const LIST = [
-      { t: 'Vibration sensor', s: el_('N3').status, p: 'The racks have a certified limit of 0.0005 g for shaking, and nothing to measure it with. Someone needs to pick or design a sensor, power it and mount it.' },
-      { t: 'Coolant temperature', s: el_('N4').status, p: 'The chiller stops working if the water it dumps heat into gets too warm. No sensor for that is designed, so the control room would not know.' },
+      { t: 'Vibration sensor', s: el_('N3').status, p: 'The design allows the racks to shake by no more than 0.0005 g, and has nothing to measure it with. Someone needs to pick or design a sensor, power it and mount it.' },
+      { t: 'Coolant temperature', s: el_('N4').status, p: 'The chiller cannot do its job if the water it dumps heat into gets too warm, above about 41 °C. No sensor for that is designed, so the control room would not know.' },
       { t: 'A way to shed load', s: ln('L5').status, p: 'The gate can refuse a step, and a plan can say “slow down”. No link exists yet that makes the computers do it.' },
       { t: 'Signed commands', s: el_('K2').status, p: 'Before anything may give this plant an order, the order has to prove who sent it. The format is written down. Nothing is connected.' },
       { t: 'A second pair of eyes', s: 'missing', p: 'The gate is proved against a written specification. No independent person has read and approved that specification yet.' },
-      { t: 'Collar, one side loaded', s: 'missing', p: collar.plain },
+      { t: 'A stronger collar', s: 'missing', p: collar.plain },
     ];
-    const hex = (s) => '#' + (ctx.STATUS[s] ?? 0x9aa5ab).toString(16).padStart(6, '0');
     board.add(box(8.3, 3.05, 0.12, 'soil1', 0, 1.35, -0.12), person(5.1, 0, 0.7, -0.5), box(8.5, 0.12, 0.2, 'steel', 0, 4.38, -0.12), box(8.5, 0.12, 0.2, 'steel', 0, 1.27, -0.12), box(0.14, 4.5, 0.14, 'steel', -4.25, 0, -0.12), box(0.14, 4.5, 0.14, 'steel', 4.25, 0, -0.12));
     const head = sign('STILL MISSING', { w: 3.2, h: 0.5, bg: '#ffd21f', size: 0.72 }); head.position.set(-2.4, 4.0, -0.04); board.add(head);
     const cards = LIST.map((q, i) => {
@@ -192,7 +193,7 @@ export default {
 
     function armView(el) {
       const v = ui.verdict();
-      const go = ui.button('Send it through the fence', () => { if (down) { reset(); return; } want = MAXR; slide.set(want); step(true); }, { kind: 'main' });
+      const go = ui.button('Send it through the fence', () => { if (down) { reset(); return; } if (refused()) { gated = false; watch.set(false); sound.play('clunk'); step(true); return; } want = MAXR; slide.set(want); step(true); }, { kind: 'main' });
       const slide = ui.slider({ label: 'Where you tell the hand to go', min: 1.3, max: MAXR, step: 0.05, value: want, unit: 'm', format: (x) => `${fmt(x, 1)} m`, ends: ['Close in', 'Outside the fence'], onInput: (x) => { want = x; step(); } });
       const watch = ui.toggle({ label: 'Gate checks every move first', value: gated, onChange: (x) => { gated = x; sound.play('clunk'); if (x && down) reset(); step(true); } });
       function reset() { down = false; fall = 0; want = 2.35; gated = true; watch.set(true); slide.set(want); if (calm) reach = want; dust.amount = 0; step(true); }
@@ -206,7 +207,7 @@ export default {
         else if (s === 'open') v.say('warn', 'The gate is off. The arm will go wherever you send it.', 'Nobody is checking');
         else v.say('ok', want > 1.9 && want < 2.8 ? 'The hand is over the finished pans. This move stays inside the fence.' : 'This move stays inside the fence, so the gate lets it through.', 'Allowed');
         if (s !== last && (s === 'no' || big_)) sound.play(s === 'no' ? 'no' : 'tick'); if (s === 'no') done('workshop'); last = s;
-        go.label(down ? 'Stand the fence up again' : 'Send it through the fence');
+        go.label(down ? 'Stand the fence up again' : refused() ? 'Switch the gate off and try' : 'Send it through the fence');
         T_.text(down ? 'Fence down' : refused() ? 'The gate says no' : gated ? 'The gate' : 'Gate switched off'); T_.el.className = `tag ${down || refused() ? 'bad' : gated ? 'ok' : ''}`;
         if (calm) { reach = gated ? Math.min(want, LIMIT) : want; if (!gated && want > LIMIT) { down = true; fall = 1; if (s !== 'down') return step(); } poseArm(); }
       }
@@ -225,11 +226,13 @@ export default {
       const slide = ui.slider({ label: 'How strongly the errors are linked', min: 0, max: 1, step: 0.001, value: tau, format: (x) => fmt(x, 3), ends: ['Not linked', 'Fully linked'], onInput: (x) => set(x) });
       const cal = ui.toggle({ label: 'Calibrate both sensors', value: eta !== NONE, onChange: (x) => { eta = x ? HALF : NONE; sound.play('clunk'); set(tau); } });
       const T_ = tag('', V(AT[0] + 4.5 - 2.2, 3.35, AT[2] + 0.3 - 0.35), { prio: 6 });
-      tag('Vibration sensor', W(pair, N3.x - 0.1, 0.42, 0.75), { prio: 2, cls: 'tag hot' }); tag('Temperature sensor', W(pair, N4.x + 0.25, 0.42, 0.9), { prio: 2, cls: 'tag cold' });
+      tag('Vibration sensor', W(pair, N3.x - 0.1, 0.42, 0.75), { prio: 2 }); tag('Temperature sensor', W(pair, N4.x + 0.25, 0.42, 0.9), { prio: 2, cls: 'tag cold' });
       function set(x) {
         tau = x; const S = combined(at3(tau), eta), was = upNow, m = minors(S); upNow = m.length === 4 && m.every((q) => q.n > 0n); lam = smallest(S);
-        const lim = limit = failsAt(eta);
-        if (upNow) v.say(tau > lim * 0.85 ? 'warn' : 'ok', tau > lim * 0.85 ? `All six checks pass, and so does the check on all of them together. It is close: the table falls at ${fmt(lim, 3)}.` : eta === NONE ? 'All six checks pass on their own, and they pass together.' : 'With both sensors calibrated, it stands even when they are fully linked.', tau > lim * 0.85 ? 'Only just stands' : 'Stands');
+        const lim = limit = LIMITS.get(eta);
+        const close = tau > lim * 0.85;
+        if (upNow && eta !== NONE) v.say('ok', tau >= 1 ? 'With both sensors calibrated, it stands even when they are fully linked.' : 'Both sensors are calibrated, so there is more room before it falls.', 'Stands');
+        else if (upNow) v.say(close ? 'warn' : 'ok', close ? `All six checks pass, and so does the check on all of them together. It is close: the table falls at ${fmt(lim, 3)}.` : 'All six checks pass on their own, and they pass together.', close ? 'Only just stands' : 'Stands');
         else v.say('bad', `Each of the six checks still passes on its own. Together they fail. It gave way at ${fmt(lim, 3)}.`, 'Falls');
         T_.text(upNow ? 'All together: stands' : 'All together: fails'); T_.el.className = `tag ${upNow ? 'ok' : 'bad'}`;
         go.label(!upNow && eta === NONE ? 'Calibrate the sensors' : tau >= 1 && eta !== NONE ? 'Start again' : 'Link them all the way');
@@ -237,26 +240,26 @@ export default {
         if (calm) { shownTau = tau; sway = lean(); poseTable(); } lamps(); dotAt = tau; dot?.at(tau);
       }
       act = { undo: [here.onClick(pods[0], () => { slide.set(clamp(tau + 0.1)); set(clamp(tau + 0.1)); }), here.onClick(pods[1], () => { slide.set(clamp(tau + 0.1)); set(clamp(tau + 0.1)); })] };
-      el.append(go, v, slide, cal, h('div', h('p', { style: 'font-weight:600;margin-bottom:8px' }, 'Room to spare, each checked alone'), nums), ui.note('A real result, worked out as you drag. Neither sensor has been designed yet, so how strongly their errors link is a guess. The table is a picture of the sums, and its lean is exaggerated.'));
+      el.append(go, v, slide, cal, h('div', h('p', { style: 'font-weight:600;margin-bottom:8px' }, 'Room to spare, each checked alone'), nums), ui.note('The sums are done live as you drag. Neither sensor has been designed yet, so how their errors link is a guess. The table is a picture of the sums, and its lean is exaggerated.'));
       set(tau);
     }
 
     function boardView(el) {
       const items = LIST.map((q, i) => h('details', { style: 'border-bottom:1px solid var(--line);padding:2px 0' }, h('summary', { style: 'display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-weight:600', onClick: () => glow(i) }, h('span', { style: 'flex:1' }, q.t), ctx.statusChip(q.s)), h('p', { style: 'padding:0 0 10px' }, q.p)));
       const glow = (i) => { cards.forEach((c, k) => { c.position.z = k === i ? 0.22 : -0.03; c.scale.setScalar(k === i ? 1.08 : 1); }); };
-      const v = ui.verdict(`${WORDS[checked]} of the ten links have been checked. Hang a weight on each one and see.`, 'idle');
+      const v = ui.verdict(`${WORDS[checked]} of the ten links have had their sums checked. Hang a weight on each one and see.`, 'idle');
       const go = ui.button('Hang a weight on all ten links', () => {
         hung = !hung; drop = calm ? 1 : 0; go.label(hung ? 'Take the weights off' : 'Hang a weight on all ten links'); poseHooks();
-        if (hung) { sound.play('clunk'); here.later(() => sound.play('thud'), 0.6); v.say('bad', `${WORDS[checked]} hold because someone has checked them. Two were never there, so their weights are on the floor. The other four hang on a drawing, a proposal or an idea.`, 'The loop does not close'); done('workshop'); } else v.say('idle', 'Ten links have to hold before a building like this can look after itself.');
+        if (hung) { sound.play('clunk'); here.later(() => sound.play('thud'), 0.6); v.say('bad', `${WORDS[checked]} hold on paper, because a program has checked their sums. Two were never there, so their weights are on the floor. The other four hang on a drawing, a proposal or an idea.`, 'The loop does not close'); done('workshop'); } else v.say('idle', 'Ten links have to hold before a building like this can look after itself.');
       }, { kind: 'main' });
-            const chain = h('details', h('summary', { style: 'min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600;text-decoration:underline;text-underline-offset:.2em' }, 'See all ten links'), ui.table(['', 'From and to', 'Status'], U.interfaces.map((l) => [l.id.slice(1), `${l.from[0].toUpperCase()}${l.from.slice(1)} to ${l.to}`, h('span', { style: 'font-weight:600' }, l.status)])));
+        const chain = h('details', h('summary', { style: 'min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600;text-decoration:underline;text-underline-offset:.2em' }, 'See all ten links'), ui.table(['', 'From and to', 'Status'], U.interfaces.map((l) => [l.id.slice(1), `${l.from[0].toUpperCase()}${l.from.slice(1)} to ${l.to}`, h('span', { style: 'font-weight:600' }, l.status === 'checked' ? 'sums checked' : l.status)])));
       act = { undo: cards.map((c, i) => here.onClick(c, () => { items.forEach((d, k) => { d.open = k === i; }); glow(i); sound.play('tick'); items[i].scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); })) };
       el.append(go, v, h('div', items), chain, h('a.btn', { href: ISSUES, target: '_blank', rel: 'noopener' }, 'Pick one and help us'));
     }
 
     function show(k, first) {
       act.undo?.forEach((f) => f()); act = {}; clearTags(); view = k; box_.replaceChildren();
-      arm.visible = k !== 'board'; pair.visible = k !== 'board'; board.visible = k === 'board';
+      arm.visible = k === 'arm'; pair.visible = k === 'pair'; board.visible = k === 'board'; corner.visible = k !== 'pair';
       ({ arm: armView, pair: pairView, board: boardView })[k](box_);
       if (!first) world.flyTo(VIEWS[k]());
     }

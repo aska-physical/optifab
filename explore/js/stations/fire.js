@@ -10,8 +10,8 @@ export default {
   id: 'fire', zone: 'floor', el: ['S1'], prio: 5,
   pin: [-9, 4.4, 20], name: 'Two-hour fire', hook: 'Light the furnace under two floors and see which one stays up',
   title: 'A floor that sits out a two-hour fire',
-  lede: 'Carbon fibre can take the heat. The glue that usually holds it cannot: it goes soft before water boils, like a hot-glue stick. So we leave the glue out, lock the carbon at its ends and bury it in mortar beside the memory steel.',
-  get view() { return back([2.2, 3.7, 44.2], [0, 2.35, Z], 2.1); },
+  lede: 'Carbon fibre copes with heat far better than the glue that usually holds it. That glue goes soft before water boils, like a hot-glue stick. So we leave it out, lock the carbon at its ends and bury it in mortar beside the memory steel.',
+  get view() { return back([2.6, 3.7, 45], [0.35, 2.35, Z], 2.1); },
   isolate: { hide: ['trees', 'people', 'truck'] },
   value: [
     { big: '3.3 times', label: 'the strength it needs, after two hours', was: 'Glued carbon has under a third of what it needs' },
@@ -26,16 +26,16 @@ export default {
     { h: 'The fire', p: 'This check uses ISO 834, a standard heating curve for fire tests. The gas climbs past 550 °C in five minutes and reaches 1,049 °C at two hours.' },
     { eq: 'gas = 20 + 345 log₁₀(8t + 1)\nt in minutes, gas in °C' },
     { h: 'How heat soaks in', p: 'Concrete and mortar pass heat slowly. The temperature at a depth x is worked out as if the surface were at the furnace temperature:' },
-    { eq: 'T(x, t) = 20 + (gas − 20) erfc( x / (2 √(α t)) )\nα = 0.42 mm²/s, t in seconds, erfc = complementary error function' },
+    { eq: 'T(x, t) = 20 + (gas − 20)\n          × erfc( x / (2 √(α t)) )\nα = 0.42 mm²/s, t in seconds, erfc = complementary error function' },
     'The certificate gives the two-hour point only. For every other minute we put that minute’s furnace temperature into the same formula. That ignores how much cooler the furnace was earlier, so it errs on the hot side.',
     { h: 'What is left to pull with', p: 'The strips hold the ends of the arch together, so what counts is the pull they can still take. In a fire the code asks for 1.2 times the dead load and half the racks.' },
-    { eq: 'glued: 4,320 kN × ½ [1 − tanh((T − 82)/18)], never under 8%\nours: steel × [1 − 0.39 ((T − 100)/400)^1.15], never under 35%\n      + carbon locked at its ends, held at 65%' },
+    { eq: 'glued: 4,320 kN of carbon\n  × ½ [1 − tanh((T − 82)/18)], ≥ 8%\nours: 3,214 kN of steel × [1 −\n  0.39 ((T − 100)/400)^1.15], ≥ 35%\n  + 2,592 kN of end-locked carbon × 65%' },
     { table: [['After 120 minutes', 'Glued carbon', 'Ours'], [['Depth of cover', '20 mm', '66 mm'], ['Temperature', '840.2 °C', '427.6 °C'], ['Can still pull', '345.6 kN', '3,903 kN'], ['Must pull', '1,172 kN', '1,172 kN']]] },
-    { h: 'Is the race fair', p: 'Ours is deeper as well as glue-free, and both help. Bury glued carbon just as deep and by the same sum it would still reach 428 °C, far above the 82 °C at which its glue goes soft.' },
+    { h: 'Is the race fair', p: 'Ours is deeper, has no glue and has memory steel as well as carbon. All three help. Bury glued carbon just as deep and by the same sum it would still reach 428 °C, far above the 82 °C at which its glue goes soft. Leave our carbon out altogether and the steel alone can still pull 2,218 kN, nearly twice what is needed.' },
     { h: 'What is drawn and not computed', p: 'The flames, the smoke and the way the floor breaks. The colours on the cut faces are computed. Both floors are drawn three times thicker than life, so the layers can be seen.' },
   ],
   sure: [
-    { h: 'What we are assuming', p: '' }, { list: ['The mortar and board stay in place for the full two hours. Real concrete can burst off in a fire, and this sum has no bursting in it.', 'The end locks hold the carbon at 65% of its strength however hot they get. That number is a choice made upstream.', 'The memory steel never drops below 35%. With that rule the sum cannot tell us how a fire much longer than two hours would end.'] },
+    { h: 'What we are assuming', list: ['The mortar and board stay in place for the full two hours. Real concrete can burst off in a fire, and this sum has no bursting in it.', 'The end locks hold the carbon at 65% of its strength however hot they get. That number is a choice made upstream.', 'The memory steel never drops below 35%. With that rule the sum cannot tell us how a fire much longer than two hours would end.'] },
     { h: 'What would prove us wrong', p: 'A loaded floor on a real test furnace, with probes at the strips. If they pass 428 °C before two hours, or an end lock slips, the floor has less in hand than we say.' },
   ],
   sources: [['aska-physical/funi-floors', 'results/certificate.json', 'the two-hour figures'], ['aska-physical/funi-floors', 'verify.py', 'the heat and strength formulas'], ['aska-physical/optifab', 'docs/MODEL.md', 'section 5, the margins']],
@@ -56,7 +56,7 @@ export default {
     const clock = sign('0:00', { w: 1.05, h: 0.4, bg: '#10222b', ink: '#ffa53d', size: 0.9 }); Object.assign(clock.material, { emissive: new THREE.Color(0xffffff), emissiveMap: clock.material.map, emissiveIntensity: 0.55 });
     const post = group(clock, box(1.15, 0.5, 0.06, 'carbon', 0, -0.25, -0.045)); post.position.set(0, 0.86, DEEP / 2 + 0.12); post.scale.setScalar(0.62); all.add(post);
     // Flames
-    const FN = 64, flameMat = own(0xffffff, { basic: true, opacity: 0.88 }), flames = new THREE.InstancedMesh(new THREE.ConeGeometry(0.12, 1, 9).translate(0, 0.5, 0), flameMat, FN), d = new THREE.Object3D(), c = new THREE.Color(); flames.frustumCulled = false; all.add(flames);
+    const FN = 64, flameMat = own(0xffffff, { basic: true, opacity: 0.88 }), flames = new THREE.InstancedMesh(new THREE.LatheGeometry([[0.001, 0], [0.075, 0.04], [0.118, 0.14], [0.122, 0.24], [0.095, 0.44], [0.05, 0.7], [0.018, 0.9], [0.001, 1]].map(([x, y]) => new THREE.Vector2(x, y)), 12), flameMat, FN), d = new THREE.Object3D(), c = new THREE.Color(); flames.frustumCulled = false; all.add(flames);
     const fl = Array.from({ length: FN }, (_, i) => ({ x: (i % 2 ? 1 : -1) * (0.38 + ((i * 0.618) % 1) * 2.45), z: -0.55 + ((i * 0.377) % 1) * 1.1, p: i * 1.7, h: 0.55 + ((i * 0.23) % 1) * 0.6 }));
     fl.forEach((f, i) => flames.setColorAt(i, c.setHex([C.hot, C.warm, 0xffd45c][i % 3])));
 
@@ -64,14 +64,14 @@ export default {
     const { face, side } = building.rackMats, rackGeo = new THREE.BoxGeometry(0.6, 1.9, 1.05);
     const shine = own(0xffffff, { basic: true, vertexColors: true, opacity: 0.99, blending: THREE.AdditiveBlending }); world.onNight((k) => { shine.opacity = 0.85 * k; shine.visible = k > 0.02; });
     function piece(x, ours) {
-      const L = W + 0.28, H = L / 2, o = group(), halves = [], cover = ((ours ? GROUTED : GLUED) / 1000) * BIG;
+      const L = W + 0.28, H = L / 2, o = group(), halves = [], gap = ours ? 0 : 0.004, cover = ((ours ? GROUTED : GLUED) / 1000) * BIG;
       for (const s of [-1, 1]) {
         const arm = group(); arm.position.set(x + s * H, SIT, 0);                    // hinged where it sits on the wall
         const at_ = (m, w, h, y, z, dz, cx = 0) => box(w, h, dz, m, -s * (H / 2 + cx), y, z);
-        const body = at_(ours ? 'concrete' : 'concreteDark', H - 0.004, THICK, 0, 0, DEEP - 0.02); arm.add(body);
-        const geo = new THREE.PlaneGeometry(H - 0.004, THICK, 1, 50); geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count * 3).fill(1), 3));
+        const body = at_(ours ? 'concrete' : 'concreteDark', H - gap, THICK, 0, 0, DEEP - 0.02); arm.add(body);
+        const geo = new THREE.PlaneGeometry(H - gap, THICK, 1, 50); geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count * 3).fill(1), 3));
         const cut = new THREE.Mesh(geo, own(0xffffff, { vertexColors: true, roughness: 0.95 })); cut.position.set(-s * H / 2, THICK / 2, FACE); cut.receiveShadow = true;
-        const soffit = new THREE.Mesh(new THREE.PlaneGeometry(H - 0.004, DEEP - 0.02), own(0xffffff, { roughness: 1 })); soffit.rotation.x = Math.PI / 2; soffit.position.set(-s * H / 2, -0.002, 0); arm.add(cut, soffit);
+        const soffit = new THREE.Mesh(new THREE.PlaneGeometry(H - gap, DEEP - 0.02), own(0xffffff, { roughness: 1 })); soffit.rotation.x = Math.PI / 2; soffit.position.set(-s * H / 2, -0.002, 0); arm.add(cut, soffit);
         // At night the hot layers shine by themselves
         const gg = geo.clone(), glow = new THREE.Mesh(gg, shine); glow.position.copy(cut.position); glow.position.z += 0.003; glow.renderOrder = 1; arm.add(glow);
         const zf = FACE + 0.012; let strip;
@@ -91,7 +91,7 @@ export default {
     const A = piece(-W / 2 - 0.15, false), B = piece(W / 2 + 0.15, true), both = [A, B];
     const smoke = puffs(V(A.x, SIT + THICK, Z), { n: 26, rise: 4.2, spread: 1.4, size: 0.55, color: 0x5b5752, opacity: 0.36, speed: 1.5 }); smoke.amount = 0; g.add(smoke);
     const smoke2 = puffs(V(B.x, SIT + THICK, Z), { n: 22, rise: 4.2, spread: 1.4, size: 0.55, color: 0x5b5752, opacity: 0.36, speed: 1.5 }); smoke2.amount = 0; g.add(smoke2);
-    const fence = group(box(19, 5.6, 0.06, 0x3b5866), many(new THREE.BoxGeometry(0.03, 5.6, 0.02), 0x2c4450, 15, (i, q) => q.position.set(-8.54 + i * 1.22, 2.8, 0.04)), box(19, 0.09, 0.12, 0x2c4450, 0, 5.6, 0), box(19, 0.16, 0.12, 0x2c4450)); fence.position.set(0, 0, 26.3); g.add(fence, person(4.3, 0, Z - 0.5, -0.7), box(0.45, 1.05, 0.35, 'steel', 3.95, 0, Z + 0.7), box(0.36, 0.26, 0.03, 'carbon', 3.95, 0.7, Z + 0.88));
+    const fence = group(box(19, 5.6, 0.06, 0x3b5866), many(new THREE.BoxGeometry(0.03, 5.6, 0.02), 0x2c4450, 15, (i, q) => q.position.set(-8.54 + i * 1.22, 2.8, 0.04)), box(19, 0.09, 0.12, 0x2c4450, 0, 5.6, 0), box(19, 0.16, 0.12, 0x2c4450)); fence.position.set(0, 0, 26.3); g.add(fence, person(4.32, 0, Z - 0.3, -0.7), box(0.45, 1.05, 0.35, 'steel', 3.78, 0, Z + 0.3), box(0.36, 0.26, 0.03, 'carbon', 3.78, 0.7, Z + 0.48));
 
     // -------------------------------------------------------------------------------- state
     let t = 0, live = 15, lit = false, running = false, power = 0, ui_ = null, T = null, shown = -1, goneA = null, goneB = null;
@@ -119,7 +119,7 @@ export default {
       T.b.text(`Steel at ${n(s.ours)} °C`); T.b.el.className = `tag ${B.down ? 'bad' : t > 0 ? 'ok' : ''}`; T.b1.visible = !B.down; T.a1.visible = !A.down;
       main.label(t >= END ? 'Put it out and start again' : running ? 'Put the fire out' : t > 0 ? 'Carry on burning' : 'Light the furnace');
       const early = goneA === null ? '' : goneA < 1 ? 'less than a minute' : `about ${n(goneA)} minutes`;
-      if (B.down) v.say('bad', `Too many racks. After ${n(t)} minutes the strips must pull ${need} kN and ours can manage ${n(s.oursHolds)}.`, 'Ours fails too');
+      if (B.down) v.say('bad', `Too many racks. After ${n(t)} minutes the strips must pull ${need} kN and ours can manage ${n(s.oursHolds)}. In truth the top of the arch would be crushed sooner, at about 34 kPa, fire or no fire.`, 'Ours fails too');
       else if (t >= END) v.say('ok', `Two hours are up. Ours can still pull ${n(s.oursHolds)} kN and needs ${need}. The glued floor fell in after ${early}.`, 'Ours is still up');
       else if (A.down) v.say('ok', `The glue went soft after ${early} and let the carbon slip. Ours needs ${need} kN and still has ${n(s.oursHolds)}.`, 'Ours holds');
       else if (t > 0) v.say('warn', `The glue goes soft at about ${SOFT} °C. It is at ${n(s.glue)} now.`, 'Heating up');
@@ -162,10 +162,10 @@ export default {
         bars.limit = (x) => { need = x; line.style.setProperty('--x', `${(x / max) * 100}%`); };
         bars.set = (k, x, text) => { set(k, x, text); rows[k === 'a' ? 0 : 1].classList.toggle('over', x < need); return bars; };
         const slide = ui.slider({ label: 'Time in the fire', min: 0, max: END, step: 1, value: t, format: (x) => `${ui.fmt(x)} min`, onInput: (x) => { t = x; running = false; lit = x > 0; solve(); } });
-        const load = ui.slider({ label: 'Racks standing on it', min: 15, max: 70, step: 5, value: live, unit: 'kPa', onInput: (x) => { live = x; solve(); }, hint: '15 kPa (313 psf) is the design load. Pile on more and ours gives way too.' });
+        const load = ui.slider({ label: 'Racks standing on it', min: 15, max: 70, step: 5, value: live, unit: 'kPa', onInput: (x) => { live = x; solve(); }, hint: '15 kPa (313 psf) is the design load. Push it far enough and ours gives way too.' });
         ui_ = { v, nums, main, bars, slide };
         el.append(main, v, nums, bars, slide, load, ui.note('The floors are drawn three times thicker than life. The clock runs faster as it goes.'));
-        const tight = innerWidth <= 760, y = (p, mm) => SIT + (mm / 1000) * BIG;
+        const tight = innerWidth <= 1000, y = (p, mm) => SIT + (mm / 1000) * BIG;
         T = { a: here.tag('', V(A.x + (tight ? -0.35 : 0.55), y(A, GLUED) + 0.05, Z + FACE), { prio: 9 }), b: here.tag('', V(B.x + (tight ? 0.3 : -0.62), y(B, GROUTED) + 0.08, Z + FACE), { prio: 9 }), a1: here.tag('Carbon, glued on', V(A.x - 0.8, y(A, GLUED) + 0.05, Z + FACE), { prio: 5 }), b1: here.tag('In mortar, behind fire board', V(B.x + 0.72, SIT + 0.36, Z + FACE), { prio: 5 }) };
         here.onClick(all, toggle);
         shown = -1; solve(true); paint(); pose(1, 0);

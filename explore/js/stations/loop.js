@@ -35,9 +35,10 @@ const station = {
     { h: 'Why it matters to the owner', p: 'A building is usually set up once and then left alone, because touching it is a risk. Here a change that would pass a limit is turned away before anyone acts on it, so trying things is safe in the model.' },
   ],
   hood: [
-    { h: 'Hardware makes room, software uses it', p: 'Bigger tanks, more heat caught in water and thicker walls do not raise the score by themselves. They lower the server load the campus needs to keep its own cooling running. Then the software can let that load drop, and that is what saves electricity. On the stair, pale treads are things you build and dark treads are settings.' },
+    { h: 'Hardware makes room, software uses it', p: 'Bigger tanks, more heat caught in water and thicker walls do not raise the score by themselves. More heat in the water and better walls lower the server load the campus needs to keep its own cooling running. Bigger tanks add room for a power cut, so work need not be paused. Then the software can let that load drop, and that is what saves electricity. On the stair, pale treads are things you build, dark treads are settings and bronze treads are both at once.' },
     { eq: 'score = computing energy ÷ electricity bought, over one year\nyear  = 2,000 h at 3% load, the rest at full load,\n        12 power cuts of 20 min' },
-    `The search tries six single changes, keeps the best and sends that one. After a yes it reaches twice as far, after a no half as far. The two AI runs saw only the design, the 14 margins, the room left and the score. ${R2.list.length} and ${R3.list.length} tries got them to ${pct(BEST, 2)}, the best any design scores within the limits.`,
+    'At quiet times there is only 3% of the work to do. Servers kept busy beyond that, to feed the cooling, use electricity and count for nothing. Lowering that number is where nearly all of the gain comes from.',
+    `The search tries six single changes, keeps the best and sends that one. After a yes it reaches twice as far, after a no half as far. The two AI runs saw only the design, the 14 margins, the room left, the score and the changes left. The second also had the first one’s notes. ${R2.list.length} and ${R3.list.length} tries got them to ${pct(BEST, 2)}, the best a direct search found for any design within the limits.`,
   ],
   sure: [
     { h: 'Read this before quoting the half percent', p: 'It is a calculation on a model. The year it is scored on was chosen by us. A different year gives a different number.' },
@@ -66,7 +67,7 @@ const station = {
 
     let key = 'search', k = 0, playing = false, wait = 0, ui_ = null, collapse = 0, fallen = false, drop = null; const now = new Float64Array(MAX), played = { search: 0, model1: 0, model2: 0, none: 0 }, W = V(X1, 0.45, Z);
     const run = () => RUNS[key], at = () => (k ? run().list[k - 1] : null), tw = () => Math.min(20.5 / run().in, 3.1), x0 = () => X1 - tw() * run().in, letIn = (n) => run().list.slice(0, n).filter((s) => s.verdict === 'ok' || s.verdict === 'ungated');
-    let shown = [], restless = true;
+    let shown = [], restless = true; const axis = { min: 0, max: 48, label: 'Suggestions made', unit: 'made' };
     function paint() {
       const w = tw(), a = x0(); let prev = 0.45;
       for (let i = 0; i < MAX; i++) {
@@ -78,7 +79,9 @@ const station = {
       }
       for (const m of [body, tread, post, rail]) m.instanceMatrix.needsUpdate = true; body.instanceColor.needsUpdate = tread.instanceColor.needsUpdate = true;
     }
-    const standAt = () => { const n = shown.length; return V(n ? x0() + (n - 0.5) * tw() : x0() - 0.9, n ? rise(shown[n - 1].eta) : 0, Z); };
+    /** Where the walker is: on the last tread, or safely off to the side once the stair has fallen. */
+    const standAt = () => { const p = lastTread(); return fallen ? p.set(p.x, 0, Z + 3.2) : p; };
+    const lastTread = () => { const n = shown.length; return V(n ? x0() + (n - 0.5) * tw() : x0() - 0.9, n ? rise(shown[n - 1].eta) : 0, Z); };
     const rest = (j) => { const no = run().list.filter((s) => !['ok', 'ungated'].includes(s.verdict)), s = no[j]; return s && V(clamp(x0() + letIn(s.i).length * tw() + 0.4 + j * 0.25, 2, X1 + 1) - (j % 2) * 0.5, 0.53, Z + 3 + (j % 3) * 1.15); };
     function layCrates(skipLast) { let j = 0; const seen = run().list.slice(0, k).filter((s) => !['ok', 'ungated'].includes(s.verdict)).length; crates.forEach((q, i) => { q.visible = i < seen && !(skipLast && i === seen - 1); if (q.visible) { q.position.copy(rest(i)); q.rotation.set(0, i * 1.1, 0); } j = i; }); return seen; }
     /** Put the model at step n. `live` means it was reached by playing, so things may move. */
@@ -87,17 +90,22 @@ const station = {
       const refusedNow = live && !calm && s && !['ok', 'ungated'].includes(s.verdict), seen = layCrates(refusedNow); drop = null;
       if (refusedNow) { const from = standAt(); drop = { t: 0, o: crates[seen - 1], from: V(from.x + tw() * 0.5 + 0.3, from.y + 1.6, Z), to: rest(seen - 1) }; drop.o.visible = true; stop.position.set(from.x + tw() * 0.5 + 0.9, from.y, Z); sound.play('no'); } else if (live && s) sound.play(over ? 'alarm' : 'step');
       stop.visible = false; rig.set(held, over ? clamp(0.35 + k * 0.12) : 0); played[key] = Math.max(played[key], k); restless = true;
-      if (!live || calm) { for (let i = 0; i < MAX; i++) now[i] = shown[i] ? rise(shown[i].eta) : 0; collapse = fallen ? 1 : 0; W.copy(standAt()); if (fallen) W.y *= 0.42; walker.position.copy(W); walker.rotation.z = fallen ? 1.2 : 0; paint(); }
+      if (!live || calm) { for (let i = 0; i < MAX; i++) now[i] = shown[i] ? rise(shown[i].eta) : 0; collapse = fallen ? 1 : 0; W.copy(standAt()); walker.position.copy(W); paint(); }
       if (fallen && live) { sound.play('crack'); } if (!fallen) { collapse = 0; }
       if (k === run().list.length && k && live) { done('loop'); if (!fallen) sound.play('fanfare'); }
       say();
     }
     function say() {
       if (!ui_) return; const s = at(), r = run(), n = r.list.length;
-      ui_.scrub.set(k); ui_.nums.set({ eta: pct(s ? s.eta : ETA0, 2), in: letIn(k).length, no: k - letIn(k).length, room: s ? (s.room < 0 ? 'None' : pct(s.room, 1)) : pct(G.headroom(M.limit, G.margins(M.plant, M.scenario, START)), 1) });
+      ui_.scrub.set(k); ui_.nums.set({ eta: pct(s ? s.eta : ETA0, 2), in: `${letIn(k).length} of ${k}`, room: s ? (s.room < 0 ? 'None' : pct(s.room, 1)) : pct(G.headroom(M.limit, G.margins(M.plant, M.scenario, START)), 1) });
       ui_.go.label(playing ? 'Pause' : k === n ? 'Play it again' : k ? 'Carry on' : 'Let it improve');
       ui_.why.hidden = !s?.why; if (s?.why) ui_.why.replaceChildren(h('strong', { style: 'display:block' }, `${r.who}, in its own words`), `“${s.why}”`);
-      ui_.chart.data(Object.entries(RUNS).filter(([id]) => played[id] || id === key).map(([id, q]) => ({ name: { search: 'Search program', model1: 'AI', model2: 'AI with notes', none: 'No gate' }[id], label: 1, kind: { search: 'other', model1: 'cold', model2: 'ours', none: 'hot' }[id], pts: [[0, ETA0 / 1e4], ...q.list.slice(0, id === key ? k : played[id]).map((p) => [p.i + 1, p.eta / 1e4])] })));
+      // The search is far longer than the other runs, so it gets its own scale. A line is named once it is long enough to hold its name.
+      const long = key === 'search'; axis.max = long ? 48 : 20; axis.ticks = [0, 0.25, 0.5, 0.75, 1].map((u) => u * axis.max);
+      ui_.chart.data(Object.entries(RUNS).filter(([id]) => id === key || (played[id] && (!long || id === 'model1'))).map(([id, q]) => {
+        const end = Math.min(id === key ? k : played[id], axis.max), name = { search: 'Search program', model1: 'AI', model2: '2nd AI', none: 'No gate' }[id];
+        return { name: name.length * 7 < (290 * end) / axis.max ? name : '', label: 1, labelAt: id === 'search' ? 0.8 : 0.98, kind: { search: 'other', model1: 'cold', model2: 'ours', none: 'hot' }[id], pts: [[0, ETA0 / 1e4], ...q.list.slice(0, end).map((p) => [p.i + 1, p.eta / 1e4])] };
+      }));
       if (!s) return ui_.v.say('idle', key === 'none' ? 'Same start, same score to chase, and nobody at the gate.' : `${r.who} made ${n} suggestions. Each tread is one that was let in.`, '');
       const was = k > 1 ? r.list[k - 2].held : START, what = cap(join(changes(was, s.asked)));
       if (key === 'none') return ui_.v.say('bad', fallen ? `The score says ${pct(s.eta, 2)}, better than any safe design. The campus says otherwise: at quiet times it needs ${n0(s.needs)} kW of busy servers to run its own cooling and has ${n0(s.held.floor_kw)}.` : `${what}. The score went up. “${LIMITS.load_floor}” is now at ${pct(1e6 - s.room)} of its limit.`, fallen ? 'Best score yet, and it overheats' : 'Nobody checked');
@@ -118,15 +126,15 @@ const station = {
       group: g,
       enter(here, el) {
         building.isolate({ hide: rig.HIDE });
-        if (innerWidth <= 760) ctx.fly({ pos: [62, 29, 86], target: [24, 4.5, 29], time: 1.7 });
-        const v = ui.verdict(), nums = ui.readouts({ eta: ['Reaches the computing', ''], room: ['Room to a limit', ''], in: ['Let in', ''], no: ['Refused', ''] });
+        if (innerWidth <= 760) ctx.fly({ pos: [64, 30, 87], target: [25.5, 6, 29], time: 1.7 });
+        const v = ui.verdict(), nums = ui.readouts({ eta: ['Reaches the computing', ''], room: ['Room to a limit', ''], in: ['Let in', ''] });
         const go = ui.button('Let it improve', () => play(!playing), { kind: 'main' }), why = h('p.note', { style: 'background:var(--paper);padding:11px 14px;border-radius:9px', hidden: true });
         const slot = h('div'), mk = () => { const s = ui.slider({ label: 'Step through it', min: 0, max: run().list.length, value: k, format: (x) => `${x} of ${run().list.length}`, onInput: (x) => { playing = false; goTo(x); } }); slot.replaceChildren(s); return s; };
-        const chart = ui.chart({ title: 'Share of electricity that reaches the computing', x: { min: 0, max: 48, label: 'Suggestions made', ticks: [0, 12, 24, 36, 48], unit: 'made' }, y: { min: 91.4, max: 92.2, ticks: [91.4, 91.6, 91.8, 92, 92.2], fmt: (q) => `${q.toFixed(q % 0.2 > 1e-6 && (0.2 - (q % 0.2)) > 1e-6 ? 2 : 1)}%` }, limit: { y: BEST / 1e4, text: 'Best safe design' }, height: 190, alt: 'The score of the design held after each suggestion, for each run played so far' });
+        const chart = ui.chart({ title: 'Share of electricity that reaches the computing', x: axis, y: { min: 91.4, max: 92.2, ticks: [91.4, 91.6, 91.8, 92, 92.2], fmt: (q) => `${q.toFixed(q % 0.2 > 1e-6 && (0.2 - (q % 0.2)) > 1e-6 ? 2 : 1)}%` }, limit: { y: BEST / 1e4, text: 'Best safe design' }, height: 190, alt: 'The score of the design held after each suggestion, for each run played so far' });
         ui_ = { v, nums, go, why, chart, scrub: mk() };
         const who = ui.choice({ label: 'Who makes the suggestions', options: Object.entries(RUNS).map(([id, r]) => [id, r.name]), value: key, onChange: (x) => { key = x; playing = false; k = 0; ui_.scrub = mk(); goTo(0); play(true); } });
-        el.append(go, v, why, who, slot, nums, chart, ui.note(`The stair is stretched. From the ground to the flag is ${((BEST - ETA0) / 1e4).toFixed(2)} of a percentage point.`));
-        const tank = here.tag('Cold store', V(36, 5, 9), { cls: 'tag cold' }), me = here.tag('Start', V(0, 0, 0), { prio: 3 }), no = here.tag('Refused', V(0, 0, 0), { cls: 'tag bad', prio: 1 }), hot = here.tag('Racks overheating', V(4, 3.2, 12), { cls: 'tag bad', prio: 2 }); here.tag('Best safe design we know of', V(X1 + 1.4, top + 4.3, Z), { prio: 2 });
+        el.append(go, v, who, slot, why, nums, chart, ui.note(`The stair is stretched. From the ground to the flag is ${((BEST - ETA0) / 1e4).toFixed(2)} of a percentage point.`));
+        const tank = here.tag('Cold store', V(36, 5, 9), { cls: 'tag cold' }), me = here.tag('Start', V(0, 0, 0), { prio: 3 }), no = here.tag('Refused', V(0, 0, 0), { cls: 'tag bad', prio: 1 }), hot = here.tag('Racks overheating', V(4, 3.2, 12), { cls: 'tag bad', prio: 2 }); here.tag(innerWidth > 760 ? 'Best safe design we know of' : 'Best safe design', V(X1 + 1.4, top + 4.3, Z), { prio: 2 });
         here.onClick(walker, () => play(!playing)); here.onClick(landing, () => { playing = false; goTo(run().list.length); });
         here.every(() => {
           tank.at.y = rig.top() + 0.5; const s = at(), txt = `Cold store ${n0((s?.held ?? START).pcm_kwh)} kWh`; if (tank.txt !== txt) { tank.txt = txt; tank.text(txt); }
@@ -140,7 +148,7 @@ const station = {
         if (playing) { wait -= dt; if (wait <= 0) { if (k < run().list.length) { const s = run().list[k]; wait = run().pace * (key === 'search' && !['ok'].includes(s.verdict) ? 5 : 1); if (k + 1 === run().list.length) playing = false; goTo(k + 1, true); } else playing = false; } }
         let far = 0; if (restless) { for (let i = 0; i < MAX; i++) { const goal = shown[i] ? rise(shown[i].eta) : 0, d = goal - now[i]; now[i] = damp(now[i], goal, 9, dt); far = Math.max(far, Math.abs(d)); } if (fallen && collapse < 1) { collapse = Math.min(1, collapse + dt * 1.1); far = 1; } if (far < 0.002) restless = false; paint(); }
         smoke.forEach((p) => { if (fallen || p.amount) { p.amount = fallen ? 1 : 0; p.tick(dt); } });
-        const to = standAt(); if (fallen) to.y *= 0.4; W.x = damp(W.x, to.x, 7, dt); W.y = damp(W.y, to.y, 7, dt); W.z = Z; const gap = Math.abs(to.x - W.x); walker.position.copy(W); walker.position.y += Math.abs(Math.sin(gap * 4)) * Math.min(gap, 0.35) + 0.02; walker.rotation.z = fallen ? damp(walker.rotation.z, 1.2, 4, dt) : 0;
+        const to = standAt(); W.x = damp(W.x, to.x, 7, dt); W.y = damp(W.y, to.y, 7, dt); W.z = damp(W.z, to.z, 7, dt); const gap = Math.abs(to.x - W.x); walker.position.copy(W); walker.position.y += Math.abs(Math.sin(gap * 4)) * Math.min(gap, 0.35) + 0.02;
         flag.rotation.y = Math.sin(performance.now() / 700) * 0.18;
         if (drop) {
           drop.t += dt / 0.9; const u = clamp(drop.t), hit = 0.28, o = drop.o; stop.visible = u > hit - 0.05 && u < 0.62;

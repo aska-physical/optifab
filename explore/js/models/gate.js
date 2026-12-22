@@ -1,7 +1,7 @@
 // The exact gate, the plant model and the step over designs, ported line by line from formal/tests/oracle.py.
 // Integers only. The model multiplies watts by parts per million twice over, which reaches 10^25, far past
-// what an ordinary JavaScript number holds exactly, so every product here is a BigInt. Margins, squared
-// distances and budgets fit in ordinary numbers. The tests show both.
+// what an ordinary JavaScript number holds exactly, so every product here, and every number a decision turns on,
+// is a BigInt. Margins and scores are handed back as ordinary numbers, for showing.
 
 export const GENES = ['pcm_kwh', 'capture_ppm', 'wall_u_mw', 'floor_kw', 'shed_ppm'];
 export const TOP = 10_000_000; // what a margin reads when its capacity is not positive, or its ratio is above ten
@@ -15,8 +15,10 @@ export const genome = (a) => Object.fromEntries(GENES.map((k, i) => [k, a[i]]));
 export const list = (g) => GENES.map((k) => g[k]);
 
 // ------------------------------------------------------------------------- the gate
-export const distSq = (base, cand) => base.reduce((s, b, i) => s + (cand[i] - b) ** 2, 0);
-export const headroom = (limit, base) => (base.length ? Math.min(...base.map((b) => limit - b)) : 0);
+const sq = (x) => x * x, least = (a) => a.reduce((m, x) => (x < m ? x : m));
+export const distSq = (base, cand) => base.reduce((s, b, i) => s + sq(B(cand[i]) - B(b)), 0n);
+/** The room left to the nearest limit. Takes ordinary numbers or BigInts, not a mix. */
+export const headroom = (limit, base) => (base.length ? least(base.map((b) => limit - b)) : 0);
 
 /** Returns [verdict, remaining budget]. A refused step spends nothing. */
 export function gate(base, cand, radius, budget, cost) {
@@ -24,10 +26,10 @@ export function gate(base, cand, radius, budget, cost) {
   if (budget < cost) return ['budget', budget];
   if (base.length !== cand.length || !base.length) return ['shape', budget];
   if (radius < 0) return ['radius', budget];
-  if (radius * radius < distSq(base, cand)) return ['distance', budget];
+  if (sq(B(radius)) < distSq(base, cand)) return ['distance', budget];
   return ['ok', budget - cost];
 }
-export const posDistSq = (base, cand) => base.reduce((s, b, i) => s + Math.max(0, cand[i] - b) ** 2, 0);
+export const posDistSq = (base, cand) => base.reduce((s, b, i) => s + (cand[i] > b ? sq(B(cand[i]) - B(b)) : 0n), 0n);
 /** The second gate: only moves towards a limit count, and a plant past a limit may be repaired. */
 export function gateAsymmetric(limit, base, cand, budget, cost) {
   if (cost <= 0) return ['cost', budget];
@@ -35,11 +37,12 @@ export function gateAsymmetric(limit, base, cand, budget, cost) {
   if (base.length !== cand.length || !base.length) return ['shape', budget];
   const r = headroom(limit, base);
   if (r < 0) return r < headroom(limit, cand) && cand.every((c, i) => c <= Math.max(base[i], limit)) ? ['okRecovery', budget - cost] : ['noImprovement', budget];
-  return r * r < posDistSq(base, cand) ? ['distance', budget] : ['ok', budget - cost];
+  return sq(B(r)) < posDistSq(base, cand) ? ['distance', budget] : ['ok', budget - cost];
 }
 
 // ------------------------------------------------------------------ the plant model
-const ppm = (num, den) => { if (den <= 0n) return TOP; const v = ceilDiv(M * num, den); return v > B(TOP) ? TOP : Number(v); };
+const FULL = B(TOP);
+const ppm = (num, den) => { if (den <= 0n) return FULL; const v = ceilDiv(M * num, den); return v > FULL ? FULL : v; };
 /** Heat that is there whatever the servers do: walls, roof and overheads. In microwatts. */
 export const qFix = (p, g) => (B(p.ua_roof_mw_k) + B(g.wall_u_mw) * B(p.wall_area_m2)) * B(p.dt_mk) + B(p.other_w) * M;
 const driveNum = (p, g) => ((M - B(g.capture_ppm)) * (B(p.p_it_w) * M) + M * qFix(p, g)) * M;
@@ -48,40 +51,43 @@ const coolGain = (p, g) => (M + B(p.cop_ppm)) * B(g.capture_ppm) - M * M;
 const outageNum = (p, sc, g) => (B(p.p_it_w) * (M - B(g.shed_ppm)) + qFix(p, g)) * B(sc.outage_min);
 const outageDen = (g) => 60_000_000_000n * B(g.pcm_kwh);
 
-/** The three margins that move with the genes, in parts per million of the limit. */
-export function movingMargins(p, sc, g) {
+function movingExact(p, sc, g) {
   const gain = coolGain(p, g);
-  const floor = gain <= 0n || g.floor_kw <= 0 ? TOP : ppm(qFix(p, g) * 1000n, gain * B(g.floor_kw));
+  const floor = gain <= 0n || g.floor_kw <= 0 ? FULL : ppm(qFix(p, g) * 1000n, gain * B(g.floor_kw));
   return [ppm(driveNum(p, g), driveDen(p, g)), floor, ppm(outageNum(p, sc, g), outageDen(g))];
 }
+const marginsExact = (p, sc, g) => [...p.fixed.map(B), ...movingExact(p, sc, g)];
+/** The three margins that move with the genes, in parts per million of the limit. */
+export const movingMargins = (p, sc, g) => movingExact(p, sc, g).map(Number);
 /** All fourteen: the eleven certified constants, then the three that move. */
-export const margins = (p, sc, g) => [...p.fixed, ...movingMargins(p, sc, g)];
+export const margins = (p, sc, g) => marginsExact(p, sc, g).map(Number);
 
 const utility = (p, x) => x * B(p.loop_cop_milli) + (x - B(p.passive_w) * M) * 1000n + (B(p.aux_w) + B(p.other_w)) * M * B(p.loop_cop_milli);
-/** Useful computing energy over electricity bought, for the scenario year, in parts per million. */
-export function objective(p, sc, g) {
+function objectiveExact(p, sc, g) {
   const full = B(p.p_it_w) * M, low = B(sc.low_demand_fraction_ppm) * B(p.p_it_w), fl = B(g.floor_kw) * 1_000_000_000n;
   const itLow = low > fl ? low : fl, shed = B(g.shed_ppm) * B(p.p_it_w);
   const tFull = B(sc.hours_per_year - sc.low_demand_hours) * 60n, tLow = B(sc.low_demand_hours) * 60n, tOut = B(sc.outage_min) * B(sc.outages_per_year);
   const useful = full * tFull + low * tLow - shed * tOut;
   const used = utility(p, full) * tFull + utility(p, itLow) * tLow - (utility(p, full) - utility(p, full - shed)) * tOut;
-  return used <= 0n ? 0 : Number(floorDiv(M * useful * B(p.loop_cop_milli), used));
+  return used <= 0n ? 0n : floorDiv(M * useful * B(p.loop_cop_milli), used);
 }
+/** Useful computing energy over electricity bought, for the scenario year, in parts per million. */
+export const objective = (p, sc, g) => Number(objectiveExact(p, sc, g));
 export const inBounds = (lo, hi, g) => GENES.every((k) => lo[k] <= g[k] && g[k] <= hi[k]);
 export const outOfBounds = (lo, hi, g) => GENES.filter((k) => g[k] < lo[k] || g[k] > hi[k]);
 
 /** One generation over designs. `state` is { held, budget }. Returns { state, verdict } with the working. */
 export function designStep(p, sc, limit, state, cand) {
-  const { held, budget } = state, base = margins(p, sc, held), candM = margins(p, sc, cand), radius = headroom(limit, base);
-  const [verdict, remaining] = gate(base, candM, radius, budget, 1), oHeld = objective(p, sc, held), oCand = objective(p, sc, cand);
+  const { held, budget } = state, base = marginsExact(p, sc, held), candM = marginsExact(p, sc, cand), radius = headroom(B(limit), base);
+  const [verdict, remaining] = gate(base, candM, radius, budget, 1), oHeld = objectiveExact(p, sc, held), oCand = objectiveExact(p, sc, cand);
   let name;
   if (GENES.every((k) => cand[k] === held[k])) name = 'same';
   else if (!inBounds(p.lo, p.hi, cand)) name = 'bounds';
   else if (verdict !== 'ok') name = verdict;
   else if (oCand < oHeld) name = 'worse';
-  else if (oCand === oHeld && headroom(limit, candM) <= radius) name = 'headroom';
+  else if (oCand === oHeld && headroom(B(limit), candM) <= radius) name = 'headroom';
   else name = 'ok';
-  return { state: name === 'ok' ? { held: cand, budget: remaining } : state, verdict: name, base, cand: candM, radius, distance: Math.sqrt(distSq(base, candM)), etaBefore: oHeld, eta: oCand };
+  return { state: name === 'ok' ? { held: cand, budget: remaining } : state, verdict: name, base: base.map(Number), cand: candM.map(Number), radius: Number(radius), distance: Math.sqrt(Number(distSq(base, candM))), etaBefore: Number(oHeld), eta: Number(oCand) };
 }
 
 /** Replay a recorded run. Each row says what was recorded, what comes out now, and whether they agree. */

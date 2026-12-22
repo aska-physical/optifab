@@ -2,10 +2,10 @@ import { STAGES, STEEL, TONES, level, along, pass, lateCopy, rings, dB } from '.
 
 // A full-size slice of the plant yard and the hall, cut open, standing where the generators are.
 const Z = 14.2, FRONT = 16, FLOOR = 6.1, MX = 45.4, CX = 39.5, CX2 = 30.5;
-const NAMES = { springs: 'Ring springs', head: 'Column head break', seat: 'Carbon seat' }, KEYS = Object.keys(NAMES);
+const NAMES = { springs: 'Ring springs', head: 'Column head', seat: 'Carbon seat' }, KEYS = Object.keys(NAMES);
 const hood = [
   { h: 'How a soft mount stops a hum', p: 'Hold a weight on a rubber band. Move your hand slowly and the weight follows. Shake it fast and the weight stays still. Each break is tuned far below the machine’s hum: 4.5 Hz for the springs and 9.2 Hz for the seats, against tones of 29.5, 49, 60 and 120 Hz.' },
-  { eq: 'T(f) = √( (1 + η²) ÷ ( (1 − (f/fₙ)²)² + η² ) )\n\nT   share of the hum that gets through\nf   frequency of the hum, Hz\nfₙ  natural frequency of the mount, Hz\nη   loss factor: how much it damps' },
+  { eq: 'T(f) = √( (1 + η²) ÷ (r² + η²) )\nr = 1 − (f ÷ fₙ)²\n\nT   share of the hum that gets through\nf   frequency of the hum, Hz\nfₙ  natural frequency of the mount, Hz\nη   loss factor: how much it damps' },
   { eq: 'rack = √ Σ ( a × T₁(f) × T₂(f) × 0.40 )²\n\na   strength of each tone, g\nT₁  ring springs: fₙ 4.5 Hz, η 0.16\nT₂  carbon seats: fₙ 9.2 Hz, η 0.12\n0.40  share that passes the column head' },
 ];
 
@@ -13,10 +13,10 @@ export default {
   id: 'vibration', zone: 'sense', el: ['S2', 'N3'], prio: 5,
   pin: [48, 4.5, 12], name: 'Quiet mounts', hook: 'Start the generator and watch a glass of water',
   title: 'The hum dies on the way to the racks',
-  lede: 'Pumps and generators hum, and concrete carries a hum the way a table carries a tapping finger. Fast optical switches in the racks have to hold beams of light dead still, so they cannot stand it. Three soft breaks between the machines and the racks stop it on the way.',
+  lede: 'Pumps and generators hum, and concrete carries a hum the way a table carries a tapping finger. Fast optical switches in the racks have to hold beams of light dead still, and a hum moves them. Three soft breaks between the machines and the racks stop it on the way.',
   get view() { const k = innerWidth <= 760 ? 2.05 : 1, y = k > 1 ? 7 : 5.2; return { pos: [40 + 5.5 * k, y + 6 * k, Z + 43 * k], target: [40, y, Z] }; },
   value: [
-    { big: '18%', label: 'of the shaking the switches allow is what reaches them', was: 'Ordinary steel frame: 274 times too much' },
+    { big: '18%', label: 'of the shaking the switches allow is what reaches them', was: 'Ordinary steel frame: 274 times the limit' },
     { big: '3 breaks', label: 'with no motors, sensors or power', was: 'The springs and the seats are enough without the third' },
   ],
   site: [
@@ -27,9 +27,8 @@ export default {
   hood,
   sure: [
     { h: 'No sensor watches this yet', p: 'The limit is set at 0.0005 g, but nobody has designed a sensor that measures it at the rack. On our list of parts this one is marked missing. Until it exists, the building could not tell you that a pad has been bridged.' },
-    { h: 'What we are assuming', p: 'Four things the sums rest on.' },
-    { list: ['The four tones and their strengths are stated inputs. No machine has been chosen or measured.', 'The column head lets through 40% at every frequency. That is a stated figure.', 'Each break works on its own, and the hum travels one way along a simple path. In a real frame they affect each other.', 'The 0.0005 g limit comes from a switch maker’s figure.'] },
-    { h: 'What would prove us wrong', p: 'Put a machine on one real base and measure the floor beside it. If more than about 5.5 times as much hum gets through as the model says, the racks are past their limit.' },
+    { h: 'What we are assuming', list: ['The four tones and their strengths are stated inputs. No machine has been chosen or measured.', 'The column head lets through 40% at every frequency. That is a stated figure.', 'Each break works on its own, and the hum travels one way along a simple path. In a real frame they affect each other.', 'The 0.0005 g limit comes from a switch maker’s figure.', 'The ordinary frame is a stated case too, and an unlucky one. It sways most easily at 26 Hz, close to the 29.5 Hz tone, and nearly all of its 0.137 g comes from that. Without that one tone it would pass 0.0035 g, still 7 times the limit.'] },
+    { h: 'What would prove us wrong', p: 'Put a machine on one real base and measure the floor beside it. If more than about 5.6 times as much hum gets through as the model says, the racks are past their limit.' },
   ],
   sources: [['aska-physical/funi-frame', 'results/certificate.json', 'levels at the rack (domain 3)'], ['aska-physical/funi-frame', 'verify.py', '_th and solve_vibration_cascade, copied line for line here'], ['aska-physical/optifab', 'docs/MODEL.md', 'section 10, how late a loop may be'], ['aska-physical/optifab', 'docs/STRUCTURE.md', 'element N3, the missing sensor']],
 
@@ -97,6 +96,8 @@ export default {
     board.position.copy(eye); board.rotation.y = Math.atan2(aim.x, aim.z); g.add(board);
     const N = 90, scrib = new THREE.InstancedMesh(new THREE.CircleGeometry(0.075, 12), own(0xd30000, { basic: true }), N), dm = new THREE.Object3D(); scrib.frustumCulled = false; board.add(scrib);
     const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1, 8), beamM); g.add(beam); const spot = V(), Y = V(0, 1, 0), dir = V();
+    // Pointers from the labels to the parts
+    const lead = (x, y, a, b) => pipe([[x, y, FRONT], [a, b, FRONT]], 0.025, 'carbon', 6); g.add(lead(42.85, 0.68, 41.4, 0.68), lead(CX + 0.6, 4.6, CX + 2.3, 4.3), lead(CX2 + 0.55, 5.35, CX2 + 2.6, 4.5));
     // The glass, far larger than life so it can be seen
     const GX = 38.1, gl = group(cyl(0.52, 0.09, 'white', 0, 0, 0, 0.52, 36)), RAD = 0.43, LEVEL = 0.92; gl.position.set(GX, 0, Z + 0.55); gl.scale.setScalar(1.45); top.add(gl);
     const glassM = own(0xd7f0f8, { opacity: 0.3, roughness: 0.05, side: THREE.DoubleSide }), wall = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.45, 1.3, 40, 1, true), glassM); wall.position.y = 0.74; wall.renderOrder = 3; const rim = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.018, 8, 40).rotateX(Math.PI / 2), mat('glass')); rim.position.y = 1.39; gl.add(wall, rim);
@@ -152,22 +153,22 @@ export default {
       tags.rack.text(run ? `At the rack: ${gs(G)} g` : 'Optical switches'); tags.rack.el.className = !run ? 'tag' : bad ? 'tag bad' : 'tag ok';
       for (const k of KEYS) { tags[k].text(s ? { springs: 'Rubber pads', head: 'Bolted steel', seat: 'Bolted joint' }[k] : on[k] ? NAMES[k] : { springs: 'Bolted down', head: 'Solid head', seat: 'Solid seat' }[k]); tags[k].el.className = `tag${s || on[k] ? '' : ' bad'}`; }
       if (!run) U.v.say('idle', 'All quiet. The laser sits still on the target and the water is flat.');
-      else if (s) U.v.say('bad', `In an ordinary steel frame ${gs(G)} g reaches the rack. The switches allow ${limit} g, so this is ${times(G)} times too much.`, 'Far too rough');
+      else if (s) U.v.say('bad', `In an ordinary steel frame ${gs(G)} g reaches the rack. The switches allow ${limit} g, so this is ${times(G)} times the limit.`, 'Far too rough');
       else if (bad && !off.length) U.v.say('bad', `These machines shake ${rough} times harder than planned. Even with all three breaks, ${times(G)} times the limit gets through.`, 'Too much for ours');
       else if (bad) U.v.say('bad', `With ${off.length === 3 ? 'all three breaks' : off.map((k) => ({ springs: 'the springs', head: 'the column head', seat: 'the seat' }[k])).join(' and ')} solid, the rack feels ${times(G)} times what its switches allow.`, 'The hum gets through');
-      else U.v.say('ok', `${gs(G)} g reaches the rack, ${ui.fmt((G / limit) * 100)}% of what its switches allow.${off.length ? ' The other two breaks are enough without it.' : ' The machines are running just as hard.'}`, off.length ? 'Still quiet' : 'Quiet');
+      else U.v.say('ok', `${gs(G)} g reaches the rack, ${ui.fmt((G / limit) * 100)}% of what its switches allow.${off.length ? ' The other two breaks are enough without it.' : ' Now switch off a break, or try ordinary steel.'}`, off.length ? 'Still quiet' : 'Quiet');
     }
-    function refresh(stamp) { dress(); if (calm) power = run ? 1 : 0; draw(); say(); if (stamp && run) done('vibration'); }
-    const flip = (k, v = !on[k]) => { if (kind === 'steel') return; on[k] = v; sound.play('clunk'); refresh(true); };
+    function refresh() { dress(); if (calm) power = run ? 1 : 0; draw(); say(); if (run && (kind === 'steel' || rough > 1 || KEYS.some((k) => !on[k]))) done('vibration'); }
+    const flip = (k, v = !on[k]) => { if (kind === 'steel') return; on[k] = v; sound.play('clunk'); refresh(); };
     dress(); draw();
 
     // How it works: curves and the table for the powered alternative
     const fs = Array.from({ length: 130 }, (_, i) => i + 1), curve = (z) => fs.map((f) => [f, dB(z.reduce((q, s) => q * pass(s, f), 1))]), S = STAGES;
     const tones = L.plant_tones, n = (v) => v.toFixed(2);
     hood.splice(3, Infinity,
-      ui.chart({ title: 'How much of a hum gets through', height: 200, x: { min: 1, max: 130, label: 'frequency of the hum, Hz', unit: 'Hz', ticks: [1, 29.5, 49, 60, 120], fmt: String }, y: { min: -120, max: 40, unit: 'dB', ticks: [-120, -80, -40, 0, 40] }, limit: { y: 0, text: 'nothing stopped' }, series: [{ name: 'Ordinary steel', kind: 'other', pts: curve(Object.values(STEEL)) }, { name: 'All three breaks', kind: 'ours', pts: curve(Object.values(S)) }], alt: 'Transmission against frequency. Both amplify very slow shaking. At the four plant tones the three breaks pass far less than ordinary steel.' }),
-      { h: 'Reading the curve', p: 'Every 20 dB down is ten times less. The four marked frequencies are the plant’s tones. Near its own natural frequency a soft mount makes shaking **worse**, so a machine that ran slowly, near 270 turns a minute (4.5 Hz), would be a poor match for these springs. The ring springs and seats rub inside instead of using oil dampers. Oil dampers stiffen as the hum gets faster, and let more of it past.' },
-      { h: 'Each break, one at a time', p: 'From the same formula, with a break that is switched off letting everything through.' },
+      ui.chart({ title: 'How much of a hum gets through, dB', height: 200, x: { min: 1, max: 130, label: 'frequency of the hum, Hz', unit: 'Hz', ticks: [1, 29.5, 49, 60, 120], fmt: String }, y: { min: -120, max: 60, unit: 'dB', ticks: [-120, -60, 0, 60] }, limit: { y: 0, text: 'nothing stopped' }, series: [{ name: 'Ordinary steel', kind: 'other', pts: curve(Object.values(STEEL)) }, { name: 'All three breaks', kind: 'ours', pts: curve(Object.values(S)) }], alt: 'Transmission against frequency. Both amplify very slow shaking. At the four plant tones the three breaks pass far less than ordinary steel.' }),
+      { h: 'Reading the curve', p: 'Every 20 dB down is ten times less. The four marked frequencies are the plant’s tones. Near its own natural frequency a soft mount makes shaking **worse**, so a machine that ran slowly, near 270 turns a minute (4.5 Hz), would be a poor match for these springs. The ring springs and the seats lose energy inside their own material instead of in an oil damper. Oil dampers stiffen as the hum gets faster, and let more of it past.' },
+      { h: 'Each break, one at a time', p: 'From the same formula, with a break that is switched off letting everything through. The ordinary frame has no soft break, and its own 26 Hz sits close to the 29.5 Hz tone.' },
       { table: [['Breaks working', 'At the rack', 'Times the limit'], [['none', []], ['springs', ['springs']], ['springs, head', ['springs', 'head']], ['head, seat', ['head', 'seat']], ['springs, seat', ['springs', 'seat']], ['all three', KEYS]].map(([t, ks]) => { const x = level(ks.map((k) => S[k])); return [t, `${gs(x)} g`, x / limit < 1 ? n(x / limit) : times(x)]; }).concat([['ordinary steel', `${gs(level(Object.values(STEEL)))} g`, times(level(Object.values(STEEL)))]])] },
       { h: 'Why we do not cancel it with anti-noise', p: `Headphones cancel noise by playing an equal and opposite copy. A floor could be driven the same way, but the copy must arrive on time. A copy that is late by τ leaves 2·|sin(π f τ)| of the hum. With a delay of ${L.slow_latency_ms} ms, ${L.tones_amplified_slow} of the 4 tones come out **stronger** than before. At ${L.fast_latency_ms} ms all four get weaker. The three soft breaks already hold the rack at ${Math.round(F.oem_utilization_pct)}% of its limit with no power at all, so the building does not need it.` },
       ui.chart({ title: 'What a late copy leaves behind', x: { min: 1, max: 130, label: 'frequency of the hum, Hz', unit: 'Hz', ticks: [1, 29.5, 49, 60, 120], fmt: String }, y: { min: 0, max: 2, unit: 'of the hum', ticks: [0, 1, 2] }, limit: { y: 1, text: '' }, series: [{ name: `${L.slow_latency_ms} ms late`, kind: 'hot', pts: fs.map((f) => [f, lateCopy(f, L.slow_latency_ms / 1000)]), labelAt: 0.2 }, { name: `${L.fast_latency_ms} ms late`, kind: 'ours', pts: fs.map((f) => [f, lateCopy(f, L.fast_latency_ms / 1000)]) }], alt: 'Above one, the anti-noise makes things worse. Fifteen milliseconds is worse at three of the four tones.' }),
@@ -177,16 +178,16 @@ export default {
     return {
       group: g,
       enter(here, el) {
-        building.isolate({ hide: ['trees', 'people', 'plinths', 'pcm', 'yardpipes', 'chiller', 'basalt', 'truck'] });
+        building.isolate({ hide: ['trees', 'people', 'plinths', 'pcm', 'yardpipes', 'wells', 'chiller', 'basalt', 'truck'] });
         const go = ui.button('Start the machines', () => { run = !run; sound.play(run ? 'clunk' : 'tick'); if (run && sound.on) sound.roar(-16, 260); else sound.hush(); refresh(); }, { kind: 'main' });
         const t = Object.fromEntries(KEYS.map((k) => [k, ui.toggle({ label: { springs: 'Ring springs under the machines', head: 'Break at the column head', seat: 'Carbon seats under the floor' }[k], value: on[k], onChange: (v) => flip(k, v) })]));
         const wrap = ui.h('div', { role: 'group', 'aria-label': 'The three breaks' }, Object.values(t)), v = ui.verdict();
-        const bars = ui.bars({ title: 'Shaking at the rack', max: 5, limit: { value: Math.log10(limit / 1e-5), text: `limit ${limit} g` }, rows: [{ id: 'now', name: 'This building', value: 0, kind: 'ours' }, { id: 'steel', name: 'Ordinary steel frame', value: 0 }] });
-        const kd = ui.choice({ label: 'Which building', options: [['ours', 'Ours'], ['steel', 'Ordinary steel']], value: kind, onChange: (x) => { kind = x; sound.play('clunk'); refresh(true); } });
+        const bars = ui.bars({ title: 'Shaking at the rack', max: 5, limit: { value: Math.log10(limit / 1e-5), text: `limit ${limit} g` }, rows: [{ id: 'now', name: 'This building', value: 0, kind: 'ours' }, { id: 'steel', name: 'Ordinary steel', value: 0 }] });
+        const kd = ui.choice({ label: 'Which building', options: [['ours', 'Ours'], ['steel', 'Ordinary steel']], value: kind, onChange: (x) => { kind = x; sound.play('clunk'); refresh(); } });
         const sl = ui.slider({ label: 'How rough the machines run', min: 1, max: 10, step: 1, value: rough, format: (x) => (x === 1 ? 'as planned' : `${x} times`), onInput: (x) => { rough = x; refresh(); } });
         U = { go, v, bars, kind: kd, t };
-        el.append(go, v, wrap, kd, bars, sl, ui.note('Each fifth of the bar, and each ring on the target, is ten times more shaking. Green is inside the limit. The glass is drawn much larger than life.'));
-        tags = { springs: here.tag('', V(MX - 4.0, 0.95, FRONT)), head: here.tag('', V(CX + 2.1, 4.45, FRONT), { prio: 1 }), seat: here.tag('', V(CX2 + 2.5, 4.6, FRONT), { prio: 1 }), rack: here.tag('', V(35.2, FLOOR + 3.0, Z), { solid: true, prio: 3 }), mac: here.tag('Generator and pump', V(MX + 1.4, 4.6, Z)) };
+        el.append(go, v, kd, wrap, sl, bars, ui.note('Each fifth of the bar, and each ring on the target, is ten times more shaking. Green is inside the limit. The glass is drawn much larger than life.'));
+        tags = { springs: here.tag('', V(41.4, 0.68, FRONT)), head: here.tag('', V(CX + 2.3, 4.3, FRONT), { prio: 1 }), seat: here.tag('', V(CX2 + 2.6, 4.5, FRONT), { prio: 1 }), rack: here.tag('', V(35.2, FLOOR + 3.0, Z), { solid: true, prio: 3 }), mac: here.tag('Generator and pump', V(MX + 1.4, 4.6, Z)) };
         here.onClick(gen, () => go.click()); here.onClick(pump, () => go.click());
         for (const [k, list] of [['springs', [under.on, under.off]], ['head', [head.on, head.off]], ['seat', [seat.on, seat.off]]]) list.forEach((o) => here.onClick(o, () => flip(k)));
         run = false; power = 0; kind = 'ours'; rough = 1; KEYS.forEach((k) => (on[k] = true)); refresh();

@@ -8,9 +8,9 @@ export default {
   id: 'network', zone: 'brain', el: ['R3', 'W2'], prio: 5,
   pin: [AT[0], 2.6, 31], name: 'Two campuses', hook: 'Share a day of work between a cool site and a warm one',
   title: 'Two sites can share the load, up to a point',
-  lede: 'Picture two of these buildings in different towns. One has cooler water to dump its heat into, so it runs a little cheaper. Every hour somebody has to decide which site does the work.',
+  lede: 'Picture two of these buildings in different towns, sharing one day of computing. One sits on cooler ground than the other. Each has a store of cold to help it through the busy hours. Somebody has to decide, hour by hour, which site does the work.',
   // On a phone the panel covers the lower half, so the camera stands further back to keep both sites in view.
-  get view() { const k = innerWidth <= 760 ? 1.7 : 1; return { pos: [AT[0] + 0.1 + 1.6 * k, 2.35 + 6.85 * k, AT[2] - 0.6 + 18.2 * k], target: [AT[0] + 0.1, 2.35, AT[2] - 0.6] }; },
+  get view() { const small = innerWidth <= 760, k = small ? 1.75 : 1, y = small ? 3.6 : 2.35; return { pos: [AT[0] + 0.1 + 1.6 * k, y + 6.85 * k, AT[2] - 0.6 + 18.2 * k], target: [AT[0] + 0.1, y, AT[2] - 0.6] }; },
   isolate: { hide: ['trees', 'truck', 'people'] },
   value: [
     { big: '56 MWh', label: 'is the most both sites can serve from 2 pm to 5 pm', was: 'Any one of those hours could take 19 on its own' },
@@ -18,23 +18,28 @@ export default {
   ],
   site: [
     { h: 'What you would build', p: 'The same campus twice, with nothing extra in the ground. Each has its own chiller, its own three cold tanks and its own pipes to the ground. A data line joins them.' },
-    { h: 'What the ground decides', p: 'The site with cooler ground water can idle at 0.75 MW and still run its own chiller. The warmer one needs 3 MW. So the wells and piles you put in set how little work the building can do and still cool itself.' },
-    { h: 'Why it matters to the owner', p: 'Cold tanks get used up. A day can look fine hour by hour and still fail in the afternoon, because three busy hours in a row share one tank. Knowing that before the work is promised is worth more than finding out at 4 pm.' },
+    { h: 'What the ground decides', p: 'The chiller runs on heat from the computers. In this example the site on cooler ground can idle at 0.75 MW and still run its own chiller. The warmer one needs 3 MW. So the wells and piles you put in decide how quiet the computers may get.' },
+    { h: 'Why it matters to the owner', p: 'Stored cold gets used up. A day can look fine hour by hour and still fail in the afternoon, because three busy hours in a row share the same stores. The sums show that before the work is promised.' },
   ],
   get hood() { return [
     { h: 'The rules of the day', p: 'For site i in hour t, x is the computing work and h is heat that goes into the cold store, both in MWh. D is the work asked for, L the lowest load, U the ceiling, F the cooling left after the building’s own heat, B the store and c the electricity per MWh of work.' },
-    { eq: 'make   Σ c·x   as small as possible\nwith   x₁ + x₂ = D      every hour\n       L ≤ x ≤ U        every site, every hour\n       h ≥ 0, h ≥ x − F\n       Σ h ≤ B          every site, whole day' },
+    { eq: 'make Σ c·x as small as possible, with\n  x₁ + x₂ = D     each hour\n  L ≤ x ≤ U       each site and hour\n  h ≥ 0, h ≥ x − F\n  Σ h ≤ B         each site, all day' },
     { table: [['', 'Cool site', 'Warm site'], [['Heat sinks at', '30 °C', '38 °C'], ['Lowest load L', '0.75 MW', '3 MW'], ['Ceiling U', '10 MW', '10 MW'], ['Steady cooling F', '8 MW', '9 MW'], ['Cold store B', '2.5 MWh', '2.5 MWh'], ['Electricity c', '29/28', '89/84']]] },
-    { h: 'Why there is a lowest load', p: 'The chiller runs on heat from the racks. Too little work means too little heat, and the site can no longer cool itself. Warmer sinks make the chiller weaker, so it needs more.' },
-    { h: 'Proof that no plan is better', p: 'The solver gives every hour a price and every store a toll. Any plan at all must use at least the sum of price × demand, less toll × store, plus a small correction. That sum comes to exactly 1810/7 MWh, and the plan uses exactly 1810/7. So nothing can beat it. This page works out both sides with exact fractions.' },
+    { h: 'Why there is a lowest load', p: 'The chiller runs on heat from the racks. Too little work means too little heat, and the site can no longer cool itself. Warmer sinks make the chiller weaker, so it needs more. Below, q is the heat that is always there (0.213 MW), α the share of rack heat the liquid catches (0.85) and T the heat sink temperature in °C. COP is the cooling the chiller gives for each unit of heat that drives it.' },
+    { eq: 'lowest load = q / (α·(1 + COP) − 1)\nCOP = 0.62 × (58 − T)·12 / ((T − 18)·28)' },
+    'That gives 0.564 MW at 30 °C and 2.804 MW at 38 °C. The study rounds them up to 0.75 and 3.',
+    { h: 'Proof that no plan is better', p: 'The solver gives every hour a price p and every store a toll m. Any plan that keeps the rules must use at least this much electricity:' },
+    { eq: 'Σ p·D − Σ m·B + Σ min over z of\n  [ (c − p)·z + m·max(0, z − F) ]' },
+    'Here z is L, U or F, taken for each site and hour. The sum comes to exactly 1810/7 MWh. The plan uses exactly 1810/7 MWh, so nothing can beat it. This page works out both sides with exact fractions.',
     ...(live ? [live()] : []),
     { h: 'Why one more MWh does not fit', p: 'From 2 pm to 5 pm the two sites can cool 3 × (8 + 9) = 51 MWh of work, plus 2.5 + 2.5 from the stores. That makes 56. Ask for 19 in each hour and you need 57. Spare room at midnight cannot help, because the work has to run when it is asked for.' },
     'The racks, tanks and bars show worked-out values. The beads, the tubes and the moving sun are drawn to help you follow it.',
   ]; },
   sure: [
-    { h: 'What we are assuming', p: 'Several of these are choices we made to have something to test.' }, { list: ['The electricity law is **hypothetical**. We made the warmer site cost 2.3% more per MWh of work so that there was something to choose between. No datasheet supports it.', 'No energy has been saved anywhere. No plant was run, measured or controlled.', 'The stores do not refill during the day. Real ones might, at night.', 'Moving work between sites is free and instant here. Both sites stay on all day.', 'The day’s demand is invented, as are the steady cooling rates of 8 and 9 MW.'] },
+    { h: 'What we are assuming', p: 'Several of these are choices we made to have something to test.' }, { list: ['The electricity law is **hypothetical**. We made the warmer site cost 2.3% more per MWh of work so that there was something to choose between. No datasheet supports it.', 'No plant was run, measured or controlled, and no energy has been saved.', 'The stores do not refill during the day. Real ones might, at night.', 'Moving work between sites is free and instant here. Both sites stay on all day.', 'The day’s demand is invented, as are the steady cooling rates of 8 and 9 MW.'] },
     { h: 'What the choice is worth', p: 'Very little energy. The best plan that fits uses 258.6 MWh and the worst one that fits uses 259.9. The value is in staying inside the limits, and in knowing ahead of time when a day cannot be served.' },
-    { h: 'What is proved', p: 'The best plan and the refusal at 19 MWh are both checked in Lean, a proof checker, for this one day. That covers the sums. It does not cover the physics.' },
+    { h: 'What is proved', p: 'The best plan and the refusal at 19 MWh are both checked in Lean, a program that checks proofs, for this one day. That covers the sums. The physics is still a set of assumptions, and no outside engineer has reviewed it.' },
+    { h: 'What would prove us wrong', p: 'A chiller that weakens faster on warm ground than we assume would raise the lowest loads. A store that cannot give up its cold fast enough in a busy hour would bring the 56 MWh down.' },
   ],
   sources: [['aska-physical/optifab', 'studies/campus-dispatch/README.md', 'the day, the rules and the proof'], ['aska-physical/optifab', 'studies/campus-dispatch/day.json', 'the recorded plan'], ['aska-physical/optifab', 'optifab/dispatch.py', 'the solver and its checker'], ['aska-physical/optifab', 'docs/MODEL.md', 'section 13, why the lowest load depends on the site']],
 
@@ -124,8 +129,10 @@ export default {
     const okFoot = mat('steel'), nowFoot = mat('hivis'), badFoot = own(C.bad, { glow: 0.5 });
 
     // ================================================================ the state
-    let p = base, cool = evenPlan(base), unserved = {}, extra = 0, preset = 'even', T = 16, playing = false, rep = null, U = null, wait = 0;
+    let p = base, cool = evenPlan(base), unserved = {}, extra = 0, goal = best, preset = 'even', T = 12, playing = false, seen = false, rep = null, U = null, wait = 0;
     const worst = solve(base, -1).cost;
+    // Until the day has been run the visitor sees the plan and not how it ends
+    const known = (t) => seen && (!playing || t <= hour());
     const hour = () => Math.min(HOURS - 1, Math.floor(T));
     const failAt = () => { const d = rep.dry.filter((x) => x !== null); return d.length ? Math.min(...d) : null; };
     const spans = (l) => { const out = []; for (const t of l) { const e = out.at(-1); if (e && e[1] === t) e[1] = t + 1; else out.push([t, t + 1]); } return out.map(([a, b]) => (b - a === 1 ? `at ${clock(a)}` : `from ${clock(a)} to ${clock(b)}`)).join(' and '); };
@@ -136,23 +143,26 @@ export default {
       bar3.forEach(({ a, b, u, k, foot }, t) => {
         const x = mwh(rep.load[0][t]) * HM, y = mwh(rep.load[1][t]) * HM, z = (unserved[t] ?? 0) / PER_MWH * HM;
         a.scale.y = Math.max(x, 0.001); b.scale.y = Math.max(y, 0.001); b.position.y = x; k.position.y = x; u.visible = z > 0; u.scale.y = z || 0.001; u.position.y = x + y + 0.02;
-        const broken = rep.low.some((l) => l.includes(t)) || rep.high.some((l) => l.includes(t)) || rep.dry.some((d) => d !== null && t >= d && rep.load.some((r, i) => rep.dry[i] !== null && t >= rep.dry[i] && r[t] > p.sites[i].free)) || z > 0;
-        foot.material = broken ? badFoot : t === hour() ? nowFoot : okFoot;
+        const broken = rep.low.some((l) => l.includes(t)) || rep.high.some((l) => l.includes(t)) || rep.dry.some((d) => d !== null && t >= d && rep.load.some((r, i) => rep.dry[i] !== null && t >= rep.dry[i] && r[t] > p.sites[i].free)) || z > 0, told = broken && known(t);
+        foot.material = told ? badFoot : t === hour() ? nowFoot : okFoot;
       });
       if (!U) return;
       U.plot.draw();
       const end = (i) => fmt(Math.max(0, mwh(rep.left[i].at(-1))), 2).replace(/0$/, '');
       const total = Object.values(unserved).reduce((n, x) => n + x, 0);
-      const today = extra ? null : best;
-      U.nums.set({ cool: end(0), warm: end(1), gap: rep.ok && !total ? (today ? fmt(rep.cost.sub(today).value, 2) : '0.00') : '–' });
+      const over = seen && !playing, gap = rep.cost.sub(goal).value, dash = '–', spare = rep.left.some((l) => l.at(-1) > 0);
+      U.nums.set(over ? { cool: end(0), warm: end(1), gap: rep.ok && !total ? fmt(gap, 2) : dash } : { cool: dash, warm: dash, gap: dash });
+      U.go.label(playing ? 'Stop the clock' : seen && !rep.ok && !total ? 'Let the solver share it' : 'Run the day');
       const bits = [];
       rep.dry.forEach((d, i) => { if (d !== null) bits.push(`The ${names[i]} site runs out of stored cold at ${clock(d)}.`); });
-      rep.low.forEach((l, i) => { if (l.length) bits.push(`The ${names[i]} site has too little work ${spans(l)}, so its chiller stops.`); });
-      if (total) { const w = tightestHours(readDay(day, { [PEAK]: extra })); U.v.say('bad', `${fmt(mwh(w.want))} MWh is wanted from ${clock(w.hours[0])} to ${clock(w.hours.at(-1) + 1)}, and ${fmt(mwh(w.limit))} is the most that fits. Each hour fits on its own. Together they do not.`, 'Cannot be served'); }
+      rep.low.forEach((l, i) => { if (l.length) bits.push(`The ${names[i]} site has too little work ${spans(l)} to run its own chiller.`); });
+      if (!seen) U.v.say('idle', 'Each site takes half the work, every hour. Run the day and see if the stored cold lasts.', 'Half each');
+      else if (playing) U.v.say('idle', 'Watch the two cold stores.', 'The day is running');
+      else if (total) { const w = tightestHours(readDay(day, { [PEAK]: extra })); U.v.say('bad', `${fmt(mwh(w.want))} MWh is wanted from ${clock(w.hours[0])} to ${clock(w.hours.at(-1) + 1)}, and ${fmt(mwh(w.limit))} is the most that fits. Each hour fits on its own. Together they do not.`, 'Cannot be served'); }
       else if (bits.length) U.v.say('bad', bits.join(' '), 'Does not work');
-      else if (extra) U.v.say(rep.left.some((l) => l.at(-1) > 0) ? 'ok' : 'warn', `The solver found room for ${16 + extra} MWh at 2 pm.${rep.left.some((l) => l.at(-1) > 0) ? '' : ' Both stores end the day empty.'}`, rep.left.some((l) => l.at(-1) > 0) ? 'Fits' : 'Only just');
-      else if (rep.cost.cmp(best) === 0) U.v.say('ok', `Every limit is kept, and no plan can use less. It takes ${fmt(best.value, 2)} MWh of electricity, not counting the fixed loads.`, 'Best possible');
-      else U.v.say('ok', `Every limit is kept. It uses ${fmt(rep.cost.sub(best).value, 2)} MWh more than the best plan. The worst that fits uses ${fmt(worst.sub(best).value, 1)} more.`, 'Fits');
+      else if (gap > 0) U.v.say('ok', `Every limit is kept. It uses ${fmt(gap, 2)} MWh more than the best plan.${extra ? '' : ` The worst that fits uses ${fmt(worst.sub(best).value, 1)} more.`}`, 'Fits');
+      else if (extra) U.v.say(spare ? 'ok' : 'warn', `There is room for ${fmt(mwh(p.demand[PEAK]))} MWh at 2 pm.${spare ? '' : ' Both stores end the day empty.'}`, spare ? 'Fits' : 'Only just');
+      else U.v.say('ok', `Every limit is kept, and no plan can use less. It takes ${fmt(best.value, 1)} MWh of electricity, not counting the fixed loads.`, 'Best possible');
       if (spill.visible !== total > 0) { spill.visible = total > 0; spillT = 0; pour(0); }
       U.over.visible = total > 0;
       U.add.label(total ? 'Take that MWh back' : 'Add one more MWh at 2 pm');
@@ -185,16 +195,16 @@ export default {
       });
     }
     function setExtra(n) {
-      extra = n; unserved = {}; p = readDay(day, n ? { [PEAK]: n } : {});
+      extra = n; unserved = {}; goal = best; p = readDay(day, n ? { [PEAK]: n } : {});
       if (!n) { cool = recordedPlan(day); return; }
-      const s = solve(p); if (s) { cool = s.cool; return; }
+      const s = solve(p); if (s) { cool = s.cool; goal = s.cost; return; }
       const over = tightestHours(p).short; cool = solve(readDay(day, { [PEAK]: n - over / PER_MWH })).cool; unserved = { [PEAK]: over };
     }
-    function choose(k) { preset = k; playing = false; if (extra) setExtra(0); cool = k === 'even' ? evenPlan(base) : k === 'cool' ? coolFirstPlan(base) : recordedPlan(day); U?.pick.set(k); U?.go.label('Run the day'); apply(); T = failAt() ?? 16; apply(); scene(0); }
+    function choose(k) { preset = k; playing = false; seen = true; if (extra) setExtra(0); cool = k === 'even' ? evenPlan(base) : k === 'cool' ? coolFirstPlan(base) : recordedPlan(day); U.pick.set(k); rep = evaluate(p, cool); T = failAt() ?? 16; apply(); scene(0); }
     function split(t, x) { // x in quarters, at the cool site
       x = clamp(Math.round(x / 2) * 2, Math.max(0, p.demand[t] - (unserved[t] ?? 0) - p.sites[1].high), Math.min(p.sites[0].high, p.demand[t] - (unserved[t] ?? 0)));
-      const same = T === t && cool[t] === x; T = t; playing = false; if (same) return;
-      if (cool[t] !== x) { cool = cool.slice(); cool[t] = x; preset = null; U?.pick.set('hand'); U?.go.label('Run the day'); sound.play('tick'); }
+      const same = T === t && cool[t] === x; T = t; playing = false; seen = true; if (same) return;
+      if (cool[t] !== x) { cool = cool.slice(); cool[t] = x; preset = null; U.pick.set('hand'); sound.play('tick'); }
       apply(); scene(0); if (rep.ok && preset === null) done('network');
     }
 
@@ -208,7 +218,7 @@ export default {
         svg.replaceChildren();
         const t0 = hour(); svg.append(s('rect', { x: X(t0), y: 0, width: w, height: 184, rx: 3, style: 'fill:var(--line)' }));
         for (let t = 0; t < 24; t++) {
-          const a = y(rep.load[0][t]), b = y(rep.load[1][t]), z = y(unserved[t] ?? 0), bad = rep.low.some((l) => l.includes(t));
+          const a = y(rep.load[0][t]), b = y(rep.load[1][t]), z = y(unserved[t] ?? 0), bad = known(t) && rep.low.some((l) => l.includes(t));
           svg.append(s('rect', { x: X(t) + 1.2, y: B - a, width: w - 2.4, height: a, style: 'fill:var(--cold)' }), s('rect', { x: X(t) + 1.2, y: B - a - b - 1.5, width: w - 2.4, height: b, style: `fill:${bad ? 'var(--bad)' : 'var(--hot)'}` }));
           if (z) svg.append(s('rect', { x: X(t) + 1.2, y: B - a - b - z - 4, width: w - 2.4, height: z, style: 'fill:var(--bad)' }));
           svg.append(s('rect', { x: X(t) + 0.4, y: B - a - 2, width: w - 0.8, height: 3.6, rx: 1.8, style: 'fill:var(--ink)' }));
@@ -216,9 +226,9 @@ export default {
         // What is left in each store, hour by hour
         const y0 = 182, k = 34 / base.sites[0].budget; svg.append(s('line', { x1: L, x2: W - L, y1: y0, y2: y0, style: 'stroke:var(--ink-2);stroke-width:1' }));
         rep.left.forEach((l, i) => {
-          const pts = [[L, y0 - 34 + i * 1.5]]; l.forEach((q, t) => pts.push([X(t + 1), y0 - Math.max(0, q) * k + (q === l[0] ? i * 1.5 : 0)]));
+          const pts = [[L, y0 - 34 + i * 1.5]]; l.forEach((q, t) => known(t) && pts.push([X(t + 1), y0 - Math.max(0, q) * k + (q === l[0] ? i * 1.5 : 0)]));
           svg.append(s('polyline', { points: pts.map((q) => q.join(',')).join(' '), style: `fill:none;stroke:var(${i ? '--hot' : '--cold'});stroke-width:2.6;stroke-linejoin:round` }));
-          if (rep.dry[i] !== null) svg.append(s('circle', { cx: X(rep.dry[i] + 1) - w / 2, cy: y0, r: 5, style: 'fill:var(--bad);stroke:var(--paper-2);stroke-width:2' }));
+          if (rep.dry[i] !== null && known(rep.dry[i])) svg.append(s('circle', { cx: X(rep.dry[i] + 1) - w / 2, cy: y0, r: 5, style: 'fill:var(--bad);stroke:var(--paper-2);stroke-width:2' }));
         });
         svg.append(txt(L, 12, `${clock(t0)[0].toUpperCase()}${clock(t0).slice(1)}: ${fmt(mwh(rep.load[0][t0]), 1)} cool, ${fmt(mwh(rep.load[1][t0]), 1)} warm`, { style: 'font:600 13px Barlow,sans-serif;fill:var(--ink)' }));
         svg.append(txt(L + 2, 145, 'Cold left in each store', { 'paint-order': 'stroke', style: 'font:600 13px Barlow,sans-serif;fill:var(--ink-2);stroke:var(--paper-2);stroke-width:3px' }));
@@ -228,7 +238,7 @@ export default {
       let down = false; const put = (e) => { const r = svg.getBoundingClientRect(), px = ((e.clientX - r.left) / r.width) * W, py = ((e.clientY - r.top) / r.height) * H; split(clamp(Math.floor((px - L) / w), 0, 23), ((B - py) / S) * PER_MWH); };
       svg.addEventListener('pointerdown', (e) => { down = true; svg.setPointerCapture(e.pointerId); put(e); }); svg.addEventListener('pointermove', (e) => down && put(e));
       for (const n of ['pointerup', 'pointercancel']) svg.addEventListener(n, () => { down = false; });
-      svg.addEventListener('keydown', (e) => { const t = hour(), k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 2], ArrowDown: [0, -2] }[e.key]; if (!k) return; e.preventDefault(); if (k[0]) { T = clamp(t + k[0], 0, 23); playing = false; apply(); scene(0); } else split(t, cool[t] + k[1]); });
+      svg.addEventListener('keydown', (e) => { const t = hour(), k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 2], ArrowDown: [0, -2] }[e.key]; if (!k) return; e.preventDefault(); if (k[0]) { T = clamp(t + k[0], 0, 23); playing = false; seen = true; apply(); scene(0); } else split(t, cool[t] + k[1]); });
       const key = (c, t) => h('span', { style: 'display:inline-flex;align-items:center;gap:6px' }, h('i', { style: `width:12px;height:12px;border-radius:3px;background:var(${c})` }), t);
       return { draw, el: h('figure', h('figcaption', { style: 'display:flex;flex-wrap:wrap;gap:2px 14px' }, h('span', { style: 'margin-right:auto' }, 'Drag to share the work'), key('--cold', 'Cool site'), key('--hot', 'Warm site')), svg) };
     }
@@ -240,39 +250,39 @@ export default {
     };
 
     // ================================================================ on and off
-    apply(); scene(0);
     return {
       group: g,
       enter(here, el) {
         const plot = planner(), v = ui.verdict(), nums = ui.readouts({ cool: ['Cool store at midnight', 'MWh'], warm: ['Warm store at midnight', 'MWh'], gap: ['Above the best plan', 'MWh'] });
         const go = ui.button('Run the day', () => {
-          if (playing) { playing = false; go.label('Run the day'); return; }
-          if (calm) { T = failAt() ?? 23; apply(); scene(0); finish(); return; }
-          T = 0; wait = 0.3; playing = true; go.label('Stop the clock'); sites.forEach((s) => { s.cold = 1; }); apply(); scene(0);
+          if (playing) { playing = false; apply(); return; }
+          if (seen && !rep.ok && !Object.keys(unserved).length) choose('best');
+          seen = true; if (calm) { finish(); return; }
+          T = 0; wait = 0.3; playing = true; sites.forEach((s) => { s.cold = 1; }); apply(); scene(0);
         }, { kind: 'main' });
         const pick = ui.choice({ label: 'Or let a rule share it', options: [['even', 'Evenly'], ['cool', 'Cool site first'], ['best', 'Use the solver']], value: preset, onChange: (k) => { sound.play('clunk'); choose(k); if (k === 'best') done('network'); } });
         const add = ui.button('Add one more MWh at 2 pm', () => {
-          playing = false; const undo = Object.keys(unserved).length; preset = 'best'; pick.set('best'); setExtra(undo ? 0 : extra + 1); T = PEAK; go.label('Run the day'); apply(); scene(0);
+          playing = false; seen = true; const undo = Object.keys(unserved).length; preset = 'best'; pick.set('best'); setExtra(undo ? 0 : extra + 1); T = PEAK; apply(); scene(0);
           if (Object.keys(unserved).length) { sound.play('alarm'); done('network'); } else sound.play('clunk');
         });
-        U = { v, nums, go, pick, add, plot, at: here.tag('', V(), { prio: 5 }), over: here.tag('1 MWh with nowhere to go', hop.clone().add(g.position).add(V(0, 0.5, 0)), { cls: 'tag bad', prio: 6 }), tank: sites.map((s) => here.tag('', s.tank, { cls: 'tag cold', prio: 3 })), name: sites.map((s) => here.tag('', s.head, { prio: 4 })) };
-        el.append(go, v, plot.el, pick, add, nums, ui.note('Each lit rack is 1 MW. Orange racks are living off the store, which does not refill that day. The price difference between the sites is one we made up to test the sums. No energy has been saved anywhere.'));
-        bar3.forEach((b, t) => { let from = 0; here.onDrag(b.bar, V(0, 1, 0), (m, s) => { if (s === 'start') { from = cool[t]; T = t; playing = false; apply(); scene(0); } else split(t, from + (m / HM) * PER_MWH); }); });
-        choose(preset ?? 'even');
+        U = { v, nums, go, pick, add, plot, at: here.tag('', V(), { prio: 2 }), over: here.tag('1 MWh with nowhere to go', hop.clone().add(g.position).add(V(0, 0.5, 0)), { cls: 'tag bad', prio: 6 }), tank: sites.map((s) => here.tag('', s.tank, { cls: 'tag cold', prio: 3 })), name: sites.map((s) => here.tag('', s.head, { prio: 4 })) };
+        el.append(go, v, plot.el, pick, add, nums, ui.note('Each lit rack is 1 MW. Orange racks are living off the store, which does not refill that day. This is an example day with made-up prices, to test the sums. No real site was run.'));
+        bar3.forEach((b, t) => { let from = 0; here.onDrag(b.bar, V(0, 1, 0), (m, s) => { if (s === 'start') { from = cool[t]; T = t; playing = false; seen = true; apply(); scene(0); } else split(t, from + (m / HM) * PER_MWH); }); });
+        choose('even'); seen = false; T = 12; apply(); scene(0);
       },
       tick(dt) {
         beads.forEach((b) => b.tick(dt)); if (spill.visible && spillT < 3) pour(dt); sites.forEach((s) => s.steam.tick(dt));
         if (playing) {
           if (wait > 0) wait -= dt; else {
             const was = hour(), f = failAt(); T += dt * 3.4;
-            if (Object.keys(unserved).length && T >= PEAK + 1) { T = PEAK; finish(); } else if (f !== null && T >= f + 0.98) { T = f; finish(); } else if (T >= 24) { T = 23; finish(); }
-            if (hour() !== was || !playing) { sound.play('tick'); apply(); }
+            if (T >= (Object.keys(unserved).length ? PEAK + 1 : f !== null ? f + 0.98 : HOURS)) finish();
+            else if (hour() !== was) { sound.play('tick'); apply(); }
           }
         }
         scene(dt);
       },
       exit() { playing = false; U = null; },
     };
-    function finish() { playing = false; U.go.label('Run the day again'); const bad = failAt() !== null || Object.keys(unserved).length; sound.play(bad ? 'alarm' : 'chime'); done('network'); }
+    function finish() { playing = false; const over = Object.keys(unserved).length, bad = failAt() !== null || over; T = over ? PEAK : failAt() ?? (calm ? 16 : HOURS - 1); apply(); scene(0); sound.play(bad ? 'alarm' : 'chime'); done('network'); }
   },
 };

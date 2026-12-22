@@ -26,3 +26,4 @@ test('sway grows in step with shaking, and ours reaches the limit too', () => {
 test('light alone is not enough: without the box of walls ours fails', () => { const o = compare(roof, wall, { boxed: false }).ours.drift; assert.ok(o > LIMIT && o < x.ordinary.drift); near(o, 2.677, 0.001); });
 test('three of our shells weigh more than one ordinary one, two weigh less', () => assert.ok(3 * x.ours.mass > x.ordinary.mass && 2 * x.ours.mass < x.ordinary.mass));
 test('the drawn quake peaks at one and ends still', () => { let m = 0; for (let t = 0; t < QUAKE_S; t += 0.01) m = Math.max(m, Math.abs(quake(t))); near(m, 1, 1e-6); assert.equal(quake(QUAKE_S), 0); });
+test('counting every rack in full still leaves ours just inside the limit', () => { const o = compare(roof, wall, { racks: 1 }).ours.drift; near(o, 0.938, 0.001); assert.ok(o < LIMIT); });

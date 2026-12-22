@@ -21,3 +21,10 @@ test('racks on one side only match the later result', () => {
 test('the limits sit on either side of the design load', () => {
   assert.ok(limit(ORDINARY) < 15 && limit(OURS) > 15 && limit(OURS, true) < 15);
 });
+test('figures written into the text are the ones the sums give', () => {
+  const slab310 = { ...ORDINARY, d: 270, dead: (744 * 9.80665) / 1000 }, lop = punch(OURS, 15, true);
+  near(punch(slab310, 15).use, 2.14, 0.005); near(punch(OURS, 15).R / 0.75, 3675, 0.5);
+  near(punch({ ...OURS, col: 700 }, 15, true).use, 0.84, 0.005);
+  near(lop.even, 1.973, 0.0005); near(lop.extra, 0.674, 0.0005); near(lop.r, 2.463, 0.0005);
+  near((punch(OURS, 7.5).even + lop.extra) / lop.r, 0.73, 0.005);      // only the racks that are there
+});

@@ -20,3 +20,7 @@ test('the example day fills the store in the cheap hours and empties it in the e
   let e = 0; for (let h = 22; h < 30; h += 0.25) e = M.step(e, M.plan(h % 24), 0.25); near(e, M.FULL_KWH, 1e-6); near(M.fillRate(M.hoursIn(M.CHEAP)), 2.5, 1e-9);
   for (let h = 6; h < 22; h += 0.25) e = M.step(e, M.plan(h), 0.25); near(e, 0, 1e-6);
 });
+test('what the panel prints is what the certificate says', async () => {
+  const s = (await import('../js/stations/basalt.js')).default, text = JSON.stringify([s.value, s.hood]);
+  for (const v of [`$${(d.basalt_media_cost_usd / M.FULL_KWH).toFixed(2)}`, `${Math.round(d.basalt_media_mass_tonnes)} tonnes`, `${Math.round(d.basalt_battery_volume_m3)} m³`, String(d.annualized_capex_basalt_usd_kWh), String(d.annualized_capex_liion_usd_kWh), `${(d.annualized_capex_liion_usd_kWh / d.annualized_capex_basalt_usd_kWh).toFixed(1)} times`, `${(d.annualized_capex_liion_usd_kWh * 50).toFixed(2)} dollars over 50 years`]) assert.ok(text.includes(v), v);
+});

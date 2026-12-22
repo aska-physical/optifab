@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import F from '../data/facts.js';
+import S from '../js/stations/network.js';
 import { Q, PER_MWH, readDay, recordedPlan, evenPlan, coolFirstPlan, evaluate, solve, tightestHours, mostIn, lowerBound, slope, lowestLoad } from '../js/models/network.js';
 
 const day = F.day, p = readDay(day), W = day.peak_window;
@@ -42,4 +43,11 @@ test('the cost law and the lowest loads match the study', () => {
   const fixed = Q(day.fixed_heat_MW).value;
   for (const s of day.sites) { eq(slope(Number(s.recooling_C)), s.slope); assert.ok(Math.abs(lowestLoad(+s.recooling_C, { fixed }) - Q(s.self_cooling_MW).value) < 1e-9); }
   for (const s of F.campus.network_first_look.sites) { const x = lowestLoad(s.recooling_C, { fixed }); if (s.load_floor_MW === null) assert.ok(x === null || x > 10); else assert.ok(Math.abs(x - s.load_floor_MW) < 0.002, `${s.recooling_C} ${x} ${s.load_floor_MW}`); }
+});
+test('the figures typed into the panel text are the ones the sums give', () => {
+  const text = JSON.stringify([S.value, S.site, S.sure]), hood = JSON.stringify(S.hood), kw = (x) => Number(x.toFixed(3)), fixed = Q(day.fixed_heat_MW).value;
+  assert.equal(S.value[0].big, `${Q(W.limit_MWh)} MWh`); assert.equal(S.value[1].big, `${p.demand.reduce((a, b) => a + b, 0) / PER_MWH} MWh`);
+  assert.ok(text.includes(`${Q(day.variable_MWh).value.toFixed(1)} MWh and the worst one that fits uses ${solve(p, -1).cost.value.toFixed(1)}`));
+  assert.ok(text.includes(`${((p.sites[1].slope.div(p.sites[0].slope).value - 1) * 100).toFixed(1)}% more`));
+  for (const x of [kw(fixed), ...day.sites.map((s) => kw(lowestLoad(+s.recooling_C, { fixed })))]) assert.ok(hood.includes(`${x} MW`), String(x));
 });

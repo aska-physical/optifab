@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import F from '../data/facts.js';
-import { tally, restsOn, layout, neighbours, isLineage } from '../js/modes/sure.js';
+import { tally, restsOn, layout, neighbours, isLineage, WORD } from '../js/modes/sure.js';
 import { solids, navigator, SIGNS, LIFT } from '../js/modes/walk.js';
 
 test('every element has one status and every status is defined', () => {
@@ -22,6 +22,11 @@ test('the map places every repository once and every link joins two of them', ()
   for (const e of F.graph.edges) assert.ok(p[e.src] && p[e.dst]);
   const deg = F.graph.nodes.reduce((s, n) => { const q = neighbours(F.graph, n.id); return s + q.from.length + q.to.length; }, 0); assert.equal(deg, 2 * F.graph.edges.length);
   assert.ok(F.graph.edges.some(isLineage) && !F.graph.edges.every(isLineage));
+});
+
+test('no status is worded as if the building had been tested', () => {
+  for (const k of [...Object.keys(F.unit.statuses), ...F.unit.interfaces.map((q) => q.status)]) assert.equal(WORD[k]?.length, 3, k);
+  assert.match(WORD.checked[0], /sums/i); assert.match(WORD.checked[1], /Nobody has built it or tested it, and no outside engineer has reviewed it/);
 });
 
 const grid = [-18, -9, 0, 9, 18], spots = (n) => [-13.5, -4.5, 4.5, 13.5].flatMap((z) => [-1, 1].flatMap((s) => Array.from({ length: n }, (_, i) => { const c = Math.ceil(n / 2); return [(i < c ? -9 : 0) + 1.15 + (i % c) * 1.32, z + s * 1.75]; })));

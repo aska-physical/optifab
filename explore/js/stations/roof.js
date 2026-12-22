@@ -1,31 +1,33 @@
 import * as R from '../models/roof.js';
 
 const DRAWN = 20, FLOOR = 5.45, Y = 10.6, X0 = -12.5, Z0 = 17, N = R.SPAN / 2;
-const HIDE = ['roof', 'wallFront', 'wallRight', 'columns1', 'racks1', 'power1', 'pipes1', 'ducts1', 'control', 'people', 'trees'];
+const HIDE = ['roof', 'wallFront', 'wallRight', 'columns1', 'racks1', 'power1', 'pipes1', 'ducts1', 'control', 'people', 'trees', 'truck', 'wallLeft'];
 
 /** On a phone the model shares the screen with the panel, so stand further back. */
 const fit = ({ pos, target, ...o }, want) => { const k = innerWidth <= 760 ? want : 1; return { ...o, target, pos: pos.map((p, i) => target[i] + (p - target[i]) * k) }; };
+
+const NEAR = { pos: [-25.4, 15.8, 55], target: [-13, 9.2, 17] }, WIDE = { pos: [-36, 32, 60], target: [-11.5, 9.2, 11.5] };
 
 export default {
   id: 'roof', zone: 'shell', el: ['S2', 'S3', 'S4'], prio: 8, ride: 'roof',
   pin: [-12.5, 14, 0], name: 'Bow roof', hook: 'Cut the string and watch the roof drop',
   title: 'A roof that stands like a bow',
   lede: 'The curve is squeezed and the string along the bottom is pulled tight, as in an archer’s bow. Each holds the other, so a thin shell crosses 24 m with no deep truss and no columns in the way.',
-  get view() { return fit({ pos: [-23.5, 15.2, 51.5], target: [-12.3, 9.2, 17] }, 2.25); },
-  isolate: { hide: HIDE, ghost: ['wallLeft', 'wallBack'] },
+  get view() { return fit(NEAR, 2.25); },
+  isolate: { hide: HIDE, ghost: ['wallBack'] },
   value: [
     { big: '920 mm', label: 'less roof depth over the same 24 m', was: 'Ordinary steel truss: 2.4 m deep. Ours: 1.48 m' },
-    { big: '52%', label: 'lighter, at 219 kg/m²', was: 'Ordinary roof with ballast: 460 kg/m²' },
-    { big: 'L/2,044', label: 'sag under full load, 12 mm in 24 m', was: 'A 600 mm rolled steel beam: L/72' },
+    { big: '52%', label: 'lighter, at 219 kg/m²', was: 'Ordinary roof weighted with ballast: 460 kg/m²' },
+    { big: 'L/2,044', label: 'sag under full load, 12 mm in 24 m', was: 'A 600 mm steel beam with under half that load: L/72' },
   ],
   site: [
     { h: 'What you would install', p: 'Precast strips 3 m wide and 24 m long (about 10 ft by 79 ft). Each is a 70 mm concrete shell on four slim ribs, with 150 mm of foam and a mirror-like skin on top. Four strings run along the bottom, each a carbon bar beside a strip of memory steel.' },
-    { h: 'What is different on the job', p: 'Nobody jacks the strings. Memory steel tries to shrink back when it is heated, so the crew warms it to 175 °C with an electric current and it pulls itself tight. Do that once the plant is on the roof. On a bare strip the full pull bends the crown up too far.' },
+    { h: 'What is different on the job', p: 'Nobody jacks the strings. Memory steel tries to shrink back when it is heated, so the crew warms it to 175 °C with an electric current and it pulls itself tight. Do that once the plant is on the roof. On a bare strip the full pull bends the crown up and can crack it.' },
     { h: 'Holding it down', p: 'The roof is too light to sit still in a tornado, so carbon tie-downs run down the columns. They are part of the structure. If one is left out or left loose, the sum no longer works.' },
-    { h: 'Why it matters to the owner', p: 'The 920 mm saved is height that does not have to be built and clad, or room for bigger pipes. There is no row of columns to plan the racks around.' },
+    { h: 'Why it matters to the owner', p: 'The 920 mm saved is height that does not have to be built and clad, or room for bigger pipes. Each 24 m bay is clear of columns, so the racks upstairs can go where they suit.' },
   ],
   sure: [
-    { h: 'What we are assuming', list: ['The load is even along the strip. Plant bunched at one side bends an arch, and that case is not worked out here.', 'The memory steel reaches 423 MPa of pull when warmed, and keeps it. Any slow loss over the years is not in this sum.', 'The 783 kN tie-down capacity and the 93 W/m² sky cooling are stated design values. The model does not derive them.', 'The sag figure uses 0.18 of a plain beam’s sag to allow for the arch. That factor is stated in the source without a derivation.', 'The glass-fibre string in the test is smaller as well as stretchier: 4 bars of 420 mm², with no pull put in first. A fatter one would do better than this.'] },
+    { h: 'What we are assuming', list: ['The load is even along the strip. Plant bunched at one side bends an arch, and that case is not worked out here.', 'The memory steel reaches 423 MPa of pull when warmed, and keeps it. Any slow loss over the years is not in this sum.', 'The 783 kN tie-down capacity and the 93 W/m² sky cooling are stated design values. The model does not derive them.', 'The sag figure uses 0.18 of a plain beam’s sag to allow for the arch. That factor is stated in the source without a derivation.', 'The steel beam that sags L/72 carries 15 kN on each metre. Our strip carries 34.5. The comparison is kind to the beam.', 'Past the design load, only the crown is checked. The string, its anchors and the feet have limits of their own that are not worked out here.', 'The ordinary roof in the tornado is held by weight alone. One with tie-downs of its own could stay on.', 'The glass-fibre string in the test is smaller as well as stretchier: 4 bars of 420 mm², with no pull put in first. The source also takes 18% off its pull without saying why. A fatter one would do better than this, though the crown still cracks without that 18%.'] },
     { h: 'What would prove us wrong', p: 'Load one full-size strip with test weights and measure the sag and the strain at the crown. If the sag at 11.5 kPa is far from 12 mm, or cracks show, the sum is wrong.' },
   ],
   sources: [['aska-physical/funi-frame', 'verify.py', 'solve_funicular_roof, the sums used here'], ['aska-physical/funi-frame', 'results/certificate.json', 'the pinned figures'], ['aska-physical/funi-frame', 'docs/ENGINEERING_STUDIES.md', 'the layers and the loads'], ['aska-physical/cfrp-truss', 'README.md', 'the carbon ties'], ['aska-physical/optifab', 'results/certificate.json', 'uplift with the 1.5 factor']],
@@ -37,10 +39,10 @@ export default {
     'At the design load the bending nearly cancels: M is 3 kNm, where a beam would have to carry 2,949 kNm. The crown sees 9.60 MPa of squeeze against an allowed 24.75.',
     () => 'chart',
     { h: 'Why the feet must not move', p: 'The arch is shallow, 1.35 m in 24. If the two halves stay stiff and hinge at the crown, each foot has to slide only 76 mm before the arch is flat. That is why the string has to be stiff as well as strong, and why glass fibre, which stretches about four times as much as carbon for the same stress, lets the crown crack.' },
-    'With the glass-fibre string the sum gives 266 MPa of pull at the crown, as if concrete could not crack. It cracks at 4.6 MPa, so read that as a clear fail. The size of the crack and the way the roof falls are drawn.',
-    { h: 'Wind', p: 'A tornado sucks the roof upwards. The weight of the roof takes some of that, and the tie-downs hold the rest.' },
+    'With the glass-fibre string the sum gives 266 MPa of pull at the crown, as if concrete could not crack. It cracks at 4.6 MPa, so read that as a clear fail. The size of the crack, the way the roof falls and the path of the tornado are drawn.',
+    { h: 'Wind', p: 'A tornado sucks the roof upwards. The weight of the roof takes some of that, and the tie-downs hold the rest. The suction used is 6.2 kPa, which the source gives for a strong (EF-2) tornado.' },
     { eq: 'uplift = (suction − 0.9 × own weight) × 72 m²\n(6.2 − 0.9 × 2.15) × 72 = 307 kN' },
-    'The plant on the roof is not counted, which is the cautious way round. With the 1.5 safety factor it is 461 kN, 59% of what the tie-downs hold. The same sum for a 460 kg/m² roof leaves 154 kN pulling up. Weight alone is not enough for that one either.',
+    'The plant on the roof is not counted, which is the cautious way round. With a safety factor of 1.5 it is 461 kN, 59% of what the tie-downs hold. The same sum for a 460 kg/m² roof leaves 154 kN pulling up. Weight alone is not enough for that one either.',
     { h: 'The skin that cools at noon', p: 'It reflects 96% of the sunlight and glows strongly in the band of infrared (8 to 13 µm) that passes straight through the air to space. The design figure is 93 W/m² at noon, a little under 5 °C below the air.' },
     'The strings are drawn thicker than they are so that you can see them.',
   ],
@@ -84,7 +86,7 @@ export default {
       const blocks = new THREE.InstancedMesh(new THREE.BoxGeometry(1.2, 0.8, 1.16), own(0xffffff, { roughness: 1 }), 76); blocks.castShadow = blocks.receiveShadow = true; blocks.frustumCulled = false; body.add(blocks);
       const col = new THREE.Color(); for (let i = 0; i < 76; i++) blocks.setColorAt(i, col.setHex(i % 3 ? 0xb9b4a8 : 0xa8a397));
       const P = Array.from({ length: 40 }, (_, i) => { const X = N - (i / 39) * (N - 0.1); return V(X, arc(X), z(1.62)); });
-      const beads = flow(P.length ? new THREE.CatmullRomCurve3(P) : [], { color: SQUEEZE, size: 0.125, gap: 0.72, speed: 1.4, stretch: 1.5, lit: true }); const bg = group(beads); body.add(bg);
+      const beads = flow(new THREE.CatmullRomCurve3(P), { color: SQUEEZE, size: 0.125, gap: 0.72, speed: 1.4, stretch: 1.5, lit: true }); const bg = group(beads); body.add(bg);
       foot.position.set(side * N, Y, 0); g.add(foot);
       return { side, hinge, foot, tiles, keys, crack, hang, plant, blocks, beads, bg };
     }
@@ -136,7 +138,7 @@ export default {
     const wind = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.16, 0), own(0x7d8790, { opacity: 0.72, roughness: 1 }), 620); wind.frustumCulled = false; wind.visible = false; g.add(wind);
     // The funnel itself: three thin skins, narrow at the floor and wide at the top
     const funnel = group(...[1, 0.72, 0.45].map((k, i) => { const o = new THREE.Mesh(new THREE.LatheGeometry(Array.from({ length: 16 }, (_, j) => new THREE.Vector2((0.7 + (j / 15) ** 1.8 * 6.4) * k + 0.1, j * 1.7)), 28), mat(0x66717b, { opacity: 0.2 + i * 0.08, side: THREE.DoubleSide, roughness: 1 })); return o; })); funnel.visible = false; g.add(funnel);
-    const suck = group(...Array.from({ length: 8 }, (_, i) => { const x = -10.5 + i * 3, y = Y + arc(N - Math.abs(x)) + 1.9; return arrow([x, y, 0.4], [x, y + 1.9, 0.4], 'cool', 0.09); })); suck.visible = false; g.add(suck);
+    const suck = group(...Array.from({ length: 8 }, (_, i) => { const x = -10.5 + i * 3, y = Y + arc(N - Math.abs(x)) + 1.9; return arrow([x, y, 0.4], [x, y + 1.9, 0.4], PULL, 0.09); })); suck.visible = false; g.add(suck);
     const suck2 = suck.clone(); suck2.position.set(0, 1.1, ZT); g.add(suck2); suck2.visible = false;
     const dust = puffs(V(0, FLOOR + 1.5, 0), { n: 26, rise: 4, spread: 5.5, size: 1, color: 0xe8e2d6, opacity: 0.4, speed: 2.4 }); dust.amount = 0; dust.tick(0); g.add(dust);
     const NB = 54, bits = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.17, 0), mat('concreteDark'), NB); bits.castShadow = true; bits.frustumCulled = false; bits.count = 0; g.add(bits);
@@ -145,7 +147,7 @@ export default {
     const skyG = group(...sky); skyG.visible = false; g.add(skyG);
 
     // ------------------------------------------------------------------------------ state
-    const t0 = Math.atan(R.ROOF_RISE / N), chord = Math.hypot(N, R.ROOF_RISE), FALL = -0.312;
+    const t0 = Math.atan(R.ROOF_RISE / N), chord = Math.hypot(N, R.ROOF_RISE), FALL = -0.312, THROWN = 4.4; // seconds into the storm when the ordinary roof is off
     let tie = 'memory', cut = false, q = R.Q_DESIGN, ordinary = false, noon = false, storm = null, blown = 0;
     let sag = 0, phi = 0, vel = 0, whip = 0, bitT = 0, dirty = true, was = 'ok', u = null, tags = {};
     const now = () => R.strip(q, cut ? 'none' : tie);
@@ -198,14 +200,14 @@ export default {
       const s = now(), st = state(), t = R.tonnes(q);
       u.nums.set({ load: `${fmt(t)} t`, pull: cut ? 'none' : `${fmt(s.H)} kN`, crown: st === 'ok' || st === 'crushed' ? `${fmt(s.squeeze, 1)} MPa` : 'cracked' });
       u.cut.label(cut ? 'Put the string back' : 'Cut the string');
-      if (storm !== null && storm < 2.4) return u.v.say('warn', 'The wind is sucking up on both roofs. Watch the one behind.', 'Here it comes');
-      if (storm !== null || blown) return u.v.say('ok', `The tornado pulls up with ${fmt(f.tornado_net_uplift_kN)} kN and the tie-downs can hold ${fmt(f.tornado_tiedown_capacity_kN)} kN. The ordinary roof behind sits there by weight, and falls ${fmt(R.uplift(R.ORDINARY_KG))} kN short.`, 'Ours stays put');
+      if (storm !== null && storm < THROWN && !calm) return u.v.say('warn', 'The wind is sucking up on both roofs. Watch the one behind.', 'Here it comes');
+      if (storm !== null || blown) return u.v.say('ok', `The tornado pulls up with ${fmt(f.tornado_net_uplift_kN)} kN and the tie-downs can hold ${fmt(f.tornado_tiedown_capacity_kN)} kN. The ordinary roof behind is held by its weight alone, which is ${fmt(R.uplift(R.ORDINARY_KG))} kN too little.`, 'Ours stays put');
       if (st === 'cut') u.v.say('bad', 'With no string the feet slide apart and the roof falls through. If each foot moves 76 mm, the arch is already flat.', 'Down it comes');
       else if (st === 'cracked') u.v.say('bad', 'Glass fibre stretches too much. The feet spread, the crown bends and the concrete there cracks open.', 'Cracked');
       else if (st === 'crushed') u.v.say('bad', `${fmt(t)} tonnes crushed the crown. That is ${fmt(q / R.Q_DESIGN, 1)} times the load it is designed for.`, 'Crushed');
-      else if (s.squeeze > R.FC_ALLOW) u.v.say('warn', `The crown is squeezed to ${fmt(s.squeeze, 1)} MPa. We allow ${fmt(R.FC_ALLOW, 2)}, and the concrete crushes near ${R.FC_STRENGTH}.`, 'Past our limit');
+      else if (s.squeeze > R.FC_ALLOW) u.v.say('warn', `This is ${fmt(q / R.Q_DESIGN, 1)} times the design load. The crown is squeezed harder than the ${fmt(R.FC_ALLOW, 2)} MPa we allow, and crushes near ${R.FC_STRENGTH}.`, 'Past our limit');
       else if (s.pull > R.CRACK) u.v.say('warn', 'With almost nothing on the roof, the tight string bends the crown up and can crack it. The string should be tightened after the plant is on.', 'Too light');
-      else u.v.say('ok', `The crown is squeezed to ${fmt(s.squeeze, 1)} MPa and we allow ${fmt(R.FC_ALLOW, 2)}. It sags ${fmt(s.sag)} mm over 24 m.`, 'Stands easily');
+      else u.v.say('ok', `The concrete is squeezed to ${fmt((s.squeeze / R.FC_ALLOW) * 100)}% of what we allow${s.sag >= 0.5 ? `, and the middle sags ${fmt(s.sag)} mm over 24 m` : ''}.`, 'Stands easily');
     }
     function change(quiet) {
       const a = goals(), before = was; was = a.s; dirty = true;
@@ -218,10 +220,9 @@ export default {
       const w = storm !== null || blown > 0; tags.top.visible = tags.low.visible = ok && !noon && !w; tags.sag.visible = (ok || st === 'cracked') && !ordinary && !w; tags.sag.text(ok ? `Sag drawn ${DRAWN} times larger` : 'Crack drawn much larger'); tags.crown.visible = !ok; tags.crown.text(st === 'cracked' ? 'Crown cracks open' : st === 'crushed' ? 'Crown crushed' : 'Nothing holds the feet in');
       tags.crown.at.set(X0, st === 'cracked' ? Y + 1.1 : Y + 0.6, Z0 + 1); tags.sky.visible = noon && ok; tags.low.text(tie === 'glass' ? 'Glass-fibre string' : 'String: pulled');
       tags.t1.visible = ordinary; tags.t2.visible = ordinary && !w && !noon;
-      const off = blown > 0 || storm > 2.4; tags.hold.visible = off; tags.t1.el.className = off ? 'tag bad' : 'tag'; tags.t1.text(off ? 'Thrown off its seats' : `Ordinary truss: ${fmt(2.4, 2)} m deep`);
+      const off = blown > 0 || storm > THROWN; tags.hold.visible = off; tags.t1.el.className = off ? 'tag bad' : 'tag'; tags.t1.text(off ? 'Thrown off its seats' : `Ordinary truss: ${fmt(2.4, 2)} m deep`);
     }
-    const wide = { pos: [-36, 32, 60], target: [-11.5, 9.2, 11.5], time: 1.1 }, near = { pos: [-23.5, 15.2, 51.5], target: [-12.3, 9.2, 17], time: 1.1 };
-    function side(on) { if (on === ordinary) return; ordinary = on; u.beside.set(on); if (!on) calmWind(); world.flyTo(fit(on ? wide : near, 2.25)); change(true); }
+    function side(on) { if (on === ordinary) return; ordinary = on; u.beside.set(on); if (!on) calmWind(); world.flyTo({ ...fit(on ? WIDE : NEAR, 2.25), time: 1.1 }); change(true); }
     function tornado() {
       if (cut || tie !== 'memory' || q > 40) { cut = false; tie = 'memory'; u.kind.set('memory'); if (q > 40) { q = R.Q_DESIGN; u.load.set(q); } change(true); }
       blown = 0; side(true); done('roof');
@@ -234,7 +235,7 @@ export default {
     // The live picture for "How it works": squeeze at the crown against load
     const hood = this.hood, slot = hood.findIndex((x) => typeof x === 'function' || x.nodeType);
     const pts = []; for (let x = 0; x <= 50; x += 0.5) pts.push([x, R.strip(x).squeeze]);
-    const graph = ui.chart({ title: 'Squeeze at the crown as the load grows', x: { min: 0, max: 50, label: 'Load on the roof, kPa', unit: 'kPa', ticks: [0, 11.5, 22.9, 50], fmt: (v) => fmt(v, v % 1 ? 1 : 0) }, y: { min: 0, max: 60, unit: 'MPa', ticks: [0, 20, 40, 60], fmt: (v) => fmt(v, v % 20 ? 1 : 0) }, series: [{ name: 'Squeeze, MPa', kind: 'ours', pts }], limit: { y: R.FC_ALLOW, text: 'Allowed: 24.75 MPa' }, alt: 'Squeeze falls slightly from 8.5 to 7.8 megapascals up to a load of about 10 kilopascals, then rises. It passes the allowed 24.75 at 22.9 kilopascals.' });
+    const graph = ui.chart({ title: 'Squeeze at the crown as the load grows', x: { min: 0, max: 50, label: 'Load on the roof, kPa', unit: 'kPa', ticks: [0, 11.5, 22.9, 50], fmt: (v) => fmt(v, v % 1 ? 1 : 0) }, y: { min: 0, max: 60, unit: 'MPa', ticks: [0, 20, 40, 60], fmt: (v) => fmt(v, v % 20 ? 1 : 0) }, series: [{ name: 'Squeeze, MPa', kind: 'ours', pts }], limit: { y: R.FC_ALLOW, text: 'Allowed: 24.75 MPa' }, alt: 'Squeeze falls slightly from 8.5 to 7.6 megapascals up to a load of 10 kilopascals, then rises. It passes the allowed 24.75 at 22.9 kilopascals.' });
     if (slot >= 0) hood[slot] = graph;
 
     pose(); posture();
@@ -244,7 +245,7 @@ export default {
         const v = ui.verdict(), nums = ui.readouts({ load: ['Load on this strip'], pull: ['Pull in the string'], crown: ['Squeeze at the crown'] });
         const cutB = ui.button('Cut the string', snip, { kind: 'main' });
         const kind = ui.choice({ label: 'Make the string from', options: [['memory', 'Carbon and memory steel'], ['glass', 'Glass fibre']], value: tie, onChange: (x) => { tie = x; cut = false; calmWind(); change(); } });
-        const load = ui.slider({ label: 'Load on the roof', min: 0, max: 50, step: 0.5, value: q, format: (x) => `${fmt(x, 1)} kPa`, ends: ['Bare roof', 'Four times the design'], hint: 'Designed for 11.5 kPa. Beyond that we stack concrete test blocks.', onInput: (x) => { q = x; calmWind(); change(); graph.at(q); } });
+        const load = ui.slider({ label: 'Load on the roof', min: 0, max: 50, step: 0.5, value: q, format: (x) => `${fmt(x, 1)} kPa`, ends: ['Bare roof', 'Four times the design'], hint: `Designed for 11.5 kPa. Beyond that we stack concrete test blocks. Sag is drawn ${DRAWN} times larger.`, onInput: (x) => { q = x; calmWind(); change(); graph.at(q); } });
         const beside = ui.toggle({ label: 'Stand an ordinary truss behind it', value: ordinary, onChange: side });
         const sun = ui.toggle({ label: 'Show heat leaving for the sky at noon', value: noon, onChange: (x) => { noon = x; skyG.visible = x; label(); } });
         u = { v, nums, cut: cutB, kind, load, beside };
@@ -276,13 +277,13 @@ export default {
             const cx = 34 - T * 11, cz = ZT / 2 + Math.sin(T * 1.7) * 1.5, k = smooth(T * 1.5) * (1 - smooth((T - 5.4) / 1.2));
             for (let i = 0; i < 620; i++) { const s = rnd(i), y = 0.2 + s * 24, r = 1 + (y / 9) ** 1.7 * 1.6 + rnd(i + 700) * 0.9, w2 = t * (9 - y * 0.2) + rnd(i + 300) * 6.28; d.position.set(cx + Math.cos(w2) * r + Math.sin(y * 0.3 + T * 2) * 1.2, FLOOR + ((y + T * 3 * (0.3 + rnd(i + 5))) % 24), cz + Math.sin(w2) * r); d.rotation.set(w2, i, 0); d.scale.set(k * (0.6 + rnd(i + 9) * 1.3), k * 0.6, k * (0.6 + rnd(i + 9))); d.updateMatrix(); wind.setMatrixAt(i, d.matrix); }
             wind.instanceMatrix.needsUpdate = true; funnel.visible = k > 0.02; funnel.position.set(cx, FLOOR, cz); funnel.scale.set(k, 1, k); funnel.children.forEach((o, i) => { o.rotation.y = t * (3 + i * 2); o.rotation.z = Math.sin(t * 2 + i) * 0.035; }); blown = smooth((T - 4) / 0.8); posture(); holdBeads.forEach((o) => o.visible && o.tick(dt));
-            if (T > 2.4 && T - dt <= 2.4) { label(); say(); sound.play('whoosh'); }
-            if (T > 4.4 && T - dt <= 4.4) sound.play('thud');
+            if (T > 2.4 && T - dt <= 2.4) sound.play('whoosh');
+            if (T > THROWN && T - dt <= THROWN) { label(); say(); sound.play('thud'); }
             if (T > 6.8) { storm = null; wind.visible = funnel.visible = false; blown = 1; posture(); label(); say(); }
           }
         }
       },
-      exit() { cut = false; tie = 'memory'; q = R.Q_DESIGN; ordinary = noon = false; storm = null; blown = 0; phi = sag = vel = whip = 0; was = 'ok'; dust.amount = 0; wind.visible = funnel.visible = false; u = null; pose(); posture(); },
+      exit() { cut = false; tie = 'memory'; q = R.Q_DESIGN; ordinary = noon = false; storm = null; blown = 0; phi = sag = vel = whip = 0; was = 'ok'; dust.amount = 0; dust.tick(0); wind.visible = funnel.visible = false; u = null; pose(); posture(); },
     };
   },
 };

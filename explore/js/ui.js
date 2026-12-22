@@ -62,11 +62,17 @@ export function toggle({ label, value = false, onChange }) {
 export const row = (...k) => h('div.row', ...k);
 export const note = (s) => h('p.note', rich(s));
 
+let ear = null, earT = 0;
+/** Read a line out to a screen reader once it has stood still for a moment. A new line replaces one still waiting. */
+export function announce(text) {
+  if (!ear) document.body.append((ear = h('div.unseen', { role: 'status' })));
+  clearTimeout(earT); earT = setTimeout(() => { ear.textContent = text; }, 900);
+}
 /** The pass or fail line. Always words as well as colour. `.say(state, text)`, state 'ok' | 'bad' | 'warn' | 'idle'. */
 export function verdict(text = '', state = 'idle') {
-  const w = h('strong'), t = h('span'), el = h('div.verdict', { role: 'status' }, w, t);
+  const w = h('strong'), t = h('span'), el = h('div.verdict', w, t);
   let old = '';
-  el.say = (s, msg, word) => { const k = s + msg + word; if (k === old) return el; old = k; el.dataset.state = s; w.textContent = word ?? { ok: 'Holds', bad: 'Fails', warn: 'Careful', idle: '' }[s]; t.textContent = msg; return el; };
+  el.say = (s, msg, word) => { const k = s + msg + word; if (k === old) return el; old = k; el.dataset.state = s; w.textContent = word ?? { ok: 'Holds', bad: 'Fails', warn: 'Careful', idle: '' }[s]; t.textContent = msg; if (el.isConnected) announce(`${w.textContent} ${msg}`.trim()); return el; };
   return el.say(state, text);
 }
 /** A few live numbers. `readouts({ key: ['Label', 'unit'] })` returns an element with `.set({ key: text })`. */

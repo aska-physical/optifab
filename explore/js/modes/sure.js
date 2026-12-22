@@ -1,4 +1,4 @@
-// How sure: the whole building painted by how far each part has been checked, the control loop with its gaps,
+// How sure: the whole building painted by how far each part of the design has got, the control loop with its gaps,
 // and the map of every repository behind it. All counts are read from the facts, never typed in.
 
 // -------------------------------------------------------------- the sums, with nothing drawn
@@ -25,9 +25,10 @@ export function layout(graph) {
 }
 
 // ------------------------------------------------------------------------- plain words
-const WORD = {
-  checked: ['Checked', 'A program works it out from scratch, and the design uses the answer. That is a check on the sums, not a test of a real thing.', 'Build one and measure it.'],
-  designed: ['Designed', 'There is a worked design for it. Its place in this building has not been checked.', 'Put its numbers through the same checker as the rest.'],
+// The data calls the first one "checked". On its own that sounds like a site inspection, so it is never shown bare.
+export const WORD = {
+  checked: ['Sums checked', 'A computer program has worked out its numbers, and the design uses them. Nobody has built it or tested it, and no outside engineer has reviewed it.', 'Ask an outside engineer to go through the sums. Then build one and measure it.'],
+  designed: ['Design only', 'There is a worked design for it on paper. Whether it fits this building has not been checked.', 'Put its numbers through the same checker as the rest.'],
   tested_code: ['Software that runs', 'The code runs and passes its own tests. It has never been joined to a building.', 'Join it to a real plant, or a good copy of one.'],
   research: ['Study', 'There are recorded results. Nothing ties them to the building yet.', 'Measure what it changes in the power or the heat.'],
   specified: ['Written down', 'The rules for it are written. Nothing is connected.', 'Write the code and connect it.'],
@@ -50,7 +51,7 @@ const RUNG = [
   ['verified', 'Formally verified', 'A computer has checked a proof, and a person has approved what was proved.'],
 ];
 const REL = { builds_on: ['builds on', 'is built on by'], stated: ['says it builds on', 'is named as a base by'], direction: ['follows a question from', 'set the direction for'], consumes: ['reads numbers from', 'gives numbers to'], governs: ['follows rules from', 'sets rules for'], mentions: ['is mentioned with', 'is mentioned with'], indexes: ['is listed by', 'lists'], checked_unrelated: ['was checked against, with no link found,', 'was checked against, with no link found,'] };
-const EVID = { claimed: 0x2f7fe0, preprint: 0x12a150, none: 0x9aa5ab }, GH = 'https://github.com/', hex = (n) => '#' + n.toString(16).padStart(6, '0');
+const EVID = { claimed: 0x2f7fe0, preprint: 0x7a4fd6, none: 0x9aa5ab }, GH = 'https://github.com/', hex = (n) => '#' + n.toString(16).padStart(6, '0');
 const WORDN = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'], num = (n) => WORDN[n] ?? String(n);
 
 const css = `
@@ -60,6 +61,8 @@ const css = `
 .su-key i,.su-dot{width:20px;height:20px;border-radius:5px;display:block;flex:none;box-shadow:inset 0 0 0 1px #0002}
 .su-key b{font:700 22px/1 var(--cond)}
 .su-key span+b+em{grid-column:2/-1;font-style:normal;font-weight:400;font-size:14.5px;line-height:1.35;padding-bottom:4px}
+.su-zero{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0;padding:0;list-style:none}
+.su-zero li{border:2px dashed var(--ink-2);border-radius:9px;padding:8px 10px;font-size:14px;line-height:1.25;font-weight:600}.su-zero b{display:block;font:700 28px/1 var(--cond);margin-bottom:3px}
 .su-org{border-bottom:1px solid var(--line)}
 .su-org>summary{display:flex;align-items:center;gap:5px;min-height:48px;cursor:pointer;font-weight:700;list-style:none}
 .su-org>summary::-webkit-details-marker{display:none}
@@ -91,18 +94,20 @@ button.su-pin.small{pointer-events:none}`;
 let live = null;
 
 export default {
-  id: 'sure', name: 'How sure?', hook: 'See what is checked, what is a drawing and what is missing',
+  id: 'sure', name: 'How sure?', hook: 'See what is worked out, what is a drawing and what is missing',
   enter(here, ctx) {
     const { world, building, ui, kit, facts, STATUS, calm, stations } = ctx, { h, icon, rich } = ui, { V, THREE } = kit, U = facts.unit, G = facts.graph;
     live ??= make(ctx); const L = live; world.scene.add(L.g); here.leave(() => L.g.removeFromParent());
     const colour = (s) => STATUS[s] ?? STATUS.specified, groups = tally(U).filter((t) => t.list.length), byId = Object.fromEntries(U.elements.map((e) => [e.id, e]));
     const count = (s) => groups.find((t) => t.status === s)?.list.length ?? 0;
-    const el = ctx.sheet({ title: 'How sure are we?', lede: 'Nothing here has been built, and nothing has been measured. The colours show how far each part has been checked.' });
+    const el = ctx.sheet({ title: 'How sure are we?', lede: 'This is a design on paper. The colours show how far each part has got. Green means a computer program has checked the sums. It does not mean tested.' });
     const page = h('div.su-page'); let tags = [], view = null;
     const pick = ui.choice({ label: 'Show', options: [['parts', 'The building'], ['loop', 'The loop'], ['work', 'The research']], value: 'parts', onChange: (v) => open(v) });
     el.append(h('style', css), h('div', { style: 'margin:16px 0' }, pick), page, h('div.su-links', h('a', { href: 'monograph.html' }, 'Read the monograph'), h('a', { href: GH + 'aska-physical/optifab/blob/main/docs/MODEL.md', target: '_blank', rel: 'noopener' }, 'Every sum, line by line'), h('a', { href: GH + 'aska-physical/optifab/issues', target: '_blank', rel: 'noopener' }, 'Tell us what is wrong')));
     const clear = () => { tags.forEach((t) => t.remove()); tags = []; }, tag = (...a) => { const t = here.tag(...a); tags.push(t); return t; };
-    const chip = (s) => (STATUS[s] !== undefined ? ctx.statusChip(s) : h('span.status', { style: `background:${hex(colour(s))}` }, (WORD[s]?.[0] ?? s).toLowerCase()));
+    const chip = (s) => { const c = ctx.statusChip(s); c.textContent = (WORD[s]?.[0] ?? s).toLowerCase(); return c; };
+    // Results published since the numbers were pinned, by the part they touch
+    const news = (e) => facts.since.filter((n) => n.stations.some((id) => stations.find((s) => s.id === id)?.el?.includes(e.id)));
 
     /** Fly somewhere. On a phone the panel hides half the picture, so the lens opens up to fit the same scene in what is left. */
     function fly(v) {
@@ -110,8 +115,8 @@ export default {
       return world.flyTo({ ...v, fov: k > 1 ? (Math.atan(Math.tan(Math.PI / 12) * Math.min(k, 2)) * 360) / Math.PI : 30 });
     }
     // Which parts belong to an element, and showing them on their own
-    const partsOf = (id) => building.names().filter((n) => building.parts[n].el === id && n !== 'soil'), ALWAYS = ['soil', 'site'];
-    function only(names, { soil = 1 } = {}) { building.isolate(names ? { hide: ['trees', 'people', 'truck'].filter((n) => !names.includes(n)), ghost: building.names().filter((n) => !names.includes(n) && !ALWAYS.includes(n)), soil } : { hide: ['people', 'trees'] }); }
+    const partsOf = (id) => building.names().filter((n) => building.parts[n].el === id && n !== 'soil' && n !== 'truck'), ALWAYS = ['soil', 'site'];
+    function only(names, { soil = 1 } = {}) { building.isolate(names ? { hide: ['trees', 'people', 'truck'], ghost: building.names().filter((n) => !names.includes(n) && !ALWAYS.includes(n)), soil } : { hide: ['people', 'trees', 'truck'] }); }
     const lens = (keep) => building.setLens((id) => (!keep || keep.includes(id) ? byId[id]?.status ?? 'none' : 'none'));
     const wide = () => fly({ pos: [98, 62, 122], target: [4, 8, 0], time: 1.5 });
     function flyToParts(names, k) {
@@ -134,13 +139,15 @@ export default {
         for (const e of U.elements) rows[e.id].li.hidden = !!s && e.status !== s;
         for (const d of list.children) { const some = [...d.querySelectorAll('li')].some((q) => !q.hidden); d.hidden = !some; d.open = !!s && some; }
         lens(); ctx.open(0.7);
-        if (!s) { only(null); tell.textContent = `${seen} of the ${total} are things you can see in the model. The rest are software, sensors and rules. All of them are in the list below.`; wide(); return; }
+        if (!s) { only(null); [['S2', 'Sums checked. Not built.'], ['H2', 'Design only'], ['G3', 'Design only'], ['F1', 'Idea only']].forEach(([id, t]) => label(byId[id], partsOf(id), t));
+          tell.textContent = `${seen} of the ${total} are things you can see in the model. The rest are software, sensors and rules. All of them are in the list below.`; wide(); return; }
         if (!names.length) {
           const homes = [...new Set(l.flatMap((e) => LIVES[e.id] ?? []))]; if (homes.length) { lens([]); only(homes); } else { building.setLens(null); only(null); } wide();
           for (const e of l) if (LIVES[e.id]) label(e, LIVES[e.id], `${short(e.element)} would live here`, s === 'missing' ? 'tag bad' : 'tag');
           tell.textContent = homes.length ? 'None of these is a part you can see in the model. The places they would live are lit.' : 'These are rules for how the work is done, so there is nothing to light up.'; return;
         }
-        only(names, { soil: names.includes('piles') ? 0.3 : 1 }); wide(); tell.textContent = `The parts still in colour are the ones marked “${WORD[s][0].toLowerCase()}”. ${WORD[s][2] ? `To move them on: ${WORD[s][2][0].toLowerCase()}${WORD[s][2].slice(1)}` : ''}`;
+        only(names, { soil: names.includes('piles') ? 0.3 : 1 }); wide(); const late = new Set(l.flatMap(news)).size;
+        tell.textContent = `The parts still in colour are the ones marked “${WORD[s][0].toLowerCase()}”. To move them on: ${WORD[s][2][0].toLowerCase()}${WORD[s][2].slice(1)}${late ? ` ${num(late)} newer results have changed some of these sums. You can read them in the list, under the parts they touch.` : ''}`;
         for (const e of l) { const p = partsOf(e.id); if (p.length) label(e, p); }
       }
       function label(e, names, text = short(e.element), cls = 'tag') { const was = building.open; building.setOpen(0.7); const b = new THREE.Box3(), q = new THREE.Box3(), main = names.includes('wells') ? ['wells'] : names.includes('roof') ? ['roof'] : names.includes('floor1') ? ['floor1'] : names.slice(0, 1); for (const n of main) { building.parts[n].g.updateWorldMatrix(true, true); b.union(q.setFromObject(building.parts[n].g)); } building.setOpen(was); const c = b.getCenter(V()); tag(text, V(c.x, b.max.y, main[0] === 'floor1' ? b.max.z : c.z), { cls, solid: cls === 'tag bad' }); }
@@ -156,13 +163,13 @@ export default {
         const l = U.elements.filter((e) => e.organ === org), ul = h('ul.su-list');
         for (const e of l) {
           const go = stations.find((s) => s.el?.includes(e.id)), has = partsOf(e.id).length;
-          const more = h('div.su-more', { hidden: true }, h('p', chip(e.status), ' ', WORD[e.status][1]), h('p', e.note), h('p', h('strong', 'Where: '), `${e.where}. `, has ? '' : LIVES[e.id] ? 'It has no part of its own in the model, so the place it would live is lit.' : 'It is not a thing with a place, so nothing is lit.'), h('p', h('strong', 'What would move it on: '), WORD[e.status][2]),
+          const more = h('div.su-more', { hidden: true }, h('p', chip(e.status), ' ', WORD[e.status][1]), h('p', e.note), news(e).map((n) => h('p', h('strong', 'Found since: '), n.plain, ' ', h('a', { href: `${GH}${n.repo}/blob/${n.commit}/${n.path}`, target: '_blank', rel: 'noopener' }, 'See the result'))), h('p', h('strong', 'Where: '), `${e.where}. `, has ? '' : LIVES[e.id] ? 'It has no part of its own in the model, so the place it would live is lit.' : 'It is not a thing with a place, so nothing is lit.'), h('p', h('strong', 'What would move it on: '), WORD[e.status][2]),
             e.repos.length ? h('p', h('strong', 'From: '), ...e.repos.flatMap((r, i) => [i ? ', ' : '', h('a', { href: GH + r, target: '_blank', rel: 'noopener' }, r.split('/')[1] === '.github' ? r : r.split('/')[1])])) : null, go ? ui.button(`Go to ${go.name}`, () => ctx.go(go.id)) : null);
           const b = h('button', { type: 'button', 'aria-expanded': 'false', onClick: () => choose(e) }, h('i.su-dot', { style: `background:${hex(colour(e.status))}` }), h('span', e.element)), li = h('li', b, more); rows[e.id] = { li, more, b }; ul.append(li);
         }
         list.append(h('details.su-org', h('summary', h('span', org), l.map((e) => h('i.su-dot', { style: `background:${hex(colour(e.status))}`, title: WORD[e.status][0] })), icon('right')), ul));
       }
-      page.replaceChildren(h('div.try', { style: 'margin-top:0' }, h('p', { style: 'font-weight:600' }, 'Press a colour to see only those parts'), keys, tell), h('div', h('h3', `All ${total}, by group`), list));
+      page.replaceChildren(h('ul.su-zero', ['built on a site', 'tested on a bench', 'reviewed by an outside engineer'].map((t) => h('li', h('b', '0'), t))), h('div.try', { style: 'margin-top:0' }, h('p', { style: 'font-weight:600' }, 'Press a colour to see only those parts'), keys, tell), h('div', h('h3', `All ${total}, by group`), list));
       only1(null);
       // Pressing the model finds the line in the list
       for (const n of building.names()) { const id = building.parts[n].el; if (byId[id] && n !== 'soil') offs.push(here.onClick(building.parts[n].g, () => { if (view !== 'parts') return; const r = rows[id]; r.li.hidden = false; const d = r.li.closest('details'); d.hidden = false; d.open = true; if (r.more.hidden) choose(byId[id]); r.li.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); })); }
@@ -177,10 +184,10 @@ export default {
       I.forEach((q, i) => {
         const more = h('div.su-more', { hidden: true }, h('p', chip(q.status), ' ', WORD[q.status]?.[1] ?? ''), h('p', `From ${q.from} to ${q.to}. ${q.note}`), h('p', h('strong', 'What would close it: '), WORD[q.status]?.[2] ?? ''));
         const b = h('button', { type: 'button', 'aria-expanded': 'false', onClick: () => choose(i) }, h(`span.su-num${q.status === 'missing' ? '.gap' : ''}`, { style: `background:${hex(colour(q.status))}` }, String(i + 1)), h('span', { style: 'flex:1' }, LINK[q.id] ?? `${q.from} to ${q.to}`), chip(q.status)); rows.push({ more, b }); ul.append(h('li', b, more));
-        tag(h('span', `${i + 1}  ${LINK[q.id] ?? q.to}`), L.arcAt(i), { cls: `tag${q.status === 'missing' ? ' bad' : q.status === 'checked' ? ' ok' : ''}`, prio: q.status === 'missing' ? 5 : 2 });
+        tag(h('span', innerWidth <= 760 ? String(i + 1) : `${i + 1}  ${LINK[q.id] ?? q.to}`), L.arcAt(i), { cls: `tag${q.status === 'missing' ? ' bad' : q.status === 'checked' ? ' ok' : ''}`, prio: q.status === 'missing' ? 5 : 2 });
       });
       L.arcs.forEach((a, i) => offs.push(here.onClick(a, () => choose(i, true))));
-      page.replaceChildren(h('div.try', { style: 'margin-top:0' }, h('p', { style: 'font-weight:600' }, `${num(n('checked'))} of ${I.length} links are checked. ${num(n('missing'))} ${n('missing') === 1 ? 'is' : 'are'} missing.`), h('p', `The idea is a building that senses itself and adjusts itself, round and round. For that, every link has to hold. Follow the yellow ball: it drops at the first gap. The other ${num(rest).toLowerCase()} links are drawings or ideas.`)), ul,
+      page.replaceChildren(h('div.try', { style: 'margin-top:0' }, h('p', { style: 'font-weight:600' }, `${num(n('checked'))} of the ${num(I.length).toLowerCase()} links have had their sums checked. ${num(n('missing'))} ${n('missing') === 1 ? 'is' : 'are'} missing.`), h('p', `The idea is a building that senses itself and adjusts itself, round and round. For that, every link has to hold in a real building. Follow the yellow ball: it drops at the first gap. The other ${num(rest).toLowerCase()} links are drawings or ideas.`)), ul,
         ui.note('Links 1 to 7 run round in order. Links 8 to 10 hang off the gate and the record, and are drawn in the same ring so you can count them.'), stations.some((s) => s.id === 'workshop') ? ui.button('See the unfinished parts', () => ctx.go('workshop')) : '');
     }
 
@@ -189,7 +196,7 @@ export default {
       const body = restsOn(G, 'aska-physical/optifab'), at = (e) => body.filter((n) => (n.evidence ?? 'none') === e).length, rows = {};
       building.setLens(null); only(null); ctx.open(0); L.show('work');
       const name = (id) => (id.endsWith('/.github') ? id : id.split('/')[1]), dot = (n) => h('i.su-dot.round', { style: `background:${hex(EVID[n.evidence ?? 'none'])}` });
-      const pins = {}, far = () => fly({ pos: [26, 62, 236], target: [-3, 47, 0], time: 1.7 });
+      const pins = {}, far = () => fly({ pos: [26, 62, 236], target: [-3, innerWidth <= 760 ? 55 : 47, 0], time: 1.7 });
       for (const n of G.nodes) pins[n.id] = tag(name(n.id), L.nodeAt(n.id), { cls: 'tag su-pin', on: () => choose(n.id), prio: n.id === 'aska-physical/optifab' ? 9 : 1 + neighbours(G, n.id).from.length });
       L.balls.forEach((o, id) => offs.push(here.onClick(o, () => choose(id))));
       Object.entries(G.layers).forEach(([l, t], i) => tag(t, L.shelfAt(i), { cls: 'su-layer', solid: true, prio: -1 }));
@@ -221,7 +228,7 @@ export default {
       }
       const ladder = h('ol.su-ladder', RUNG.map(([k, t, w], i) => { const c = at(k); return h(`li${c ? '.on' : ''}`, { style: `--k:${i}` }, h('b', String(c)), h('span', h('strong', t), w)); }).reverse());
       const list = h('div', Object.entries(G.layers).map(([l, t]) => { const ns = G.nodes.filter((n) => n.layer === l); return h('details.su-org', h('summary', h('span', t), h('b', String(ns.length)), icon('right')), h('ul.su-list', ns.map((n) => h('li', h('button', { type: 'button', onClick: () => choose(n.id) }, dot(n), h('span', n.id)))))); }));
-      page.replaceChildren(top, h('div', h('h3', 'How far up the scale it is'), h('p', { style: 'margin:6px 0 12px' }, `The building and the physical work under it are ${body.length} of these repositories. ${at('claimed')} are at “claimed”: written up and checked by whoever made them, with no independent review. ${num(at('preprint'))} ${at('preprint') === 1 ? 'is a preprint' : 'are preprints'}. ${num(at('none'))} set a direction and claim no result. Nothing is higher.`), ladder,
+      page.replaceChildren(top, h('div', h('h3', 'How far up the scale it is'), h('p', { style: 'margin:6px 0 12px' }, `The building and the physical work under it are ${body.length} of these repositories. ${num(at('claimed'))} are at “claimed”: written up and checked by whoever made them, with no independent review. ${num(at('preprint'))} ${at('preprint') === 1 ? 'is a preprint' : 'are preprints'}. ${num(at('none'))} set a direction and claim no result. Nothing is higher.`), ladder,
         h('p.note', { style: 'margin-top:10px' }, 'Each step says what gets work onto it. The most useful next ones here are an outside engineer going through the sums, and a bench test of one floor piece, one tank and one duct collar.')),
         h('div', h('h3', 'All of them, layer by layer'), list));
       intro();

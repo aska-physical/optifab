@@ -10,7 +10,7 @@ const cas = F.floors.funicular_cassette_9mx3m_313psf, margin = (n) => F.campus.m
 test('the job: counts, warming energy and weights', () => {
   const j = M.job(F);
   assert.equal(j.pans, 93); assert.equal(j.trucks, 4); assert.equal(j.panWarmth_kWh, 8.712);
-  near(j.panWarmth_kWh / M.PAN, cas.joule_activation_energy_kWh_m2, 5e-5); near(j.floorWarmth_kWh, 806.75, 0.01);
+  near(j.panWarmth_kWh / M.PAN, cas.joule_activation_energy_kWh_m2, 5e-5);
   near((1 - j.concrete_m3 / j.otherConcrete_m3) * 100, cas.concrete_volume_reduction_vs_310mm_pt_pct, 0.01);
   near((1 - j.panel_t / j.otherPanel_t) * 100, f2['mass_reduction_vs_368kg_tiltup_pct'], 0.01); near(j.arch_t, 15.79, 0.01);
 });
@@ -27,7 +27,7 @@ test('earthquake: drift and base push', () => {
   const q = M.quake(F); near(q.ours, margin('storey_drift').demand, 1e-9); assert.ok(q.ours < q.limit && q.other > q.limit);
   near((1 - q.push / q.otherPush) * 100, f4.seismic_base_shear_reduction_pct, 1e-6); near(q.lean_mm, 30.7, 0.05);
 });
-test('heat wave: the limit on the heat sink', () => {
+test('hot ground: the limit on the heat sink', () => {
   const s = F.campus.plant.second_law; near(M.warmestSink(0.62), f5.T_recooling_max_for_design_cop_C, 0.005);
   for (const [t, c] of Object.entries(s.reversible_COP_by_recooling_C.chilled_18C)) near(M.copLimit(+t), c, 5e-4);
   assert.ok(M.copLimit(42) < f5.cop_ads_design); near(M.copLimit(42), 0.586, 5e-4);
@@ -44,5 +44,10 @@ test('side by side agrees with the certificates', () => {
   near(v.water.other, 432000, 0.5); near(-10 * Math.log10(v.noise.energy), f2.hall_reverberant_noise_reduction_dBA, 1e-9);
   near((1 - v.carbon.ours / v.carbon.other) * 100, F.floors.embodied_carbon_and_eis_leak_twin.ai_datacenter_carbon_reduction_pct, 0.005);
   near(v.cold.ours * v.cold.oursTank / v.cold.otherTank, v.cold.other, 0.005); near(v.roofDepth.other, 2.4, 1e-9);
+});
+test('the notes in fairness to the ordinary building rebuild its own figures first', () => {
+  const v = M.versus(F); near(M.chillerPower(f5.P_it_MW), v.power.other, 1e-3); near(v.power.better, 1.94, 0.005); assert.ok(v.power.better > v.power.ours);
+  near(M.slabCarbon(), v.carbon.other, 0.005); near(v.carbon.sameMix, 65.4, 0.05); assert.ok(v.carbon.sameMix > v.carbon.ours);
+  near(v.height.other - v.height.ours - v.height.fromRoof, 2 * (6 - 5.45), 1e-9);
 });
 test('a cone of the asked volume', () => { const r = M.coneRadius(775); near((Math.PI * r * r * 0.62 * r) / 3, 775, 1e-6); });

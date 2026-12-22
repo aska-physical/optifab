@@ -1,38 +1,44 @@
-import { FLOOR, RUPTURE, arch, cassette, deadMass, energy, judge, thrustLine, walking } from '../models/floor.js';
+import { DUCT, FLOOR, RUPTURE, arch, cassette, energy, judge, shear, thrustLine } from '../models/floor.js';
 
 const L = FLOOR.L, W = FLOOR.w, TOP = 2.3, Z = 31.4, BIG = 3;      // floor top above ground, place in front of the building, how much movement is enlarged
 const RIBS = [-1.467, -0.489, 0.489, 1.467], TIE = -0.348;         // m
 const depth = (x) => 0.115 + 0.265 * Math.min(1, (x / (L / 2 - 0.25)) ** 2);   // rib depth, 115 mm at the middle and 380 mm at the ends
 
 // A phone shows a narrow strip, so the camera stands further back there
-const back = (pos, target, k) => (innerWidth <= 760 ? { fov: 30, target: [target[0], target[1] + 0.9, target[2]], pos: pos.map((p, i) => target[i] + (p - target[i]) * k + (i === 1 ? 0.9 : 0)) } : { pos, target, fov: 30 });
+const small = () => innerWidth <= 760;
+const back = (pos, target, k, up = 0.9) => (small() ? { fov: 30, target: [target[0], target[1] + up, target[2]], pos: pos.map((p, i) => target[i] + (p - target[i]) * k + (i === 1 ? up : 0)) } : { pos, target, fov: 30 });
+const VIEW = {
+  whole: () => back([4.2, 1.6, 46.7], [0.05, 2.12, Z], 2.35, 1.7),
+  layers: () => back([4.6, 3.1, 47.6], [0, 2.75, Z], 2.35),
+  pair: () => back([15.6, 4.1, Z + 1.6], [3.6, 1.75, Z - 2], 2.5),
+};
 
 export default {
   id: 'floor', zone: 'floor', el: ['S1'], prio: 10, ride: 'floor1',
   pin: [4.5, 5.6, 24], name: 'Arched floor', hook: 'Warm the steel and watch the floor pull itself tight',
   title: 'A floor that tightens itself',
   lede: 'Hidden in this thin floor is a row of shallow arches, like a stone bridge pressed almost flat. Strips of steel that remember being shorter hold the ends together. Warm them once and they pull like a bowstring, so a quarter of the concrete does the job.',
-  get view() { return back([4.6, 3.1, 46.6], [-0.1, 2.45, Z], 2.35); },
+  get view() { return VIEW.whole(); },
   isolate: { hide: ['trees', 'people', 'truck'] },
   value: [
     { big: '76% less', label: 'concrete in each floor', was: 'A flat slab for the same racks is 310 mm thick' },
     { big: '280 mm', label: 'less height on every storey', was: 'Slab, ducts and ceiling take 660 mm' },
-    { big: '68% less', label: 'carbon from making it', was: '38.8 against 120.6 kg CO₂e a square metre' },
+    { big: '68% less', label: 'carbon from making it', was: '38.8 against 120.6 kg a square metre. With the same concrete mix in both, 41% less' },
   ],
   site: [
     { h: 'What you would install', p: 'A floor piece 9 m long, 3 m wide and 380 mm deep, about 30 ft by 10 ft by 15 in. It starts as a thin pan with the carbon and steel strips already in it. The pan is the formwork, and it stays. The finished piece weighs 5.3 tonnes. The same area of flat slab weighs 20.1.' },
-    { h: 'What is different on the job', p: 'There are no jacks and no stressing crew with a pump. You clip cables to the strips and run a current until they reach 175 °C, hotter than boiling water and cooler than a pizza oven. That takes 8.7 kWh for each piece. Ducts and pipes thread through holes in the ribs, so nothing hangs underneath.' },
-    { h: 'Why it matters to the owner', p: 'It is designed for 313 psf, the load of liquid-cooled racks. Lighter floors mean lighter columns and piles below. The 280 mm saved on every storey adds up on a tall building.' },
+    { h: 'What is different on the job', p: 'There are no jacks and no stressing crew with a pump. You clip cables to the strips and run a current until they reach 175 °C, hotter than boiling water and cooler than a pizza oven. That takes 8.7 kWh for each piece. Ducts and pipes thread through holes in the ribs, so nothing has to hang underneath.' },
+    { h: 'Why it matters to the owner', p: 'It is designed for 313 psf, the load of liquid-cooled racks. Lighter floors mean lighter columns and piles below. Over 12 storeys the 280 mm adds up to 3.4 m, about the height of one more storey.' },
   ],
   sure: [
-    { h: 'What we are assuming', p: '' }, { list: ['The strips lock in 423 MPa when warmed to 175 °C. That is an upstream formula, which cites published work on this kind of steel. None has been pulled here.', 'The floor acts as one arch with a tie. Joints between pieces, creep and shrinkage are not in this sum.', 'The bounce of the slack floor uses a stiffness chosen for a cracked shell. It is an estimate, and it sets the 2.4%.'] },
-    { h: 'What pushing it here showed us', p: 'The certificate checks the floor with its racks on. Warm the strips, set the racks to “None” and the same sum says the top is over-tightened and cracks. That is our own reading, and no upstream result covers it yet. The warming order needs working out before anyone builds one.' },
+    { h: 'What we are assuming', list: ['The strips lock in 423 MPa when warmed to 175 °C. That is an upstream formula, which cites published work on this kind of steel. None has been pulled here.', 'The floor acts as one arch with a tie. Joints between pieces, creep and shrinkage are not in this sum.', 'The bounce of the slack floor uses a stiffness chosen for a cracked shell. It is an estimate, and it sets the 2.4%.'] },
+    { h: 'What pushing it here showed us', p: 'The certificate checks the floor with its racks on. Warm the strips, set the racks to “None” and the same sum says the top is over-tightened and cracks. Empty, the floor can take about 79 °C before that happens. It needs about 5.6 kPa of racks on it, a little over a third of the design load, before it can take the full 175 °C. That is our own reading and no upstream result covers it yet. The order of warming and loading has to be worked out before anyone builds one.' },
     { h: 'What would prove us wrong', p: 'One full-size piece on two trestles, loaded with water tanks while the strips are warmed. Measure how far the middle rises. If it is much less than the sum says, the strips are not pulling as hard as we think.' },
   ],
-  sources: [['aska-physical/funi-floors', 'results/certificate.json', 'every figure for the finished floor'], ['aska-physical/funi-floors', 'verify.py', 'the formulas run on this page'], ['aska-physical/funi-floors', 'MECHANICS.md', 'how the crown moves when the ends spread'], ['aska-physical/optifab', 'docs/MODEL.md', 'section 5, the margins']],
+  sources: [['aska-physical/funi-floors', 'results/certificate.json', 'every figure for the finished floor'], ['aska-physical/funi-floors', 'verify.py', 'the formulas run on this page'], ['aska-physical/optifab', 'docs/MODEL.md', 'section 5, the margins']],
 
-  setup({ kit, ui, sound, facts, done, building, fly, calm }) {
-    const { THREE, V, C, own, mat, box, cyl, group, many, slabShape, person, pipe, puffs, heat, clamp, damp, smooth, } = kit;
+  setup({ kit, ui, sound, facts, done, building, world, fly, calm }) {
+    const { THREE, V, C, own, mat, box, cyl, group, many, slabShape, person, puffs, sign, heat, clamp, damp, smooth } = kit;
     const F = facts.floors.funicular_cassette_9mx3m_313psf, vib = facts.floors.dg11_vibration_benchmark;
     const slack = vib.passive_cracked_shell_fails.ap_pct_g, firm = vib.active_prestressed_cassette.ap_pct_g, LIMIT = vib.active_prestressed_cassette.office_limit_pct_g;
     const g = group(), at = group(); at.position.set(0, TOP, Z); g.add(at);
@@ -57,10 +63,11 @@ export default {
     };
     const M = { conc: flex(own('concrete')), pan: flex(own(0x5a5556, { side: THREE.DoubleSide, roughness: 0.55 })), carbon: flex(own('carbon', { roughness: 0.4 })), memory: flex(own('memory', { roughness: 0.35, metalness: 0.35 })), galv: flex(own('galv', { roughness: 0.45, metalness: 0.25 })), steel: flex(own('steel', { metalness: 0.3, roughness: 0.5 })), hot: flex(own('hot')), cold: flex(own('cold')), crack: flex(own('bad', { basic: true })), white: flex(own('white')) };
     M.memory.emissive = new THREE.Color(0);
+    M.conc.emissive = new THREE.Color(C.concrete); world.onNight((q) => { M.conc.emissiveIntensity = 0.3 * q; });   // site lights after dark
 
     // ------------------------------------------------------------------------------- the five layers
     const oct = (cx, cy, r) => Array.from({ length: 8 }, (_, i) => { const a = Math.PI / 8 + (i * Math.PI) / 4; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; });
-    const HOLE = L / 2 - 0.66, HY = -0.166, HR = 0.112, N = 72;
+    const HOLE = DUCT, HY = -0.166, HR = 0.112, N = 72;
     // Ribs are cut into short lengths, so that they can bend and fold
     const cuts = [-L / 2, ...Array.from({ length: N + 1 }, (_, i) => -L / 2 + (i * L) / N).filter((x) => x > -L / 2 && x < L / 2 && Math.abs(Math.abs(x) - HOLE) > 0.17), L / 2];
     const slices = (y0, dy) => cuts.slice(1).map((b, i) => { const a = cuts[i], c = (a + b) / 2, hole = Math.abs(Math.abs(c) - HOLE) < 0.14; return { pts: [[a, y0], [b, y0], [b, -depth(b) - dy], [a, -depth(a) - dy]], holes: hole ? [oct(Math.sign(c) * HOLE, HY, HR)] : [] }; });
@@ -106,10 +113,16 @@ export default {
     const { face, side } = building.rackMats, racks = new THREE.InstancedMesh(new THREE.BoxGeometry(0.66, 2, 1.06), [side, side, side, side, face, face], RX.length); racks.castShadow = racks.receiveShadow = true; racks.frustumCulled = false; at.add(racks);
     const load = RX.map(() => 1), d = new THREE.Object3D();
     const man = person(0, 0, 0.75, 0.25, 'hot'); at.add(man);
-    const lamp = own('hot', { basic: true }), pack = group(box(0.95, 0.12, 0.6, 'carbon', 0, 0.06), box(0.9, 0.62, 0.55, 'hot', 0, 0.18), box(0.6, 0.3, 0.02, 'carbon', -0.08, 0.36, 0.28), cyl(0.045, 0.04, lamp, 0.32, 0.8, 0, 0.045, 14), box(0.7, 0.04, 0.04, 'steel', 0, 0.98), box(0.04, 0.2, 0.04, 'steel', -0.33, 0.8), box(0.04, 0.2, 0.04, 'steel', 0.33 + 0.02, 0.8, 0.12), many(new THREE.CylinderGeometry(0.09, 0.09, 0.06, 16).rotateX(Math.PI / 2), 'carbon', 4, (i, q) => q.position.set(i % 2 ? 0.34 : -0.34, 0.09, i < 2 ? -0.27 : 0.27)));
-    pack.position.set(-5.9, 0, Z + 1.7); pack.rotation.y = 0.35; g.add(pack);
-    const lead = (x, z, color) => pipe(new THREE.CatmullRomCurve3([V(-5.9, 0.5, Z + 1.45), V(-5.6, 0.08, Z + 0.9 + z * 0.1), V(x > 0 ? 0 : -5.2, 0.05, Z + (x > 0 ? 1.75 : z)), V(x * 1.03, 0.6, Z + z), V(x, TOP + TIE, Z + z)]), 0.022, color, 8);
-    g.add(lead(-L / 2 - 0.1, 1.467, 'carbon'), lead(L / 2 + 0.1, 1.467, 'bad'));
+    const dial = sign('20 °C', { w: 0.54, h: 0.28, bg: '#10222b', ink: '#ffa53d', size: 0.72 }); dial.position.set(-0.08, 0.51, 0.293); Object.assign(dial.material, { emissive: new THREE.Color(0xffffff), emissiveMap: dial.material.map, emissiveIntensity: 0.55 });
+    const lamp = own('hot', { basic: true }), pack = group(box(0.95, 0.12, 0.6, 'carbon', 0, 0.06), box(0.9, 0.62, 0.55, 'hot', 0, 0.18), box(0.6, 0.34, 0.02, 'carbon', -0.08, 0.34, 0.28), dial, cyl(0.045, 0.04, lamp, 0.32, 0.8, 0, 0.045, 14), box(0.7, 0.04, 0.04, 'steel', 0, 0.98), box(0.04, 0.2, 0.04, 'steel', -0.33, 0.8), box(0.04, 0.2, 0.04, 'steel', 0.33 + 0.02, 0.8, 0.12), many(new THREE.CylinderGeometry(0.09, 0.09, 0.06, 16).rotateX(Math.PI / 2), 'carbon', 4, (i, q) => q.position.set(i % 2 ? 0.34 : -0.34, 0.09, i < 2 ? -0.27 : 0.27)));
+    pack.position.set(-1.5, 0, Z + 2.1); pack.rotation.y = 0.2; g.add(pack);
+    // Its two cables lie on the ground, then climb to the ends of the front strips
+    for (const e of [-1, 1]) {
+      const run = new THREE.CatmullRomCurve3([V(-1.5 + e * 0.46, 0.4, Z + 2.1), V(-1.5 + e * 0.75, 0.12, Z + 2.2), V(-1.5 + e * 1.1, 0.03, Z + 2.25), V(e * 2.9, 0.03, Z + 2.02), V(e * (L / 2 - 0.3), 0.03, Z + 1.9), V(e * (L / 2 + 0.2), 0.12, Z + 1.75), V(e * (L / 2 + 0.3), 1, Z + 1.6), V(e * (L / 2 + 0.08), TOP + TIE, Z + 1.467)], false, 'centripetal');
+      const lead = new THREE.Mesh(new THREE.TubeGeometry(run, 90, 0.024, 8), mat(e < 0 ? 'carbon' : 'bad')); lead.castShadow = true; g.add(lead);
+    }
+    // A string pulled tight between the ends, to see the middle rise and fall against
+    const string = group(box(L, 0.014, 0.014, own('hivis', { basic: true }), 0, 0.03, W / 2 + 0.03), box(0.03, 0.09, 0.03, 'steel', -L / 2 + 0.02, -0.01, W / 2 + 0.03), box(0.03, 0.09, 0.03, 'steel', L / 2 - 0.02, -0.01, W / 2 + 0.03)); at.add(string);
 
     // --------------------------------------------------- the line of force, the cracks and the crushed crown
     const NB = 46, bm = own(0xffffff, { basic: true }), beads = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.017, 0.085, 4, 8).rotateZ(Math.PI / 2), bm, NB); beads.frustumCulled = false; at.add(beads);
@@ -130,36 +143,39 @@ export default {
     const beside = group(old, oldStand); g.add(beside);
 
     // -------------------------------------------------------------------------------------------- state
-    let peak = 20, now = 20, phase = 'cold', racksOn = 'all', apart = 0, k = 0, pair = false, sag = 0, hop = -1, crush = 0, warmed = false, u = 0, ui_ = null;
+    let peak = 20, now = 20, phase = 'cold', racksOn = 'all', look = 'whole', k = 0, sag = 0, hop = -1, crush = 0, warmed = false, u = 0, ui_ = null;
     const CASE = { none: { live: 0 }, all: { live: FLOOR.live }, half: { live: FLOOR.live, half: true }, many: { live: 35 } };
     const want = (i) => (racksOn === 'none' ? 0 : racksOn === 'all' ? (i < 12 ? 1 : 0) : racksOn === 'half' ? (i < 6 ? 1 : 0) : 1);
     const state = () => judge({ ...CASE[racksOn], T: peak });
     let S = state();
     const tonnes = (kPa) => (kPa * L * W) / FLOOR.g, own_t = (F.dead_mass_kg_m2 * L * W) / 1000, old_t = own_t / (1 - F.dead_mass_reduction_vs_744kg_pt_pct / 100);
+    const rose = () => Math.round(cassette({ ...CASE[racksOn], T: 20 }).drop - S.drop);
     function speak() {
       S = state(); if (!ui_) return;
-      const { v, nums, main } = ui_, mm = Math.round(Math.abs(S.drop)), rose = Math.round(cassette({ ...CASE[racksOn], T: 20 }).drop - S.drop);
+      const { v, nums, main } = ui_, mm = Math.round(Math.abs(S.drop)), up = rose();
       nums.set({ T: ui.fmt(now), E: ui.fmt(peak > 20 ? energy(peak) : 0, 1), P: ui.fmt(S.P / FLOOR.g) });
       if (phase === 'heat') v.say('warn', 'The strips are trying to shrink back to the length they remember. That pulls the two ends of the arch together.', 'Tightening');
-      else if (S.state === 'crushed') v.say('bad', `Nearly ${ui.fmt(tonnes(35) / 10) * 10} tonnes. The top of the arch is squeezed to ${ui.fmt(S.squeeze)} MPa and the concrete is rated at ${FLOOR.fc}. This is where our floor breaks.`, 'Crushed');
+      else if (S.state === 'crushed') v.say('bad', `Nearly ${ui.fmt(tonnes(35) / 10) * 10} tonnes, more than twice the design load. The top of the arch is squeezed to ${ui.fmt(S.squeeze)} MPa and the concrete is rated at ${FLOOR.fc}. This is where our floor breaks.`, 'Crushed');
       else if (S.state === 'cracked') v.say('bad', `The strips are cold and slack. The ends slide apart, the middle sinks ${mm} mm and the concrete cracks underneath.`, 'Cracks');
       else if (S.state === 'tooTight') v.say('bad', 'With no racks to push back, the strips lift the middle too hard and the top cracks. The warming would have to go in steps as the racks arrive.', 'Too tight');
       else if (S.state === 'bends') v.say(warmed ? 'warn' : 'bad', `Racks on one half push the line of force ${ui.fmt(Math.abs(S.quarter.e))} mm off centre. Squeezing alone cannot carry that. The floor needs extra bars there.`, 'Bends');
       else if (!warmed) v.say('idle', 'Empty and cold. It holds its own weight, but it has no racks to carry yet.');
-      else v.say('ok', `The strips have pulled tight, and they keep their grip once cool. The middle came up ${rose} mm and the cracks closed. The floor weighs ${ui.fmt(own_t, 1)} tonnes and carries ${ui.fmt(tonnes(FLOOR.live))}.`);
-      main.label(phase === 'cold' ? 'Warm the strips' : phase === 'heat' ? 'Warming the strips' : 'Start again, cold');
+      else v.say('ok', `The strips have pulled tight, and they keep their grip once cool. The middle came up ${up} mm and the cracks closed. The floor weighs ${ui.fmt(own_t, 1)} tonnes and carries ${ui.fmt(tonnes(FLOOR.live))}.`);
+      main.label(S.state === 'crushed' && phase !== 'heat' ? 'Clear it and start again' : phase === 'cold' ? 'Warm the strips' : phase === 'heat' ? 'Warming the strips' : 'Start again, cold');
     }
     function warm() {
       if (phase === 'heat') return;
-      if (phase !== 'cold') { phase = 'cold'; peak = now = 20; warmed = false; speak(); tags(); return; }
-      if (apart) { apart = 0; ui_.apart.set(0); }
+      const broke = S.state === 'crushed';
+      if (phase !== 'cold' || broke) { if (broke) { racksOn = 'all'; ui_.racks.set('all'); } phase = 'cold'; peak = now = 20; warmed = false; speak(); tags(); return; }
+      if (look === 'layers') show('whole');
       phase = 'heat'; sound.play('whoosh'); speak(); tags();
       if (calm) { peak = now = FLOOR.warm; finish(); }
     }
     function finish() { phase = 'cool'; warmed = true; sound.play('clunk'); speak(); tags(); done('floor'); }
+    function show(x) { look = x; ui_.look.set(x); tags(); fly({ time: 1.4, ...VIEW[x]() }); }
     function jump() {
-      if (hop >= 0 && hop < 0.7) return;
-      if (apart) { apart = 0; ui_.apart.set(0); }
+      if ((hop >= 0 && hop < 0.7) || (S.state === 'crushed' && phase !== 'heat')) return;
+      if (look === 'layers') show('whole');
       hop = 0; ui_.bars.hidden = false; if (calm) land();
     }
     function land() {
@@ -167,31 +183,34 @@ export default {
       T.jump.text(warmed ? `${ui.fmt(a, 1)}% g. Steady underfoot` : `${ui.fmt(a, 1)}% g. Like a springy footbridge`); T.jump.el.className = `tag ${warmed ? 'ok' : 'bad'}`; T.jump.visible = true; jumped = 0;
     }
     let amp = 0, jumped = 99, T = {};
-    const P = { jump: V(0, TOP + 2.1, Z + 0.75), strip: V(2.6, TOP - 0.34, Z + 1.5), arch: V(-1.7, TOP - 0.03, Z + 1.5), duct: V(-HOLE + 0.1, TOP - 0.05, Z + 2.2), crack: V(0, TOP - 0.02, Z + 1.5) };
+    const P = { jump: V(0, TOP + 2.1, Z + 0.75), strip: V(2.6, TOP - 0.34, Z + 1.5), arch: V(-1.7, TOP - 0.03, Z + 1.5), duct: V(-HOLE + 0.1, TOP - 0.05, Z + 2.2), crack: V(0, TOP - 0.02, Z + 1.5), pack: V(-1.5, 1.02, Z + 2.1) };
     const E = [V(2.9, 0, Z + 1.5), V(-2.6, 0, Z + 1.5), V(0.9, 0, Z + 1.5), V(-3, 0, Z + 1.5), V(1.6, 0, Z + 1.5)];
     function tags() {
       if (!T.arch) return;
-      const open = apart > 0.12, whole = !open && !pair, hurt = ['cracked', 'crushed', 'tooTight'].includes(S.state);
-      T.ex.forEach((t) => (t.visible = open)); T.pair.forEach((t) => (t.visible = pair && !open));
-      T.arch.visible = whole; T.strip.visible = whole; T.duct.visible = whole; T.crack.visible = whole && (hurt || S.state === 'bends') && phase !== 'heat';
+      const whole = look === 'whole', broke = S.state === 'crushed' && phase !== 'heat', mm = Math.round(Math.abs(S.drop));
+      T.ex.forEach((t) => (t.visible = look === 'layers')); T.pair.forEach((t) => (t.visible = look === 'pair'));
+      T.strip.visible = whole && !broke; T.duct.visible = whole && !broke && innerWidth > 1000; T.arch.visible = whole && !broke && S.state !== 'bends'; T.pack.visible = whole && !broke && phase === 'cold';
+      const say = phase === 'heat' ? '' : { cracked: `Down ${mm} mm and cracked`, crushed: 'Crushed here', tooTight: `Up ${mm} mm, top cracked`, bends: 'Force leaves the middle', tight: warmed ? `Back up ${rose()} mm` : '' }[S.state] ?? '';
+      T.crack.visible = whole && !!say; T.crack.text(say); T.crack.el.className = `tag ${S.state === 'tight' ? 'ok' : 'bad'}`; T.crack.at.x = S.state === 'bends' ? -2.25 : 0;
       T.strip.el.className = phase === 'heat' ? 'tag hot' : 'tag';
       T.strip.text(phase === 'heat' ? `${ui.fmt(now)} °C and pulling` : warmed ? `Locked: ${ui.fmt(S.P / FLOOR.g)} tonnes of pull` : 'Memory steel, slack');
-      T.crack.text({ cracked: 'Cracks open', crushed: 'Crushed here', tooTight: 'Top cracks', bends: 'Force leaves the middle' }[S.state] ?? ''); T.crack.at.x = S.state === 'bends' ? -2.25 : 0; T.arch.visible = whole && S.state !== 'bends';
       if (!(jumped < 6) || S.state === 'crushed') T.jump.visible = false;
     }
 
+    let read = 20; const showHeat = () => { const n = Math.round(now); if (n !== read) dial.text(`${(read = n)} °C`); };
     function pose(dt, t) {
+      showHeat();
       const fast = (a, b, r) => (calm ? b : damp(a, b, r, dt));
-      k = fast(k, smooth(apart), 9); if (Math.abs(k - smooth(apart)) < 1e-3) k = smooth(apart);
+      const goal = +(look === 'layers'); k = fast(k, goal, 5); if (Math.abs(k - goal) < 2e-3) k = goal;
       layers.forEach(([o, y]) => { o.position.y = y * k * gap; });
-      const near = k < 0.02, broken = near && S.state === 'crushed' && phase !== 'heat'; man.visible = near; beads.visible = near && fold < 0.05; beside.visible = rulers.visible = pair; fence.visible = !pair;
+      const near = k < 0.02, broken = near && S.state === 'crushed' && phase !== 'heat'; man.visible = near; beads.visible = near && fold < 0.05; beside.visible = rulers.visible = look === 'pair'; string.visible = near && look === 'whole'; fence.visible = look !== 'pair';
       sag = fast(sag, (S.drop * BIG) / 1000, 7); U.uSag.value = sag * (1 - k); sway = fast(sway, (S.sway * BIG) / 1000, 7); U.uSway.value = sway * (1 - k);
       if (broken && fold === 0) { sound.play('crack'); fall = 0; fold = 0.001; } if (broken) { fall += dt; const f = calm ? 1.35 : 4.6 * fall * fall; if (f >= 1.35 && fold < 1.35) { sound.play('thud'); dust.amount = calm ? 0 : 1; } fold = Math.min(1.35, f); } else fold = fold < 0.002 ? 0 : fast(fold, 0, 6);
       U.uFold.value = fold * (1 - k); dust.visible = dust.amount > 0.02; dust.amount *= calm ? 1 : Math.exp(-dt * 0.6); if (!broken) dust.amount = 0; if (dust.visible) dust.tick(dt);
       // Racks arrive from above and ride on the floor
       load.forEach((q, i) => {
         load[i] = near ? fast(q, want(i), 8) : 0; const e = load[i], [x, z] = RX[i], y = bend(x, z), slope = (bend(x + 0.3, z) - bend(x - 0.3, z)) / 0.6;
-        d.position.set(x, y + 1.004 + (calm ? 0 : (1 - e) * 2.2), z); d.rotation.set(0, 0, slope); d.scale.setScalar(e < 0.01 ? 1e-4 : Math.min(1, e * 1.6)); d.updateMatrix(); racks.setMatrixAt(i, d.matrix);
+        d.position.set(x, y + 1.004 + (calm ? 0 : (1 - e) * 2.2), z); d.rotation.set(0, 0, slope); d.scale.setScalar(e < 0.15 ? 1e-4 : Math.min(1, e * 1.6)); d.updateMatrix(); racks.setMatrixAt(i, d.matrix);
       });
       racks.instanceMatrix.needsUpdate = true;
       // Jumping
@@ -230,44 +249,43 @@ export default {
         const v = ui.verdict(), nums = ui.readouts({ T: ['Strips now', '°C'], P: ['Pull locked in', 'tonnes'], E: ['Electricity', 'kWh'] });
         const main = ui.button('Warm the strips', warm, { kind: 'main' });
         const bars = ui.bars({ title: 'How much the floor shakes, % of gravity', max: 2.6, limit: { value: LIMIT, text: `Limit ${LIMIT}` }, rows: [{ id: 'a', name: 'Cold', value: slack, text: ui.fmt(slack, 2) }, { id: 'b', name: 'Warmed', value: firm, text: ui.fmt(firm, 2), kind: 'ours' }] }); bars.hidden = true;
-        const slide = ui.slider({ label: 'Take it apart', min: 0, max: 100, step: 1, value: 0, format: (x) => (x ? `${x}%` : 'Whole'), onInput: (x) => { if (x && pair) { pair = false; both.set(false); view(); } apart = x / 100; tags(); } });
-        const both = ui.toggle({ label: `Stand it next to an ordinary floor`, onChange: (on) => { pair = on; if (on) { apart = 0; slide.set(0); } tags(); view(); } });
-        ui_ = { v, nums, main, bars, apart: slide };
+        const see = ui.choice({ label: 'Look at it', options: [['whole', 'Whole'], ['layers', 'In layers'], ['pair', 'Beside an ordinary one']], value: look, onChange: show });
+        const racks = ui.choice({ label: 'Racks on top', options: [['none', 'None'], ['half', 'One half'], ['all', 'Full'], ['many', 'Too many']], value: racksOn, onChange: (x) => { racksOn = x; sound.play('thud'); speak(); tags(); } });
+        ui_ = { v, nums, main, bars, racks, look: see };
         el.append(ui.row(main, ui.button('Jump on it', jump)), v, nums, bars,
-          ui.choice({ label: 'Racks on top', options: [['none', 'None'], ['half', 'One half'], ['all', 'Full'], ['many', 'Too many']], value: racksOn, onChange: (x) => { racksOn = x; sound.play('thud'); speak(); tags(); } }),
-          slide, both, ui.note(`Sag and the force line are drawn ${BIG} times larger, the bounce larger still. The colour shows heat: real steel does not glow at 175 °C.`));
+          racks, see, ui.note(`The yellow string marks level. Sag and the force line are drawn ${BIG} times larger, the bounce larger still. The colour shows heat: real steel does not glow at 175 °C.`));
         T = {
-          jump: here.tag('', P.jump, { prio: 9 }), strip: here.tag('Memory steel, slack', P.strip, { prio: 7 }), arch: here.tag('Concrete arch', P.arch, { prio: 5 }), duct: here.tag('Duct goes through', P.duct, { prio: 4 }), crack: here.tag('', P.crack, { prio: 8, cls: 'tag bad' }),
+          jump: here.tag('', P.jump, { prio: 9 }), strip: here.tag('Memory steel, slack', P.strip, { prio: 7 }), arch: here.tag('Concrete arch', P.arch, { prio: 5 }), duct: here.tag('Duct goes through', P.duct, { prio: 4 }), crack: here.tag('', P.crack, { prio: 8, cls: 'tag bad' }), pack: here.tag('Press to warm', P.pack, { prio: 6, cls: 'tag hot' }),
           ex: ['Memory steel, 4 pairs of strips', 'Carbon strips', 'Carbon frames hold the holes open', 'Pan, 3 mm thick. It stays', `Concrete, ${ui.fmt(F.equivalent_concrete_thickness_mm)} mm if spread flat`].map((s, i) => here.tag(s, E[i], { prio: 6, solid: true })),
-          pair: [here.tag(`Ours: 380 mm, ${ui.fmt(own_t, 1)} tonnes`, V(L / 2, TOP + (innerWidth <= 760 ? -1.1 : 0.05), Z + 0.1), { cls: 'tag ok', prio: 9 }), here.tag(`Ordinary: 660 mm, ${ui.fmt(old_t, 1)} tonnes`, V(L / 2, TOP + 0.05, Z - 4.1), { cls: 'tag bad', prio: 9 })],
+          pair: [here.tag(`Ours: 380 mm, ${ui.fmt(own_t, 1)} tonnes`, V(L / 2, TOP + (small() ? -1.1 : 0.05), Z + 0.1), { cls: 'tag ok', prio: 9 }), here.tag(`Ordinary: 660 mm, ${ui.fmt(old_t, 1)} tonnes`, V(L / 2, TOP + 0.05, Z - 4.1), { cls: 'tag bad', prio: 9 })],
         };
-        gap = innerWidth <= 760 ? 1.8 : 1; [0, 0.42, 0.86, 1.42, 2.05].forEach((y, i) => (E[i].y = TOP + y * gap + [TIE + 0.03, TIE + 0.03, -0.1, -0.05, 0][i]));
+        gap = small() ? 1.8 : 1; E[1].x = E[3].x = small() ? -1.9 : -2.8; [0, 0.42, 0.86, 1.42, 2.05].forEach((y, i) => (E[i].y = TOP + y * gap + [TIE + 0.03, TIE + 0.03, -0.1, -0.05, 0][i]));
         here.onClick(man, jump); here.onClick(pack, warm); here.onClick(memory, warm);
-        const view = () => fly({ time: 1.4, ...(pair ? back([15.6, 4.1, Z + 1.6], [3.6, 1.75, Z - 2], 2.3) : back([4.6, 3.1, 46.6], [-0.1, 2.45, Z], 2.35)) });
         speak(); tags(); pose(1, 0);
       },
       tick(dt, t) {
-        if (phase === 'heat') { now = peak = Math.min(FLOOR.warm, peak + dt * 42); speak(); T.strip.text(`${ui.fmt(now)} °C and pulling`); if (peak >= FLOOR.warm) finish(); }
+        if (phase === 'heat') { now = peak = Math.min(FLOOR.warm, peak + dt * (peak < 50 ? 90 : 38)); speak(); T.strip.text(`${ui.fmt(now)} °C and pulling`); if (peak >= FLOOR.warm) finish(); }
         else if (phase === 'cool' && now > 20 && !calm) { now = Math.max(20, now - dt * 38); ui_?.nums.set({ T: ui.fmt(now) }); }
         pose(dt, t);
       },
-      exit() { phase = 'cold'; peak = now = 20; warmed = false; racksOn = 'all'; apart = 0; pair = false; hop = -1; amp = 0; ui_ = null; T = {}; S = state(); },
+      exit() { phase = 'cold'; peak = now = 20; warmed = false; racksOn = 'all'; look = 'whole'; hop = -1; amp = 0; ui_ = null; T = {}; S = state(); },
     };
   },
 
   hood: [
     { h: 'Why an arch needs so little', p: 'A flat slab bends: the top squeezes, the bottom stretches, and the concrete in between does little. In an arch with the right curve all of it squeezes. For an even load that curve is a parabola, and the bending works out to nothing at every point.' },
-    { eq: 'M(x) = w x (L − x)/2 − H · 4 f x (L − x)/L² = 0\nH = w L² / (8 f)\nL = 9 m span, f = 0.285 m rise, w = load per metre, H = thrust' },
+    { eq: 'M(x) = w x (L − x)/2\n       − H · 4 f x (L − x)/L² = 0\nH = w L² / (8 f)\nL = 9 m span, f = 0.285 m rise, w = load per metre, H = thrust' },
     { h: 'What the tie does', p: 'The thrust H pushes the ends outward, and the tie holds them. Any tie stretches, and then the arch flattens and bends. Pulling the tie tight beforehand cancels the stretch. With χ the ratio of arch to tie stiffness and P the pull locked in by the strips:' },
-    { eq: 'H = (wL²/8f + χP) / (1 + χ)\nP = 4 × 980 mm² × 435 tanh((T − 50)/58) MPa\nat 175 °C: 423.5 MPa, H = 1,895 kN, crown squeeze 13.7 MPa of 22.5 allowed' },
+    { eq: 'H = (wL²/8f + χP) / (1 + χ)\nP = 4 × 980 mm²\n    × 435 tanh((T − 50)/58) MPa\nat 175 °C: 423.5 MPa, H = 1,895 kN, crown squeeze 13.7 MPa of 22.5 allowed' },
     'With a tie of plain glass fibre the same sum gives 189 MPa of stretch at the crown. Concrete cracks at 4.4.',
-    { h: 'How far the middle moves', p: 'The crown drop is our own step from the same model. If the ends spread by s, the middle falls by v. At full load that is 107 mm with cold strips and 14 mm after warming.' },
+    { h: 'How far the middle moves', p: 'The crown drop is our own step from the same model, using the bent shape in funi-floors’ [mechanics note](https://github.com/aska-physical/funi-floors/blob/1b258f4302f5599af3c87ec1cbb111c88ca77f21/MECHANICS.md). If the ends spread by s, the middle falls by v. At full load that is 107 mm with cold strips and 14 mm after warming.' },
     { eq: 'v = 25 L s / (128 f)' },
     'With racks on one half, that half goes down and the other comes up. We treat each half as a beam of its own under half the lopsided load.',
     { h: 'Why a light floor does not bounce', p: 'Light floors usually shake underfoot. The answer is to be stiff enough that nobody’s step can keep time with it. The figures here are for one person walking, the check in AISC Design Guide 11, with 1 kPa of light load on the floor. The jump is only for show, and its ripple is scaled by those figures.' },
     { table: [['', 'Strips cold', 'Warmed', 'Limit'], [['Natural beat', '3.26 Hz', '8.62 Hz', 'at least 8'], ['Shake', '2.415% g', '0.308% g', 'at most 0.5'], ['Damping used', '2.5%', '3%', '']]] },
-    { h: 'Holes for the ducts', p: 'A plain 200 mm hole through the ribs leaves 22.5 kN of shear strength. A quarter of the way along the span 186 kN is needed. An eight-sided carbon frame carries the force round the hole along its 45° sides. The strength of that frame was marked down after we pinned our figures. It still passes, and the last tab has the result. Where the holes sit along the rib is our drawing.' },
+    { h: 'Holes for the ducts', p: 'A plain 200 mm hole through the ribs leaves 22.5 kN of shear strength. A quarter of the way along the span 186 kN is needed. An eight-sided carbon frame carries the force round the hole along its 45° sides. The strength of that frame was marked down after we pinned our figures. It still passes, and the last tab has the result.' },
+    { h: 'An open question about those holes', p: `At a quarter of the way along, the rib is only about 190 mm deep, too shallow for a 200 mm hole. So we draw the big ducts near the ends, where they fit. The same beam sum gives ${Math.round(shear(L / 2 - DUCT))} kN there, more than the 238 kN in the later result. The slope of the arch should carry a good part of that, but nobody has worked out how much.` },
     { h: 'Racks on one half', p: 'The green beads show the line of force, by calculation. While it stays in the middle third of the rib, within 19 mm of centre, the rib is squeezed all over. Beyond that the beads turn red, and one edge is stretched.' },
-    { h: 'What is drawn and not computed', p: 'The speed of the warming, the number of cracks, the way the ripple spreads, and the fall when the crown is crushed.' },
+    { h: 'What is drawn and not computed', p: 'The speed of the warming, the number and width of the cracks, the way the ripple spreads, and the fall when the crown is crushed.' },
   ],
 };

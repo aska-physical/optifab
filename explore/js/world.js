@@ -10,6 +10,7 @@ export function createWorld(canvas, overlay) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.autoUpdate = false; // see `look` below
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.0;
 
@@ -27,9 +28,11 @@ export function createWorld(canvas, overlay) {
   const sunDir = sun.position.clone().normalize();
   scene.add(hemi, sun, sun.target);
   let shadowSize = 0;
-  /** Point the sharp part of the shadow at what is being looked at. */
+  const aimed = V(Infinity);
+  /** Point the sharp part of the shadow at what is being looked at. Returns true when it has moved. */
   function aimShadow(at, size) {
-    if (Math.abs(size - shadowSize) > shadowSize * 0.15) {
+    const wider = Math.abs(size - shadowSize) > shadowSize * 0.15;
+    if (wider) {
       shadowSize = size;
       Object.assign(sun.shadow.camera, { left: -size, right: size, top: size, bottom: -size, near: 1, far: 420 });
       sun.shadow.camera.updateProjectionMatrix();
@@ -37,6 +40,8 @@ export function createWorld(canvas, overlay) {
     const step = size / 40; // snapped, so edges do not crawl
     sun.target.position.set(Math.round(at.x / step) * step, Math.round(at.y / step) * step, Math.round(at.z / step) * step);
     sun.position.copy(sun.target.position).addScaledVector(sunDir, 200);
+    const moved = wider || !aimed.equals(sun.target.position); aimed.copy(sun.target.position);
+    return moved;
   }
 
   let night = 0, nightGoal = 0;
@@ -58,11 +63,12 @@ export function createWorld(canvas, overlay) {
   /** Keep the subject centred in the part of the screen that no panel covers. Pixels. */
   function setInset(left, bottom) { inset.left = left; inset.bottom = bottom; }
 
-  function flyTo({ pos, target, fov = 30, time = 1.6 }) {
+  /** Where a view narrower than 5 to 4 has to stand, as a multiple of the distance it was drawn for. */
+  const back = (w, h, most) => clamp(1.25 / (w / h), 1, most);
+  /** Move the camera. A narrow view stands further back, unless `fit` is false. */
+  function flyTo({ pos, target, fov = 30, time = 1.6, fit = true }) {
     const p1 = Array.isArray(pos) ? V(...pos) : pos.clone(), t1 = Array.isArray(target) ? V(...target) : target.clone();
-    // A tall, narrow view needs more distance to show the same width.
-    const w = innerWidth - inset.left, h = innerHeight - inset.bottom, k = clamp(1.25 / (w / h), 1, inset.bottom ? 2.1 : 3);
-    p1.sub(t1).multiplyScalar(k).add(t1);
+    if (fit) p1.sub(t1).multiplyScalar(back(innerWidth - inset.left, innerHeight - inset.bottom, inset.bottom ? 2.1 : 3)).add(t1);
     flight?.done(false);
     if (calm || time === 0) { camera.position.copy(p1); controls.target.copy(t1); camera.fov = fov; return Promise.resolve(true); }
     const p0 = camera.position.clone(), t0 = controls.target.clone(), f0 = camera.fov;
@@ -130,63 +136,158 @@ export function createWorld(canvas, overlay) {
     el.className = cls;
     if (typeof content === 'string') el.textContent = content; else el.append(content);
     overlay.append(el);
-    const t = { el, at: at.isVector3 ? at : V(...at), prio, solid, visible: true, text(s) { el.textContent = s; t.w = 0; }, remove() { el.remove(); tags.delete(t); } };
+    const t = { el, at: at.isVector3 ? at : V(...at), prio, solid, pin: cls === 'pin', visible: true, text(s) { el.textContent = s; t.w = 0; }, remove() { el.remove(); tags.delete(t); } };
     tags.add(t); return t;
   }
+  // Pins are round, 34 pixels wide, and may carry a name on one side. Each finds a seat near its point, clear of the
+  // others and of the words on the page. After that, the names are opened where there is room.
+  const SEATS = [[0, 0], [36, 0], [-36, 0], [0, -38], [22, -34], [-22, -34], [38, -30], [-38, -30]];
+  const R = 18, clash = (list, b) => list.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+  const seat = (t, [dx, dy]) => [t.x + dx - R, t.y + dy - 46, t.x + dx + R, t.y + dy - 9];
+  const beside = (t, side, slack) => { const b = seat(t, SEATS[t.seat]); if (side > 0) b[2] += t.w - 34 + slack; else b[0] -= t.w - 34 + slack; return b; };
+  let spots = '', still = 0;
+  function placePins(pins, W, H) {
+    // While the view moves a pin keeps the seat it has. Once the view has settled they are all seated afresh.
+    const now = pins.map((t) => `${t.x.toFixed(1)},${t.y.toFixed(1)},${t.w}`).join(); still = now === spots ? still + 1 : 0; spots = now;
+    if (still > 13) return; if (still === 13) pins.forEach((t) => { t.seat = t.side = 0; });
+    const taken = [...api.avoid()], free = (b) => b[0] > 2 && b[1] > 2 && b[2] < W - 2 && b[3] < H - 2 && !clash(taken, b);
+    const sat = pins.filter((t) => {
+      const was = t.seat ?? 0; t.seat = [was, ...SEATS.keys()].find((k) => k < (W > 760 ? 9 : 4) && free(seat(t, SEATS[k])));
+      if (t.seat !== undefined) taken.push(t.box = seat(t, SEATS[t.seat]));
+      return t.seat !== undefined;
+    });
+    for (const t of sat) {
+      taken.splice(taken.indexOf(t.box), 1);
+      const was = t.side; t.side = [was, 1, -1].find((k) => k && free(beside(t, k, k === was ? 0 : 8))) ?? 0; // a little slack, so names do not flicker
+      taken.push(t.side ? beside(t, t.side, 0) : t.box);
+      const [dx, dy] = SEATS[t.seat], key = `${t.side},${t.seat}`;
+      if (key !== t.key) {
+        t.key = key; t.el.classList.toggle('small', !t.side); t.el.classList.toggle('west', t.side < 0);
+        t.el.style.setProperty('--stem', `${Math.hypot(dx, 12 - dy)}px`); t.el.style.setProperty('--lean', `${Math.atan2(dx, 12 - dy)}rad`);
+      }
+      move(t, t.x + dx, t.y + dy); show(t, true);
+    }
+    for (const t of pins) if (t.seat === undefined) show(t, false);
+  }
+  const move = (t, x, y) => { const k = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; if (k !== t.at_) t.el.style.transform = t.at_ = k; };
+  const show = (t, on) => { if (t.on !== on) { t.on = on; t.el.style.visibility = on ? '' : 'hidden'; } };
   function placeTags() {
-    const W = canvas.clientWidth, H = canvas.clientHeight, taken = [];
+    const W = canvas.clientWidth, H = canvas.clientHeight, taken = [], pins = [];
     for (const t of [...tags].sort((a, b) => b.prio - a.prio)) {
       q.copy(t.at).project(camera);
-      let on = t.visible && q.z < 1 && Math.abs(q.x) < 1.05 && Math.abs(q.y) < 1.05;
-      if (on) {
-        const x = ((q.x + 1) / 2) * W, y = ((1 - q.y) / 2) * H;
-        if (!t.w) { t.w = t.el.offsetWidth; t.h = t.el.offsetHeight; }
-        const b = [x - t.w / 2 - 3, y - t.h - 3, x + t.w / 2 + 3, y + 3];
-        const clash = taken.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
-        if (clash && !t.solid) t.el.classList.add('small'); else { t.el.classList.remove('small'); taken.push(b); }
-        t.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
-      }
-      if (t.on !== on) { t.on = on; t.el.style.visibility = on ? '' : 'hidden'; }
+      const on = t.visible && q.z < 1 && Math.abs(q.x) < 1.05 && Math.abs(q.y) < 1.05;
+      if (!on) { show(t, false); continue; }
+      t.x = ((q.x + 1) / 2) * W; t.y = ((1 - q.y) / 2) * H;
+      if (!t.w) { if (t.pin) t.el.classList.remove('small'); t.w = (t.pin ? t.el.firstChild : t.el).offsetWidth; t.h = t.el.offsetHeight; t.key = ''; }
+      if (t.pin) { pins.push(t); continue; }
+      const b = [t.x - t.w / 2 - 3, t.y - t.h - 3, t.x + t.w / 2 + 3, t.y + 3], small = !t.solid && clash(taken, b);
+      if (small !== t.el.classList.contains('small')) t.el.classList.toggle('small', small);
+      if (!small) taken.push(b);
+      move(t, t.x, t.y); show(t, true);
     }
+    if (pins.length) placePins(pins, W, H); else spots = '';
   }
+  // Names are measured once, and again when the fonts arrive or the page changes shape.
+  const measure = () => { still = 0; spots = ''; tags.forEach((t) => { t.w = 0; }); };
+  document.fonts?.ready.then(measure);
 
   // ------------------------------------------------------------------ time
   const ticks = new Set();
   /** Run `fn(dt, t)` each frame. Returns a function that stops it. */
   function onTick(fn) { ticks.add(fn); return () => ticks.delete(fn); }
-  let dpr = Math.min(devicePixelRatio || 1, 2), slow = 0, last = 0, clock = 0;
+  const DPR = Math.min(devicePixelRatio || 1, 2), MIN = Math.min(DPR, 0.85);
+  let dpr = DPR, last = 0, clock = 0, wide = 0, W = 1, H = 1;
   function size() {
-    const w = canvas.clientWidth, h = canvas.clientHeight;
-    renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+    W = canvas.clientWidth || 1; H = canvas.clientHeight || 1;
+    renderer.setPixelRatio(dpr); renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix(); redraw();
   }
-  addEventListener('resize', size);
-  const aim = V();
+  addEventListener('resize', () => {
+    // Turning a phone changes how far back the camera has to stand to show the same thing.
+    const k = back(innerWidth, innerHeight, 2.1);
+    if (!api.locked && !flight && Math.abs(k / wide - 1) > 0.02) camera.position.sub(controls.target).multiplyScalar(k / wide).add(controls.target);
+    wide = k; size(); measure();
+  });
+
+  /** Match the resolution to the machine: down a step after a slow second, and back up at most twice. */
+  let mean = 0.016, since = 0, ups = 2;
+  function pace(raw) {
+    if (raw > 0.4) return; // a hitch, such as a part being built, says nothing about the frame rate
+    mean = lerp(mean, raw, 0.05); since += raw;
+    if (mean > 0.03 && since > 1.2 && dpr > MIN) { dpr = Math.max(MIN, dpr * 0.8); since = 0; size(); }
+    else if (mean < 0.0185 && since > 12 && dpr < DPR && ups) { ups--; dpr = Math.min(DPR, dpr / 0.8); since = 0; size(); }
+  }
+
+  // Nothing is drawn again until something on the stage has changed, and the shadows only when something that casts
+  // one has moved. Each frame the scene is written down as a list of numbers and compared with the last list.
+  const book = () => ({ was: new Float64Array(8192), n: 0, end: 0, changed: false });
+  const put = (b, v) => { if (b.n === b.was.length) { const w = new Float64Array(b.n * 2); w.set(b.was); b.was = w; } if (b.was[b.n] !== v) { b.was[b.n] = v; b.changed = true; } b.n++; };
+  const close = (b) => { const c = b.changed || b.n !== b.end; b.end = b.n; b.n = 0; b.changed = false; return c; };
+  const looks = book(), casts = book();
+  const tint = (c) => { if (c?.isColor) { put(looks, c.r); put(looks, c.g); put(looks, c.b); } };
+  const image = (t) => { if (t) { put(looks, t.version); put(looks, t.offset.x); put(looks, t.offset.y); put(looks, t.repeat.x); put(looks, t.repeat.y); } };
+  function paintOf(m) {
+    put(looks, m.id); put(looks, m.version); put(looks, m.opacity); put(looks, m.visible ? 1 : 0); put(looks, m.emissiveIntensity ?? 0); put(looks, m.roughness ?? 0); put(looks, m.metalness ?? 0);
+    tint(m.color); tint(m.emissive); image(m.map); image(m.emissiveMap); image(m.alphaMap);
+    if (m.isShaderMaterial || Object.hasOwn(m, 'onBeforeCompile')) looks.changed = true; // its own numbers cannot be seen from here
+  }
+  function note(o) {
+    if (!o.visible) return;
+    const drawn = o.isMesh || o.isLine || o.isPoints || o.isSprite, b = drawn && !o.castShadow ? looks : casts, { position: p, quaternion: r, scale: s } = o;
+    put(b, o.id);
+    if (o.matrixAutoUpdate) { put(b, p.x); put(b, p.y); put(b, p.z); put(b, r.x); put(b, r.y); put(b, r.z); put(b, r.w); put(b, s.x); put(b, s.y); put(b, s.z); }
+    else for (const v of o.matrix.elements) put(b, v);
+    if (drawn) {
+      const g = o.geometry;
+      put(b, g.id); put(b, g.attributes.position?.version ?? 0); put(b, g.index?.version ?? 0); put(b, g.drawRange.start); put(b, g.drawRange.count); put(looks, g.attributes.color?.version ?? 0);
+      if (o.isInstancedMesh) { put(b, o.count); put(b, o.instanceMatrix.version); put(looks, o.instanceColor?.version ?? 0); }
+      if (Array.isArray(o.material)) o.material.forEach(paintOf); else paintOf(o.material);
+    } else if (o.isLight && o !== sun) { put(looks, o.intensity); tint(o.color); tint(o.groundColor); }
+    for (const c of o.children) note(c);
+  }
+  let due = 0, idle = 0, waits = 0;
+  /** Draw the next frame whatever `note` finds. */
+  function redraw() { idle = 9; waits = 9; }
+  canvas.addEventListener('webglcontextrestored', redraw);
+  function draw(raw) {
+    const e = camera.matrixWorldInverse.elements, P = camera.projectionMatrix.elements;
+    camera.updateMatrixWorld(); // also what the labels are placed with
+    for (let i = 0; i < 16; i++) { put(looks, e[i]); put(looks, P[i]); }
+    put(looks, night); put(looks, sun.intensity); put(looks, renderer.toneMappingExposure);
+    const turned = aimShadow(controls.target, clamp(camera.position.distanceTo(controls.target) * 0.62, 7, 105));
+    note(scene);
+    const moved = close(casts); due = due || moved || turned; idle += raw; waits++;
+    // Once a second it is drawn anyway, in case something changed that is not in the list.
+    if (!close(looks) && !due && idle < 1) return false;
+    // A machine that has already had to drop its resolution gets fresh shadows every third frame.
+    if (due && (dpr === DPR || turned || waits > 2) || idle >= 1) { renderer.shadowMap.needsUpdate = true; due = false; waits = 0; }
+    idle = 0; renderer.render(scene, camera); return true;
+  }
+
   function frame(now) {
     requestAnimationFrame(frame);
     if (document.hidden) { last = now; return; }
     const raw = (now - last) / 1000; last = now;
     const dt = clamp(raw, 0, 0.05); clock += dt;
-    // Drop the resolution, one step at a time, on machines that cannot keep up.
-    slow = raw > 0.034 ? slow + 1 : Math.max(0, slow - 0.5);
-    if (slow > 45 && dpr > 0.85) { dpr = Math.max(0.85, dpr * 0.8); slow = 0; size(); }
     if (flight) flight.step(dt);
     for (const f of ticks) f(dt, clock);
     if (Math.abs(night - nightGoal) > 0.002) applyNight((night = damp(night, nightGoal, calm ? 99 : 3, dt)));
     if (!api.locked) controls.update();
-    inset.l = calm ? inset.left : damp(inset.l, inset.left, 6, dt); inset.b = calm ? inset.bottom : damp(inset.b, inset.bottom, 6, dt);
-    const W = canvas.clientWidth, H = canvas.clientHeight;
+    for (const [k, goal] of [['l', inset.left], ['b', inset.bottom]]) inset[k] = calm || Math.abs(inset[k] - goal) < 0.3 ? goal : damp(inset[k], goal, 6, dt);
     camera.setViewOffset(W, H, -inset.l / 2, inset.b / 2, W, H);
-    aim.copy(controls.target); aimShadow(aim, clamp(camera.position.distanceTo(aim) * 0.62, 7, 105));
-    renderer.render(scene, camera);
+    if (draw(raw)) pace(raw);
     placeTags();
   }
 
   const api = {
     THREE, renderer, scene, camera, controls, canvas, overlay, calm, locked: false,
+    /** Boxes on the page that pins keep clear of, as [left, top, right, bottom]. Set by main.js. */
+    avoid: () => [],
     flyTo, setInset, onClick, onDrag, tag, onTick,
     setNight(on, now) { nightGoal = on ? 1 : 0; if (now) applyNight((night = nightGoal)); }, isNight: () => nightGoal === 1,
     onNight(f) { nightHooks.push(f); f(night); },
-    start() { size(); applyNight(night); requestAnimationFrame((t) => { last = t; frame(t); }); },
+    /** How much is hanging on the stage. For tests. */
+    get load() { return { ticks: ticks.size, tags: tags.size, clickers: clickers.size, drags: drags.size, dpr }; },
+    start() { wide = back(innerWidth, innerHeight, 2.1); size(); applyNight(night); requestAnimationFrame((t) => { last = t; frame(t); }); },
   };
   return api;
 }
