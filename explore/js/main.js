@@ -123,7 +123,7 @@ function sureTab(s) {
   const out = [];
   for (const id of s.el ?? []) {
     const e = FACTS.unit.elements.find((q) => q.id === id);
-    if (e) out.push(h('div', h('p', statusChip(e.status), ' ', h('strong', e.element)), h('p.note', `${WORD[e.status]?.[1] ?? ''} ${e.note}`)));
+    if (e) out.push(h('div', h('p', statusChip(e.status), ' ', h('strong', e.element)), h('p.note', WORD[e.status]?.[1] ?? ''), e.note && h('details', h('summary', 'The record’s own note, for researchers'), h('p.note', e.note))));
   }
   for (const n of FACTS.since.filter((q) => q.stations.includes(s.id))) out.push(h('div.since', h('strong', 'Found since'), n.plain, ' ', h('a', { href: `${REPO}${n.repo}/blob/${n.commit}/${n.path}`, target: '_blank', rel: 'noopener' }, 'See the result')));
   if (s.sure) out.push(...nodesOf(s.sure));

@@ -79,8 +79,8 @@ export default {
     // ------------------------------------------------------------------ the heat, moving
     const glass = (c) => mat(c, { opacity: 0.32, roughness: 0.15 }), F = [];
     const run = (pts, r, c, o) => { g.add(pipe(pts, r, glass(c))); const f = flow(pts, { color: c, size: r * 0.9, gap: 1.5, speed: 7, ...o }); g.add(f); F.push(f); return f; };
-    const down = run([[20.6, 1.6, -6.8], [32, 1.6, -6.8], [43, 1.6, -6.8], [43, 1.9, -30], [56, 1.9, -30], [56, -26, -30]], 0.42, 'hot');
-    const up = run([[56, -26, 26], [56, 1.9, 26], [44.4, 1.9, 26], [44.4, 1.9, -4], [38, 1.6, -4], [21.4, 1.1, -4]], 0.42, 'cool');
+    const down = run([[27.2, 1.6, -6.8], [32, 1.6, -6.8], [43, 1.6, -6.8], [43, 0.6, -10], [43, 0.6, -30], [56, 0.6, -30], [56, -26, -30]], 0.42, 'hot');
+    const up = run([[56, -26, 26], [56, 1.9, 26], [44.4, 1.9, 26], [44.4, 1.9, -4], [38, 1.6, -4], [27.2, 1.1, -4]], 0.42, 'cool');
     const sky = [-18, -7, 7, 18].flatMap((x) => [-12, 12].map((z) => flow([[x, 13, z], [x, 26, z]], { color: 'warm', size: 0.26, gap: 2.4, speed: 3.4, stretch: 2.6 }))); g.add(...sky);
     for (const s of [HOT, COLD]) { const c = s === HOT ? 'hot' : 'cold'; for (let k = 0; k < 6; k++) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.06, 6, 20).rotateX(PI / 2), mat('steel')); r.position.set(s.x, -22.4 - k * 1.2, s.z); g.add(r); } g.add(cyl(0.55, 7, glass(c), s.x, -29.2, s.z)); }
 

@@ -1,8 +1,8 @@
 // Sums behind the three whole-building modes: Build it, Side by side and Test it.
 // Pure functions of the facts and of the floor, roof, collar and frame models, checked against the certificates in explore/tests/modes.test.mjs.
-import { cassette, RUPTURE, FLOOR } from './floor.js';
+import { bareLimit, cassette, RUPTURE, FLOOR } from './floor.js';
 import { strip, tonnes, CRACK, Q_PLANT } from './roof.js';
-import { punch, ORDINARY as PLAIN } from './collar.js';
+import { punch, THICKER } from './collar.js';
 import { compare } from './frame.js';
 const G = 9.80665, K = 273.15;
 const D = (F, n) => F.frame[Object.keys(F.frame).find((k) => k.startsWith(`domain_${n}`))];
@@ -36,7 +36,9 @@ const floorCracks = (live, T) => { const c = cassette({ live, T }); return c.sid
 export function warming() {
   const roof = edge(0, Q_PLANT, (q) => strip(q).pull > CRACK);
   return { empty_C: Math.floor(edge(20, FLOOR.warm, (T) => !floorCracks(0, T))), bare_C: Math.floor(edge(20, FLOOR.warm, (T) => !floorCracks(-FLOOR.sdl, T))), full_C: FLOOR.warm,
-    floor_kPa: edge(0, FLOOR.live, (q) => floorCracks(q, FLOOR.warm)), roof_kPa: roof, roofStrip_t: tonnes(roof), roofPlant_t: tonnes(Q_PLANT) };
+    floor_kPa: edge(0, FLOOR.live, (q) => floorCracks(q, FLOOR.warm)),
+    // A floor that has only had the gentle warm cracks underneath if too much goes on before the full one.
+    most_kPa: edge(0, FLOOR.live, (q) => cassette({ live: q, T: bareLimit(-FLOOR.sdl) }).tension <= RUPTURE), roof_kPa: roof, roofStrip_t: tonnes(roof), roofPlant_t: tonnes(Q_PLANT) };
 }
 
 /** Roof uplift on one 24 m by 3 m strip, kN. The suction is worked back from the certificate's own net uplift. */
@@ -60,7 +62,7 @@ export const warmestSink = (cop, drive = 58, cold = 18) => ((cold + K) * (drive 
 
 /** Load on the head of one column against what it holds. The plain slab is the 310 mm one used everywhere in these modes, by the certificate's own sum for a 250 mm slab. */
 export function columnHead(F) {
-  const p = F.floors.aci318_punching_collar_313psf, a = p.funi_floor_with_collar, b = punch({ ...PLAIN, d: OTHER_SLAB_MM - 40, dead: (OTHER_FLOOR * G) / 1000 }, 15);
+  const p = F.floors.aci318_punching_collar_313psf, a = p.funi_floor_with_collar, b = punch(THICKER, 15);
   const s = F.since.find((x) => x.id === 'collar_pattern_load').since;
   return { load: a.Vu_313psf_kN, hold: a.phi_Vn_active_collar_kN, ours: a.Vu_313psf_kN / a.phi_Vn_active_collar_kN,
     otherLoad: b.V, otherHold: b.R, other: b.use,

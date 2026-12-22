@@ -1,4 +1,4 @@
-import { ORDINARY, OURS, PSF, limit, punch } from '../models/collar.js';
+import { ORDINARY, THICKER, OURS, PSF, limit, punch } from '../models/collar.js';
 
 const TOP = 2.7, Z = 30.6, HALF = 2.2, BACK = -2.6, FRONT = 0.25, STEP = 1.875, MOST = 12;   // m, and kPa for each rack drawn
 const WIDE = { ...OURS, col: 700 };
@@ -15,7 +15,7 @@ export default {
   get view() { return back([2.9, 4.1, 46.7], [0.25, 2.2, Z], 2.2); },
   isolate: { hide: ['trees', 'people', 'truck'] },
   value: [
-    { big: EVEN, label: 'of its strength used with full racks all round', was: `A plain 250 mm slab would need ${share(ORDINARY)}. A real one would be thickened there` },
+    { big: EVEN, label: 'of its strength used with full racks all round', was: `A plain 310 mm slab would need ${share(THICKER)}. A real one would be thickened there` },
     { big: ONE, label: 'with full racks on one side only. It fails', was: 'It needs a wider column head, or a frame that takes the twist' },
   ],
   site: [
@@ -28,7 +28,7 @@ export default {
     { eq: 'V = (1.2 D + 1.6 q) × (81 m² − b²)\nb = column + d,  b₀ = 4b\nD = floor weight + 1 kPa, q = racks, d = working depth' },
     { h: 'What the ring and bars add', p: 'Squeezing concrete sideways makes it harder to tear. With a squeeze of 3.8 MPa from the ring and 480 kN from the carbon bars, the strength is:' },
     { eq: 'R = 0.75 [ (0.29 √35 + 0.30 × 3.8) b₀ d\n           + 480 kN ] = 2,756 kN' },
-    'The plain slab has 934 kN against 2,608 needed. Take the ring off our own floor and it has 1,810 kN against 2,208 needed. The extra depth is not enough by itself.',
+    'The plain 310 mm slab has 1,276 kN against 2,730 needed. Take the ring off our own floor and it has 1,810 kN against 2,208 needed. The extra depth is not enough by itself.',
     { h: 'Racks on one side', p: 'Lopsided racks try to twist the floor off the column. The code sends 40% of that twist into the same square of concrete, and one edge gets the worst of it.' },
     { eq: 'M = 0.07 × 0.8 q × 9 m × (9 m − column)²\nv = V / (b₀ d) + 0.4 M (b/2) / J\nM = twist, v = highest shear stress\nat q = 15 kPa: 1.973 + 0.674 = 2.648 MPa against 2.463 allowed' },
     'J measures how well that square of concrete resists twist. The check keeps the full weight of both sides and adds the twist on top, which is cautious. Count only the racks that are there and our copy of the formula gives 73%. A checker would still expect the cautious sum to pass.',
@@ -36,7 +36,7 @@ export default {
     { h: 'What is drawn and not computed', p: 'The slope of the cone, the moment the floor lets go and the way it falls. We drop a floor as soon as it passes the code limit. That limit has safety factors in it, so a real slab should hang on for longer. Both floors are cut off at the front, and our ring and bars are drawn in front of the cut, so you can see in.' },
   ],
   sure: [
-    { h: 'What we are assuming', list: ['The ring keeps squeezing at 3.8 MPa for the life of the building.', 'The code rule for squeezed concrete was written for tensioned cables. We apply it to a ring.', 'The concrete round the column is solid and 335 mm deep to the steel. The floor pieces are a 55 mm shell on ribs, so a solid head has to be cast there. It is not designed, and its weight is not counted. Nor is the member that carries the ends of the pieces that stop between columns.', 'The ordinary slab is the plain case: 250 mm, no studs and no thick pad. Heavy floors are normally given one or the other, and would then do much better than this one.', 'The floor page compares weight with a thicker slab, 310 mm. Without studs that one fails here too: by the same sum it needs 214% of its strength.'] },
+    { h: 'What we are assuming', list: ['The ring keeps squeezing at 3.8 MPa for the life of the building.', 'The code rule for squeezed concrete was written for tensioned cables. We apply it to a ring.', 'The concrete round the column is solid and 335 mm deep to the steel. The floor pieces are a 55 mm shell on ribs, so a solid head has to be cast there. It is not designed, and its weight is not counted. Nor is the member that carries the ends of the pieces that stop between columns.', 'The ordinary slab is the plain case: 310 mm, as on every other page, with no studs and no thick pad. Heavy floors are normally given one or the other, and would then do much better than this one.', `Our source certificate runs the same sum on a thinner slab, 250 mm. That one carries 2,608 kN on 934 kN, so it needs ${share(ORDINARY)} of its strength.`] },
     { h: 'What would prove us wrong', p: 'One column head, cast full size and pushed from below until it fails, once evenly and once off centre. Before the safety factor is taken off, the sum expects 3,675 kN. If it breaks well short of that, the squeeze is not doing what we claim.' },
   ],
   sources: [['aska-physical/funi-floors', 'results/certificate.json', 'both column heads at 313 psf'], ['aska-physical/funi-floors', 'verify.py', 'the punching formula run on this page'], ['aska-physical/optifab', 'docs/MODEL.md', 'section 5, the tightest margin']],
@@ -65,7 +65,7 @@ export default {
 
     /** One column with the floor around it. */
     function rig(x, ours) {
-      const deep = ours ? (px, pz) => 0.115 + 0.265 * (1 - (2 * Math.min(4.5, Math.max(0, Math.hypot(Math.max(0, Math.abs(px) - 0.25), Math.max(0, Math.abs(pz) - 0.25))))) / 9) ** 2 : () => 0.25;
+      const deep = ours ? (px, pz) => 0.115 + 0.265 * (1 - (2 * Math.min(4.5, Math.max(0, Math.hypot(Math.max(0, Math.abs(px) - 0.25), Math.max(0, Math.abs(pz) - 0.25))))) / 9) ** 2 : () => 0.31;
       const t = deep(0, 0), out = 0.25 + t * 1.45, m = ours ? conc : grey, in_ = [-0.25, 0.25, -0.25, FRONT];
       const floor = group(
         chunk([-HALF, -out, BACK, FRONT], [-HALF, -0.25, BACK, FRONT], deep, m), chunk([out, HALF, BACK, FRONT], [0.25, HALF, BACK, FRONT], deep, m), chunk([-out, out, BACK, -out], [-0.25, 0.25, BACK, -0.25], deep, m));
@@ -96,7 +96,7 @@ export default {
     let n = 0, lop = false, wide = false, ui_ = null, T = [];
     const live = () => n * STEP, psf = () => live() / PSF;
     function solve(silent) {
-      A.res = punch(ORDINARY, live(), lop); B.res = punch(wide ? WIDE : OURS, live(), lop); B.head.visible = wide;
+      A.res = punch(THICKER, live(), lop); B.res = punch(wide ? WIDE : OURS, live(), lop); B.head.visible = wide;
       for (const r of rigs) { const down = r.res.use > 1; if (down && !r.down) { r.v = 0; if (!silent) sound.play('crack'); } r.down = down; r.cone.visible = r.res.use > 0.7; r.cone.children.forEach((l) => l.scale.set(clamp((r.res.use - 0.65) / 0.35), 1, 1)); }
       if (!ui_) return;
       const pc = (r) => `${ui.fmt(r.res.use * 100)}%`, { v, bars, add, slide } = ui_, hold = ui.fmt(B.res.R), push = ui.fmt(B.res.V);
@@ -132,7 +132,7 @@ export default {
       group: g,
       enter(here, el) {
         const v = ui.verdict(), btn = ui.button('Add racks', add, { kind: 'main' });
-        const bars = ui.bars({ title: 'Share of its strength used', max: 1.6, limit: { value: 1, text: 'Code limit' }, rows: [{ id: 'a', name: 'Plain 250 mm slab', value: 0, text: '' }, { id: 'b', name: 'Ours, with the ring', value: 0, text: '', kind: 'ours' }] });
+        const bars = ui.bars({ title: 'Share of its strength used', max: 1.6, limit: { value: 1, text: 'Code limit' }, rows: [{ id: 'a', name: 'Plain 310 mm slab', value: 0, text: '' }, { id: 'b', name: 'Ours, with the ring', value: 0, text: '', kind: 'ours' }] });
         const slide = ui.slider({ label: 'Load on both floors', min: 0, max: MOST, step: 1, value: n, format: (x) => `${ui.fmt(x * STEP, x ? 1 : 0)} kPa, ${ui.fmt((x * STEP) / PSF)} psf`, onInput: (x) => { n = x; solve(); if (A.down) done('collar'); } });
         const where = ui.choice({ label: 'Where the racks stand', options: [['all', 'All round'], ['one', 'One side only']], value: 'all', onChange: (x) => { lop = x === 'one'; if (lop && n < 8) n = 8; solve(); if (A.down) done('collar'); } });
         const fix = ui.toggle({ label: 'Give ours a wider column head, 700 mm', value: false, onChange: (x) => { wide = x; sound.play('clunk'); solve(); } });

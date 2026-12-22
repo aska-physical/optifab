@@ -87,11 +87,11 @@ function stopsFor(F, fmt) {
     { id: null, title: 'What it adds up to', secs: 0, still: 1, end: true,
       pos: [[70, 30, 100], [92, 48, 118]], look: [[0, 8, 4], [2, 5, 0]],
       sum: [
-        [`${Math.floor((cool.extra_it_power_at_fixed_supply_low_MW / cool.P_it_MW) * 100)}% more`, 'computing on the same grid connection', 'Power the cooling no longer needs'],
-        [`${fmt(cool.cooling_electricity_reduction_pct)}% less`, 'electricity for cooling', `Site power ${fmt(cool.PUE_funi_frame, 2)} times the servers’, not ${fmt(cool.PUE_conventional, 2)}. Power supply losses left out`],
-        ['0 litres', 'of water evaporated', `Cooling towers: ${fmt(cool.potable_water_saved_million_L_yr)} million a year. Chillers cooled by air: none`],
-        [`${fmt(fr.structural_dead_mass_reduction_pct)}% lighter`, 'structure to make, move and lift', `${fmt(fr.structural_dead_mass_tonnes)} t against ${fmt(fr.conv_structural_dead_mass_tonnes)} t`],
-        [`${fmt(cas.concrete_volume_reduction_vs_310mm_pt_pct)}% less`, 'concrete in every floor', `${fmt(F.floors.embodied_carbon_and_eis_leak_twin.ai_datacenter_carbon_reduction_pct)}% less carbon from making it`],
+        [`${Math.floor((cool.extra_it_power_at_fixed_supply_low_MW / cool.P_it_MW) * 100)}% more`, 'computing on the same grid connection than with a basic chiller', 'Power the cooling no longer needs'],
+        [`${fmt(cool.cooling_electricity_reduction_pct)}% less`, 'electricity for cooling than a basic chiller (COP 3)', `Site power ${fmt(cool.PUE_funi_frame, 2)} times the servers’, not ${fmt(cool.PUE_conventional, 2)}. Power supply losses left out`],
+        ['0 litres', 'of water evaporated. Chillers cooled by air use none either', `Cooling towers: ${fmt(cool.potable_water_saved_million_L_yr)} million a year`],
+        [`${fmt(fr.structural_dead_mass_reduction_pct)}% lighter`, 'roof, one floor and walls than our plain reference', `${fmt(fr.structural_dead_mass_tonnes)} t against ${fmt(fr.conv_structural_dead_mass_tonnes)} t`],
+        [`${fmt(cas.concrete_volume_reduction_vs_310mm_pt_pct)}% less`, 'concrete in each floor piece. What joins it to the columns is not counted', `${fmt(F.floors.embodied_carbon_and_eis_leak_twin.ai_datacenter_carbon_reduction_pct)}% less carbon from making it`],
       ] },
   ];
 }
@@ -239,7 +239,7 @@ function props({ world, building, kit, sound, calm }, F) {
   const blow = (time) => { for (let k = 0; k < 70; k++) { const u = (time * 0.55 + k * 0.41421) % 1, z = Z[Math.floor(u * 100)] + (Z[Math.floor(u * 100) + 1] - Z[Math.floor(u * 100)]) * ((u * 100) % 1), a = k * 2.399, r = inner(z) * 0.86 * Math.sqrt((k % 23) / 23); dot.position.set(Math.cos(a) * r, Math.sin(a) * r, z); dot.scale.set(1, 1, 2.5 * (0.0081 / inner(z) ** 2) ** 1.5); dot.updateMatrix(); air.setMatrixAt(k, dot.matrix); } air.instanceMatrix.needsUpdate = true; };
   beads('venturi', [[4.5, 3.75, 14.6], [4.5, 2.2, 14.8], [4.2, 0.9, 15.6]], 'cool', { size: 0.045, gap: 0.24, speed: 1.4 });
   // the gate: requests come to the control room, some go in and one is sent away
-  const asks = [['good', 0, true], ['bad', 0.34, false], ['good', 0.67, true]].map(([c, at, ok]) => ({ at, ok, o: add('gate', box(0.62, 0.42, 0.62, own(C.white, { glow: 0.15 }))), c: new THREE.Color(C[c]) }));
+  const asks = [['good', 0, true], ['bad', 0.34, false], ['good', 0.67, true]].map(([c, at, ok]) => ({ at, ok, o: add('gate', cyl(0.35, 0.8, own(C.white, { glow: 0.15 }), 0, 0, 0, 0.35, 28)), c: new THREE.Color(C[c]) }));
   const lampM = own(C.good, { glow: 0.9 }), arch = add('gate', group(box(0.24, 2.6, 0.24, 'carbon', 0, 0, -1.2), box(0.24, 2.6, 0.24, 'carbon', 0, 0, 1.2), box(0.3, 0.26, 2.66, 'carbon', 0, 2.6, 0), box(0.34, 0.16, 1.3, lampM, 0, 2.94, 0)));
   const ups = () => building.parts.control.g.position.y, neutral = new THREE.Color(C.hivis);
   let t = 0, clock = null, last = 0;
@@ -275,7 +275,7 @@ function props({ world, building, kit, sound, calm }, F) {
         const y = ups(); arch.position.set(-13.1, y, 21); gateAt.set(-13.1, y + 3.2, 21); let bad = false;
         for (const a of asks) {
           const v = ((still ? 0.22 : t / 7) + a.at) % 1, x = a.ok ? 1.5 - v * 18 : v < 0.62 ? 1.5 - Math.min(v, 0.5) * 26 : -11.5 + (v - 0.62) * 36, seen = a.ok ? v > 0.8 : v > 0.46;
-          a.o.position.set(x, y + 0.75, 21 + (a.ok || v < 0.62 ? 0 : (v - 0.62) * 9)); a.o.material.color.copy(seen ? a.c : neutral); a.o.material.emissive.copy(a.o.material.color); a.o.scale.setScalar(smooth(clamp(Math.min(v, 1 - v) * 9))); if (!a.ok) { badAt.copy(a.o.position); badAt.y += 0.5; if (v > 0.44 && v < 0.75) bad = true; if (seen !== refused) { refused = seen; badTag.text(seen ? 'Smaller tank, refused' : 'Smaller tank'); badTag.el.classList.toggle('bad', seen); } }
+          a.o.position.set(x, y + 0.42, 21 + (a.ok || v < 0.62 ? 0 : (v - 0.62) * 9)); a.o.material.color.copy(seen ? a.c : neutral); a.o.material.emissive.copy(a.o.material.color); a.o.scale.setScalar(smooth(clamp(Math.min(v, 1 - v) * 9))); if (!a.ok) { badAt.copy(a.o.position); badAt.y += 0.5; if (v > 0.44 && v < 0.75) bad = true; if (seen !== refused) { refused = seen; badTag.text(seen ? 'Smaller tank, refused' : 'Smaller tank'); badTag.el.classList.toggle('bad', seen); } }
         }
         lampM.color.setHex(bad ? C.bad : C.good); lampM.emissive.copy(lampM.color);
       }

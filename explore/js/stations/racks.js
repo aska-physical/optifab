@@ -125,7 +125,7 @@ export default {
       group: g,
       enter(here, el) {
         kind = 'ordinary'; cop = 3; base = n = shown = RACKS; out = false; narrow = innerWidth <= 1000; hide();
-        const v = ui.verdict(), nums = ui.readouts({ it: ['Computers', 'MW'], over: ['Cooling and building', 'MW'], w: ['Water a year', 'million L'] });
+        const v = ui.verdict(), nums = ui.readouts({ it: ['Computers', 'MW'], over: ['Cooling and building', 'MW'], w: ['Water a year, with towers', 'million L'] });
         const go = ui.button('Switch to this building', () => flip(kind === 'ours' ? 'ordinary' : 'ours'), { kind: 'main' });
         const load = ui.slider({ label: 'Server load', min: 40, max: TOP, step: 1, value: n, format: (x) => `${x} racks, ${f(x * RACK_MW, 1)} MW`, onInput: (x) => { n = x; say(); if (calm) pose(); }, hint: 'Push it until the breaker trips.' });
         const good = ui.slider({ label: 'How good is the ordinary chiller?', min: 3, max: 6, step: 1, value: cop, format: (x) => `COP ${x}`, onInput: (x) => { cop = x; base = ordinaryRacks(x); if (kind === 'ordinary') n = base; say(); if (calm) pose(); }, hint: 'COP is the heat moved for each unit of electricity. Chillers cooled by air reach about 3 and use no water. With cooling towers 5 or 6 is usual.' });

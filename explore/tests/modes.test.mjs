@@ -19,7 +19,7 @@ test('the job: counts, warming energy and weights', () => {
   near((1 - j.panel_t / j.otherPanel_t) * 100, f2['mass_reduction_vs_368kg_tiltup_pct'], 0.01); near(j.arch_t, 15.79, 0.01);
 });
 test('the build: a bare floor and a bare roof cannot take the full warm', () => {
-  const w = M.warming(); assert.equal(w.empty_C, 79); assert.equal(w.bare_C, 73); near(w.floor_kPa, 5.57, 0.01); near(w.roof_kPa, 0.83, 0.005); near(w.roofStrip_t, 6.1, 0.05);
+  const w = M.warming(); assert.equal(w.empty_C, 79); assert.equal(w.bare_C, 73); near(w.floor_kPa, 5.57, 0.01); near(w.most_kPa, 13, 0.1); near(w.roof_kPa, 0.83, 0.005); near(w.roofStrip_t, 6.1, 0.05);
   assert.ok(cassette({ live: 0, T: 175 }).tension > RUPTURE && cassette({ live: w.floor_kPa + 0.01, T: 175 }).tension < RUPTURE); assert.ok(strip(0).pull > CRACK && strip(w.roof_kPa + 0.01).pull < CRACK);
   // Between the two warms the floor carries that first load without cracking underneath, but not the full 15 kPa
   assert.ok(cassette({ live: w.floor_kPa, T: w.bare_C }).tension < RUPTURE && cassette({ live: 15, T: w.bare_C }).tension > RUPTURE);

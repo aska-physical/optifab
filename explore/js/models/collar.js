@@ -3,6 +3,8 @@
 
 export const BAY = 9, PSF = 0.04788026;              // m, and kPa in one psf
 export const ORDINARY = { col: 500, d: 210, dead: 6, clamp: 0, truss: 0, ring: false };
+/** The 310 mm slab the other pages compare with. It weighs 744 kg/m², and its working depth is 40 mm less than its thickness, as above. */
+export const THICKER = { ...ORDINARY, d: 270, dead: (744 * 9.80665) / 1000 };
 export const OURS = { col: 500, d: 335, dead: (195.12 * 9.80665) / 1000, clamp: 3.8, truss: 480, ring: true };
 
 /** Twist passed to the column when the live load fills one side only, kNm (ACI 318-19 section 8.4.2.3.2). */

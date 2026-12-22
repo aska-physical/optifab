@@ -73,8 +73,8 @@ export function judge(o) {
   if (c.squeeze > SQUEEZE) return { ...c, state: 'over' };
   return { ...c, state: 'tight' };
 }
-/** Hottest the strips of an empty floor can be made before its top cracks, whole °C. */
-export function bareLimit() { let T = 20; while (judge({ T: T + 1, live: 0 }).state === 'tight') T++; return T; }
+/** Hottest the strips of an empty floor can be made before its top cracks, whole °C. `live` of minus FLOOR.sdl is a floor without its finishes. */
+export function bareLimit(live = 0) { let T = 20; while (judge({ T: T + 1, live }).state === 'tight') T++; return T; }
 /** Least load on the floor before it can take the full warming, kPa to one decimal. */
 export function firstLoad() { let i = 0; while (judge({ T: F.warm, live: i / 10 }).state === 'tooTight') i++; return i / 10; }
 /** Walking check of AISC Design Guide 11. EI in N m2 per m. */

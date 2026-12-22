@@ -310,11 +310,11 @@ export function createBuilding(world) {
     hotOut: path([[20.6, HOT, -6.8], [27.2, HOT, -6.8], [27.2, 1.6, -6.8], [32.8, 1.6, -6.8], [32.8, 2.9, -6.8]]),
     coldBack: path([[32.4, 1.1, -5], [27.2, 1.1, -5], [27.2, COLD, -5], [21.4, COLD, -5]]),
     toStore: path([[31, 1.1, -5], [31, 1.1, 9], [34.2, 1.1, 9]]),
-    toWell: path([[39.4, 1.9, -6], [43, 1.9, -6], [43, 1.9, -30], [55.6, 1.9, -30]]),
+    toWell: path([[39.4, 1.9, -6], [43, 1.9, -6], [43, -0.9, -8.6], [43, -0.9, -30], [55.6, -0.9, -30], [55.6, 1.5, -30]]),
     fromWell: path([[55.6, 1.9, 26], [43.8, 1.9, 26], [43.8, 1.9, -4], [39.4, 1.9, -4]]),
   };
   yard.add(pipe(Y.hotOut, 0.24, 'hot'), pipe(Y.coldBack, 0.24, 'cold'), pipe(Y.toStore, 0.2, 'cold'), pipe(Y.toWell, 0.24, 'warm'), pipe(Y.fromWell, 0.24, 'cool'));
-  yard.add(many(new THREE.BoxGeometry(0.16, 1.6, 0.6), 'steel', 10, (i, d) => d.position.set(i < 5 ? 43 : 43.8, 0.8, i < 5 ? -28 + i * 5 : -1 + (i - 5) * 6)));
+  yard.add(many(new THREE.BoxGeometry(0.16, 1.6, 0.6), 'steel', 5, (i, d) => d.position.set(43.8, 0.8, -1 + i * 6)));
   Object.assign(flows, { yard: Y });
 
   part('substation', 'H2', [0.7, 0.74],
@@ -333,7 +333,7 @@ export function createBuilding(world) {
   truck.add(many(new THREE.BoxGeometry(9, 0.05, 3), 'carbon', 25, (i, d) => d.position.set(-1.2, 1.4 + i * 0.075, 0)));
   truck.position.set(-30, 0, 38.4);
   part('truck', null, null, truck);
-  const crowd = [[-6, 0, 21, 0.4], [-4.8, 0, 21.4, -1], [8, 0, 20, 2.6], [30, 0, 2, -1.2], [40.5, 0, 14.5, 2.2], [-38, 0, 14.5, 0.3], [-40, 0, 14, 1.2], [3, 0, 29, 3], [12, 5.45, 21, 2.4], [-3, 5.45, 19.4, 0.5], [31.2, 0, -10, 1.5]];
+  const crowd = [[-6, 0, 21, 0.4], [-4.8, 0, 21.4, -1], [10.4, 0, 20.6, 2.6], [30, 0, 2, -1.2], [40.5, 0, 14.5, 2.2], [-38, 0, 14.5, 0.3], [-40, 0, 14, 1.2], [3, 0, 29, 3], [12, 5.45, 21, 2.4], [-3, 5.45, 19.4, 0.5], [31.2, 0, -10, 1.5]];
   part('people', null, null, ...crowd.map(([x, y, z, r], i) => person(x, y, z, r, i % 3 ? 'hivis' : 'hot')));
   const trees = [];
   for (const [x, z, s] of [[-28, -38, 1.2], [-52, -38, 0.9], [-60, -8, 1.3], [-57, -18, 1], [-20, 32, 0.9], [22, 31, 1], [30, 32, 1.25], [58, 38 - 8, 0.9], [-60, -36, 1.1], [18, -36, 1.2], [6, -38, 1], [-10, -37, 1.3]]) trees.push(group(cyl(0.18 * s, 2.4 * s, 'trunk', x, 0, z), many(new THREE.IcosahedronGeometry(1.5 * s, 1), 'leaf', 3, (i, d) => { d.position.set(x + (i - 1) * 0.8 * s, (3 + (i % 2) * 0.9) * s, z + (i === 1 ? 0.7 : -0.3) * s); })));

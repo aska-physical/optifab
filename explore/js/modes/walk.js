@@ -78,10 +78,10 @@ export function navigator(boxes, { x0, x1, z0, z1 }, reach = 0.34, cell = 0.5) {
 // Where to stand for each exhibit: level, board position, the way the board faces (0 looks to +z)
 export const SIGNS = {
   floor: [0, 7.6, 18.6, 0.2], collar: [0, -1.6, 19.4, 0.3], fire: [0, -9.4, 16.2, 0.6], racks: [0, 7.9, 9.6, 0.7], venturi: [0, -10.6, 10.2, 0.4], leak: [0, 11.2, 17.4, -0.3], wall: [0, 23.7, 17.4, -1.1], frame: [0, -16.4, 20.6, 0.5],
-  roof: [1, 3.2, 19.4, 0.2], gate: [1, -12.3, 17.3, 1.1], loop: [1, -14.6, 23, 1.2],
+  roof: [1, 3.2, 19.4, 0.2], gate: [1, -12.3, 17.3, 1.1], loop: [1, -14.6, 23, -1.4],
   network: [0, 13.6, 28.8, 0], cooling: [0, 39.2, -2.6, 0.2], store: [0, 34.2, 17, 0.1], sinks: [0, 53.6, 28.6, 0.1], basalt: [0, 46.4, -13.4, 0.1], vibration: [0, 45.6, 18.4, 0.1], workshop: [0, -36.4, 9.4, 0.7],
 };
-const PIPES = [[39.4, -6, 43, -6], [43, -30, 43, -6], [43, -30, 55.6, -30], [43.8, 26, 55.6, 26], [43.8, -4, 43.8, 26], [39.4, -4, 43.8, -4]]; // 1.66 m of headroom
+const PIPES = [[39.4, -6, 43, -6], [43.8, 26, 55.6, 26], [43.8, -4, 43.8, 26], [39.4, -4, 43.8, -4]]; // 1.66 m of headroom
 const underPipe = (x, z) => PIPES.some(([a, b, c, d]) => x > Math.min(a, c) - 0.9 && x < Math.max(a, c) + 0.9 && z > Math.min(b, d) - 0.9 && z < Math.max(b, d) + 0.9);
 const START = { x: 4.5, z: 32.5, level: 0, yaw: 0, pitch: 0.05 };
 
@@ -225,7 +225,7 @@ function plan({ ui, building, stations, facts }, sets, jump) {
   const { h } = ui, NS = 'http://www.w3.org/2000/svg', s = (n, a = {}, ...k) => { const e = document.createElementNS(NS, n); for (const [q, v] of Object.entries(a)) e.setAttribute(q, v); e.append(...k); return e; };
   const rect = (b, c) => s('rect', { x: b.x0.toFixed(2), y: b.z0.toFixed(2), width: (b.x1 - b.x0).toFixed(2), height: (b.z1 - b.z0).toFixed(2), class: c }), svg = s('svg', { role: 'img', 'aria-label': 'Plan of the building. Press a place to go there.' }), Y = building.flows.yard;
   // name, level, what the plan shows, where to stand, and what to look at
-  const PLACES = { in: ['Ground', 0, '-27 -27 54 54', [11.2, 11.9], [6.9, 9.4]], up: ['Upstairs', 1, '-27 -27 54 54', [6.8, 23.6], [3.4, 18.6]], out: ['Yard', 0, '-63 -43 126 86', [32.4, 22], [35, 14]] };
+  const PLACES = { in: ['Ground', 0, '-27 -27 54 54', [9.4, 5.0], [-6, 4.6]], up: ['Upstairs', 1, '-27 -27 54 54', [6.8, 23.6], [3.4, 18.6]], out: ['Yard', 0, '-63 -43 126 86', [32.4, 22], [35, 14]] };
   let shown = null; const cone = s('path', { d: 'M0,0L-3.4,-7.5A8.2,8.2 0 0 1 3.4,-7.5Z', class: 'cone' }), dot = s('circle', { r: 1.25, class: 'me' }), who = s('g', {}, cone, dot);
   function draw(k) {
     shown = k; const [, lv, vb] = PLACES[k], out = k === 'out'; svg.replaceChildren(); svg.setAttribute('viewBox', vb);
