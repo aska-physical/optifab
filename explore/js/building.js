@@ -176,7 +176,8 @@ export function createBuilding(world) {
     const g = part(name, 'S2', [0.5, 0.6]);
     const solid = [], glass = [];
     for (let i = 0; i < 17; i++) { const x = -24 + i * 3; (panels(x, i) ? glass : solid).push(x); }
-    g.add(many(new THREE.BoxGeometry(2.94, 10.9, 0.26), wallMat, solid.length, (i, d) => d.position.set(solid[i], 5.45, 0)));
+    g.add(many(new THREE.BoxGeometry(2.94, 10.9, 0.26), wallMat, solid.length, (i, d) => d.position.set(solid[i], 5.45, 0)),
+      many(new THREE.BoxGeometry(3.02, 10.86, 0.18), 'concreteDark', solid.length, (i, d) => d.position.set(solid[i], 5.45, 0)));
     if (glass.length) g.add(
       many(new THREE.BoxGeometry(2.94, 4.6, 0.12), glassMat, glass.length * 2, (i, d) => d.position.set(glass[i % glass.length], i < glass.length ? 2.6 : 8.05, 0)),
       many(new THREE.BoxGeometry(2.94, 0.85, 0.26), wallMat, glass.length, (i, d) => d.position.set(glass[i], 5.33, 0)),
@@ -307,7 +308,7 @@ export function createBuilding(world) {
     pose();
   }
   /** 0 to 1 progress of one part in the construction sequence. */
-  const built = (p) => (build === null || !p.build ? 1 : clamp((build - p.build[0]) / Math.max(p.build[1] - p.build[0], 1e-3)));
+  const built = (p) => (build === null || !p.build || p.build[1] === 0 ? 1 : clamp((build - p.build[0]) / Math.max(p.build[1] - p.build[0], 1e-3)));
   function pose() {
     const k = smooth(open);
     for (const p of Object.values(parts)) {
@@ -349,6 +350,6 @@ export function createBuilding(world) {
     /** Colour every part by the status of its element. `fn(elementId) -> status`, or null to stop. */
     setLens(fn) { lens = fn; for (const p of Object.values(parts)) p.state = '?'; paint(); },
     names: () => Object.keys(parts),
-    rackMats: { face: rackFace, side: rackSide },
+    rackMats: { face: rackFace, side: rackSide }, lampMat,
   };
 }

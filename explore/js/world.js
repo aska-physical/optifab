@@ -61,7 +61,7 @@ export function createWorld(canvas, overlay) {
   function flyTo({ pos, target, fov = 30, time = 1.6 }) {
     const p1 = Array.isArray(pos) ? V(...pos) : pos.clone(), t1 = Array.isArray(target) ? V(...target) : target.clone();
     // A tall, narrow view needs more distance to show the same width.
-    const w = innerWidth - inset.left, h = innerHeight - inset.bottom, k = clamp(1.25 / (w / h), 1, 2.1);
+    const w = innerWidth - inset.left, h = innerHeight - inset.bottom, k = clamp(1.25 / (w / h), 1, inset.bottom ? 2.1 : 3);
     p1.sub(t1).multiplyScalar(k).add(t1);
     flight?.done(false);
     if (calm || time === 0) { camera.position.copy(p1); controls.target.copy(t1); camera.fov = fov; return Promise.resolve(true); }
@@ -173,7 +173,7 @@ export function createWorld(canvas, overlay) {
     for (const f of ticks) f(dt, clock);
     if (Math.abs(night - nightGoal) > 0.002) applyNight((night = damp(night, nightGoal, calm ? 99 : 3, dt)));
     if (!api.locked) controls.update();
-    inset.l = damp(inset.l, inset.left, 6, dt); inset.b = damp(inset.b, inset.bottom, 6, dt);
+    inset.l = calm ? inset.left : damp(inset.l, inset.left, 6, dt); inset.b = calm ? inset.bottom : damp(inset.b, inset.bottom, 6, dt);
     const W = canvas.clientWidth, H = canvas.clientHeight;
     camera.setViewOffset(W, H, -inset.l / 2, inset.b / 2, W, H);
     aim.copy(controls.target); aimShadow(aim, clamp(camera.position.distanceTo(aim) * 0.62, 7, 105));

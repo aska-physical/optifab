@@ -34,7 +34,7 @@ function flatWorld() {
     setNight() {}, isNight: () => false, onNight() {}, start() { let l = 0, c = 0; const go = (t) => { requestAnimationFrame(go); const dt = Math.min(0.05, (t - l) / 1000); l = t; c += dt; ticks.forEach((f) => f(dt, c)); }; requestAnimationFrame(go); } };
 }
 
-const HOME = { pos: [92, 66, 122], target: [-9, 11, 0], fov: 30, time: 1.8 };
+const HOME = { pos: [110, 72, 139], target: [-3, 9, 0], fov: 30, time: 1.8 };
 let openGoal = 0, now = null; // `now` is the station or mode on screen
 world.onTick((dt) => { if (Math.abs(building.open - openGoal) > 0.0015) building.setOpen(world.calm ? openGoal : damp(building.open, openGoal, 3.2, dt)); });
 
@@ -67,7 +67,8 @@ export const ctx = {
 // ------------------------------------------------------------------------------ panel
 function inset() {
   const small = innerWidth <= 760, on = !panel.hidden;
-  world.setInset(on && !small ? 420 : body.classList.contains('landing') && !small && innerWidth > 1000 ? 300 : 0, on && small ? panel.offsetHeight : body.classList.contains('landing') && small ? -330 : 0);
+  const landing = body.classList.contains('landing'), stacked = innerWidth <= 1000; // on narrow screens the words sit above the model
+  world.setInset(on && !small ? 420 : landing && !stacked ? 340 : 0, on && small ? panel.offsetHeight : landing && stacked ? -330 : 0);
 }
 function sheet({ zone, title, lede, foot, onClose = home }) {
   const inner = h('div.body', { tabIndex: -1 });
@@ -84,10 +85,10 @@ function closeSheet() { panel.hidden = true; panel.replaceChildren(); body.class
 addEventListener('resize', inset);
 
 const REPO = 'https://github.com/';
-function statusChip(s) { const dark = new Set(['idea', 'rule', 'in_progress', 'checked']); return h('span.status', { style: `background:#${STATUS[s].toString(16).padStart(6, '0')};color:${dark.has(s) ? '#10222b' : '#fff'}` }, s.replace('_', ' ')); }
+function statusChip(s) { const dark = new Set(['idea', 'rule', 'in_progress', 'checked']); return h('span.status', { style: `background:#${(STATUS[s] ?? STATUS.specified).toString(16).padStart(6, '0')};color:${dark.has(s) ? '#10222b' : '#fff'}` }, s.replace('_', ' ')); }
 ctx.statusChip = statusChip;
 
-const nodesOf = (list) => list.map((x) => (typeof x === 'string' ? h('p', rich(x)) : x.nodeType ? x : x.eq ? ui.formula(x.eq) : x.list ? h('ul', x.list.map((l) => h('li', rich(l)))) : x.table ? ui.table(...x.table) : [x.h && h('h3', x.h), x.p && h('p', rich(x.p))])).flat();
+const nodesOf = (list) => list.flatMap((x) => (typeof x === 'string' ? h('p', rich(x)) : x.nodeType ? x : [x.h && h('h3', x.h), x.p && h('p', rich(x.p)), x.eq && ui.formula(x.eq), x.list && h('ul', x.list.map((l) => h('li', rich(l)))), x.table && ui.table(...x.table)])).filter(Boolean);
 
 function sureTab(s) {
   const out = [];

@@ -38,7 +38,8 @@ export function slider({ label, min, max, step = 1, value, unit = '', format, on
   const fill = () => { input.style.setProperty('--at', `${((input.value - min) / (max - min)) * 100}%`); out.textContent = show(+input.value); input.setAttribute('aria-valuetext', show(+input.value)); };
   input.addEventListener('input', () => { fill(); onInput?.(+input.value); }); fill();
   const el = h('div.slider', h('label', { for: i }, h('span', label), out), input, ends && h('div.ends', h('span', ends[0]), h('span', ends[1])), hint && h('p.hint', rich(hint)));
-  return Object.assign(el, { set(v) { input.value = v; fill(); }, get value() { return +input.value; }, input });
+  Object.defineProperty(el, 'value', { get: () => +input.value });
+  return Object.assign(el, { set(v) { input.value = v; fill(); }, input });
 }
 /** A row of buttons where one is on. Options are [value, label] pairs. */
 export function choice({ label, options, value, onChange }) {
@@ -143,7 +144,7 @@ const I = {
   cooling: 'M12 3v18M4 7.5l16 9M20 7.5l-16 9', store: 'M6 5c0-1 12-1 12 0v14c0 1-12 1-12 0zM6 11h12M6 15h12', basalt: 'M4 18l3-7 5-2 4 3 4 6zM9 5c0-1 1-1 1-2M14 6c0-1 1-1 1-2', sinks: 'M3 9h18M7 9v9M12 9v12M17 9v9M12 3v3',
   venturi: 'M2 5c6 0 7 4 10 4s4-4 10-4M2 19c6 0 7-4 10-4s4 4 10 4M4 12h12M13 9l3 3-3 3', leak: 'M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z', vibration: 'M3 12h3l2-7 4 14 3-10 2 3h4',
   gate: 'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5', loop: 'M20 12a8 8 0 1 1-2.5-5.8M20 3v4h-4', network: 'M4 6h6v5H4zM14 13h6v5h-6zM10 8.5h4a3 3 0 0 1 3 3V13', racks: 'M6 3h12v18H6zM9 7h6M9 11h6M9 15h6', workshop: 'M4 20h16M7 20v-5l4-5 5 2M11 10l-1-4M16 12l3-2M16 12l1 3',
-  walk: 'M12 4a1.5 1.5 0 1 0 .01 0M12 8l-3 3 2 3-2 6M12 8l3 3 2 1M11 14l3 2 1 4', open: 'M4 9l8-5 8 5M4 15h16M4 20h16M12 9v4', build: 'M4 21h16M8 21V4h11M8 8h9M17 4v5M15 12h4v3h-4z', compare: 'M12 3v18M4 8h5v10H4zM15 11h5v7h-5z', test: 'M13 3L5 14h6l-1 7 8-11h-6z', sure: 'M11 4a7 7 0 1 0 .01 0M16 16l5 5M8.5 11l2 2 3.5-4',
+  tour: 'M5 21V4h13l-3 4 3 4H5', walk: 'M12 4a1.5 1.5 0 1 0 .01 0M12 8l-3 3 2 3-2 6M12 8l3 3 2 1M11 14l3 2 1 4', open: 'M4 9l8-5 8 5M4 15h16M4 20h16M12 9v4', build: 'M4 21h16M8 21V4h11M8 8h9M17 4v5M15 12h4v3h-4z', compare: 'M12 3v18M4 8h5v10H4zM15 11h5v7h-5z', test: 'M13 3L5 14h6l-1 7 8-11h-6z', sure: 'M11 4a7 7 0 1 0 .01 0M16 16l5 5M8.5 11l2 2 3.5-4',
   sound: 'M4 9v6h4l5 4V5L8 9zM16 9c1.500 2 1.500 4 0 6M18.500 6.500c3 3.500 3 7.500 0 11', mute: 'M4 9v6h4l5 4V5L8 9zM16.500 9.500l5 5M21.500 9.500l-5 5', sun: 'M12 8a4 4 0 1 0 .01 0M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2', moon: 'M20 14A8 8 0 1 1 10 4a6.500 6.500 0 0 0 10 10z',
   list: 'M4 6h16M4 12h16M4 18h16', close: 'M5 5l14 14M19 5L5 19', left: 'M15 5l-7 7 7 7', right: 'M9 5l7 7-7 7', check: 'M4 12l5 6L20 6', home: 'M4 11l8-7 8 7M6 10v10h12V10',
 };

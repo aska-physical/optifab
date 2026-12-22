@@ -182,8 +182,9 @@ export function person(x = 0, y = 0, z = 0, turn = 0, vest = 'hivis') {
 export function sign(text, { w = 4, h = 1, bg = '#ffd21f', ink = '#10222b', size = 0.6 } = {}) {
   const c = document.createElement('canvas'); c.width = 1024; c.height = Math.round((1024 * h) / w);
   const g = c.getContext('2d');
+  let last = text;
   const paint = (s) => {
-    g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height); g.fillStyle = ink; g.textAlign = 'center'; g.textBaseline = 'middle';
+    last = s; g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height); g.fillStyle = ink; g.textAlign = 'center'; g.textBaseline = 'middle';
     const lines = String(s).split('\n'); let px = (c.height * size) / lines.length;
     g.font = `700 ${px}px "Barlow Semi Condensed", "Arial Narrow", sans-serif`;
     const widest = Math.max(...lines.map((l) => g.measureText(l).width));
@@ -194,7 +195,7 @@ export function sign(text, { w = 4, h = 1, bg = '#ffd21f', ink = '#10222b', size
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
   paint(text);
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 }));
-  m.text = paint; document.fonts?.ready.then(() => paint(text));
+  m.text = paint; document.fonts?.ready.then(() => paint(last));
   return m;
 }
 /** Free the GPU memory of a group you built. Shared materials are left alone. */
