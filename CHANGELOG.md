@@ -2,6 +2,23 @@
 
 Machine-checked milestones for `aska-physical/optifab`.
 
+## [Unreleased]
+
+### Added
+
+- **The project page is now a building you can walk around.** `index.html` was a copy of `monograph.html`. It is
+  now a 3D model of the campus with a station for each part, where a visitor can load, heat, shake or break it,
+  and see the ordinary way fail beside it. The monograph is unchanged at `monograph.html`.
+- `tools/build_explorer_facts.py` writes the page's figures from the certificates, the ledgers and
+  `data/`. With `--check` it fails if they are stale. CI runs it, and runs the tests that compare the page's models
+  with the certificates.
+- `explore/data/upstream_since.json` lists results published in funi-floors and venturi-collars after the commits
+  this repository is pinned to. The page shows them. The pins and the certificate are unchanged.
+
+### Not changed
+
+- `verify.py`, the certificate, the pins, the ledgers, the Lean sources and every figure.
+
 ## [0.3.3] - 2026-11-25
 
 ### Fixed
