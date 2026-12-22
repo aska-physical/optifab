@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import facts from '../data/facts.js';
-import { cassette } from '../js/models/floor.js';
-import { at, erfc, furnace, inside, GLUED, GROUTED, lost } from '../js/models/fire.js';
+import { FLOOR, cassette } from '../js/models/floor.js';
+import { at, erfc, furnace, inside, GLUED, GROUTED, SHELL, lost } from '../js/models/fire.js';
 
 const c = facts.floors.iso834_120min_fire_crossover;
 const near = (x, y, tol) => assert.ok(Math.abs(x - y) <= tol, `${x} against ${y}`);
@@ -20,5 +20,6 @@ test('heat arrives later deeper down, and only ever rises', () => {
 test('glue gives way early, ours lasts the two hours', () => { assert.ok(lost(15) > 1 && lost(15) < 10); assert.equal(lost(15, 'ours'), null); assert.ok(lost(75, 'ours') !== null); });
 test('figures written into the text are the ones the sums give', () => {
   const a = at(120); near(a.oursHolds / a.need, 3.3, 0.05); near(a.oursHolds - 2592 * 0.65, 2218, 0.5);
+  near(a.shell, 513, 0.5); assert.equal(SHELL, FLOOR.shell);
   assert.ok(cassette({ live: 34.1 }).squeeze > 50 && cassette({ live: 33.8 }).squeeze < 50);      // the arch crushes at about 34 kPa
 });

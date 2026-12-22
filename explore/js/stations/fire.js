@@ -1,33 +1,33 @@
-import { at, furnace, inside, lost, GLUED, GROUTED, SOFT } from '../models/fire.js';
+import { at, furnace, inside, lost, GLUED, GROUTED, SHELL, SOFT } from '../models/fire.js';
 
 const Z = 30.8, SIT = 1.85, BIG = 3, THICK = 0.3 * BIG, W = 2.85, DEEP = 1.9, FACE = 0.95;     // m. The floor pieces are drawn three times thicker than life
-const END = 120;
+const END = 120, TOPSIDE = Math.round(inside(SHELL, END));       // the last is °C at the top of the thin shell after two hours
 
 // A phone shows a narrow strip, so the camera stands further back there
 const back = (pos, target, k) => (innerWidth <= 760 ? { fov: 30, target: [target[0], target[1] + 0.9, target[2]], pos: pos.map((p, i) => target[i] + (p - target[i]) * k + (i === 1 ? 0.9 : 0)) } : { pos, target, fov: 30 });
 
 export default {
   id: 'fire', zone: 'floor', el: ['S1'], prio: 5,
-  pin: [-9, 4.4, 20], name: 'Two-hour fire', hook: 'Light the furnace under two floors and see which one stays up',
-  title: 'A floor that sits out a two-hour fire',
-  lede: 'Carbon fibre copes with heat far better than the glue that usually holds it. That glue goes soft before water boils, like a hot-glue stick. So we leave it out, lock the carbon at its ends and bury it in mortar beside the memory steel.',
+  pin: [-9, 4.4, 20], name: 'Two-hour fire', hook: 'Light the furnace under two floors and see whose strips let go',
+  title: 'Strips that keep their pull in a two-hour fire',
+  lede: 'Carbon fibre copes with heat. The glue that usually holds it goes soft before water boils, like a hot-glue stick. So we leave it out, lock the carbon at its ends and bury it in mortar beside the memory steel. This race is against glued carbon. An ordinary concrete slab would also last two hours.',
   get view() { return back([2.6, 3.7, 45], [0.35, 2.35, Z], 2.1); },
   isolate: { hide: ['trees', 'people', 'truck'] },
   value: [
-    { big: '3.3 times', label: 'the strength it needs, after two hours', was: 'Glued carbon has under a third of what it needs' },
-    { big: '428 °C', label: 'at our steel when the furnace is at 1,049', was: 'Glued carbon near the surface: 840 °C' },
+    { big: '3.3 times', label: 'the pull the strips need, after two hours', was: 'Glued carbon has under a third of what it needs' },
+    { big: `${TOPSIDE} °C`, label: `at the top of the ${SHELL} mm shell between the ribs. We have not checked that it survives`, was: 'It needs a fire layer or more depth' },
   ],
   site: [
-    { h: 'What you would install', p: 'Strips laid in a channel in the rib, pinned at both ends, then filled with cement mortar. A mineral board closes the channel from below. The filling is ordinary wet trade work.' },
+    { h: 'What you would install', p: 'Strips laid in a channel in the rib, pinned at both ends, then filled with cement mortar. A mineral board closes the channel from below. The filling is ordinary wet trade work. Elsewhere on this page the strips are drawn bare, so you can see them.' },
     { h: 'What is different on the job', p: 'There is no two-part resin to mix and wait for. The end locks matter most, so they are the thing to inspect before the mortar goes in.' },
-    { h: 'Why it matters to the owner', p: 'Crews need time to get people out and get water in. The floor above the fire is carrying racks the whole time.' },
+    { h: 'Why it matters to the owner', p: 'Crews need time to get people out and get water in. The floor above the fire is carrying racks the whole time. The strips are one part of that. The thin shell on top has still to be shown to last.' },
   ],
   hood: [
     { h: 'The fire', p: 'This check uses ISO 834, a standard heating curve for fire tests. The gas climbs past 550 °C in five minutes and reaches 1,049 °C at two hours.' },
     { eq: 'gas = 20 + 345 log₁₀(8t + 1)\nt in minutes, gas in °C' },
     { h: 'How heat soaks in', p: 'Concrete and mortar pass heat slowly. The temperature at a depth x is worked out as if the surface were at the furnace temperature:' },
     { eq: 'T(x, t) = 20 + (gas − 20)\n          × erfc( x / (2 √(α t)) )\nα = 0.42 mm²/s, t in seconds, erfc = complementary error function' },
-    'The certificate gives the two-hour point only. For every other minute we put that minute’s furnace temperature into the same formula. That ignores how much cooler the furnace was earlier, so it errs on the hot side.',
+    'Upstream works out the two-hour point only. For every other minute we put that minute’s furnace temperature into the same formula. That ignores how much cooler the furnace was earlier, so it errs on the hot side.',
     { h: 'What is left to pull with', p: 'The strips hold the ends of the arch together, so what counts is the pull they can still take. In a fire the code asks for 1.2 times the dead load and half the racks.' },
     { eq: 'glued: 4,320 kN of carbon\n  × ½ [1 − tanh((T − 82)/18)], ≥ 8%\nours: 3,214 kN of steel × [1 −\n  0.39 ((T − 100)/400)^1.15], ≥ 35%\n  + 2,592 kN of end-locked carbon × 65%' },
     { table: [['After 120 minutes', 'Glued carbon', 'Ours'], [['Depth of cover', '20 mm', '66 mm'], ['Temperature', '840.2 °C', '427.6 °C'], ['Can still pull', '345.6 kN', '3,903 kN'], ['Must pull', '1,172 kN', '1,172 kN']]] },
@@ -35,6 +35,7 @@ export default {
     { h: 'What is drawn and not computed', p: 'The flames, the smoke and the way the floor breaks. The colours on the cut faces are computed. Both floors are drawn three times thicker than life, so the layers can be seen.' },
   ],
   sure: [
+    { h: 'What is not checked', p: `Only the strips are. Between the ribs the floor is ${SHELL} mm of concrete. By the same sum its top, where the racks stand, passes ${Math.floor(TOPSIDE / 100) * 100} °C at two hours. Fire tests usually let the top side warm by 140 °C on average. The shell also carries the squeeze of the arch, and hot concrete is weaker. It needs a fire layer below it or more depth, and neither is designed.` },
     { h: 'What we are assuming', list: ['The mortar and board stay in place for the full two hours. Real concrete can burst off in a fire, and this sum has no bursting in it.', 'The end locks hold the carbon at 65% of its strength however hot they get. That number is a choice made upstream.', 'The memory steel never drops below 35%. With that rule the sum cannot tell us how a fire much longer than two hours would end.'] },
     { h: 'What would prove us wrong', p: 'A loaded floor on a real test furnace, with probes at the strips. If they pass 428 °C before two hours, or an end lock slips, the floor has less in hand than we say.' },
   ],
@@ -113,15 +114,14 @@ export default {
       if (Math.floor(t) !== shown) { shown = Math.floor(t); clock.text(mins(t)); chart.at(t || null); paint(); }
       if (!ui_) return;
       const { v, nums, bars, slide, main } = ui_, need = ui.fmt(s.need), n = (x) => ui.fmt(x);
-      nums.set({ clock: mins(t), gas: n(lit || t ? s.gas : 20) }); slide.set(Math.floor(t));
+      nums.set({ clock: mins(t), gas: n(lit || t ? s.gas : 20), shell: n(s.shell) }); slide.set(Math.floor(t));
       bars.limit(s.need); bars.set('a', s.gluedHolds, `${n(s.gluedHolds)} kN`).set('b', s.oursHolds, `${n(s.oursHolds)} kN`);
       T.a.text(A.down ? `Glue at ${n(s.glue)} °C. It let go` : `Glue at ${n(s.glue)} °C`); T.a.el.className = `tag ${A.down ? 'bad' : s.glue > 55 ? 'hot' : ''}`;
       T.b.text(`Steel at ${n(s.ours)} °C`); T.b.el.className = `tag ${B.down ? 'bad' : t > 0 ? 'ok' : ''}`; T.b1.visible = !B.down; T.a1.visible = !A.down;
       main.label(t >= END ? 'Put it out and start again' : running ? 'Put the fire out' : t > 0 ? 'Carry on burning' : 'Light the furnace');
-      const early = goneA === null ? '' : goneA < 1 ? 'less than a minute' : `about ${n(goneA)} minutes`;
       if (B.down) v.say('bad', `Too many racks. After ${n(t)} minutes the strips must pull ${need} kN and ours can manage ${n(s.oursHolds)}. In truth the top of the arch would be crushed sooner, at about 34 kPa, fire or no fire.`, 'Ours fails too');
-      else if (t >= END) v.say('ok', `Two hours are up. Ours can still pull ${n(s.oursHolds)} kN and needs ${need}. The glued floor fell in after ${early}.`, 'Ours is still up');
-      else if (A.down) v.say('ok', `The glue went soft after ${early} and let the carbon slip. Ours needs ${need} kN and still has ${n(s.oursHolds)}.`, 'Ours holds');
+      else if (t >= END) v.say('ok', `Two hours are up. Our strips can still pull ${n(s.oursHolds)} kN and need ${need}. The thin shell between the ribs is another matter: its top would be at ${n(s.shell)} °C, and we have not checked it.`, 'Our strips still hold');
+      else if (A.down) v.say('ok', `The glue went soft early and let the carbon slip. Our strips need ${need} kN and still have ${n(s.oursHolds)}.`, 'Our strips hold');
       else if (t > 0) v.say('warn', `The glue goes soft at about ${SOFT} °C. It is at ${n(s.glue)} now.`, 'Heating up');
       else v.say('idle', 'Two pieces of floor over one furnace, both carrying racks. The left one has glued carbon. The right one is ours.');
     }
@@ -155,7 +155,7 @@ export default {
     return {
       group: g,
       enter(here, el) {
-        const v = ui.verdict(), nums = ui.readouts({ clock: ['Time in the fire', 'h:min'], gas: ['Furnace', '°C'] }), main = ui.button('Light the furnace', toggle, { kind: 'main' });
+        const v = ui.verdict(), nums = ui.readouts({ clock: ['Time in the fire', 'h:min'], gas: ['Furnace', '°C'], shell: ['Top of shell', '°C'] }), main = ui.button('Light the furnace', toggle, { kind: 'main' });
         const max = 5200, bars = ui.bars({ title: 'Pull the strips can still take', max, limit: { value: cert.H_fire_120min_demand_kN, text: 'Needed' }, rows: [{ id: 'a', name: 'Glued', value: 0, text: '' }, { id: 'b', name: 'Ours', value: 0, text: '', kind: 'ours' }] });
         // Here a bar must reach the line, so the warning colour is the other way round
         const line = bars.querySelector('.limit'), rows = [...bars.querySelectorAll('.bar')], set = bars.set; let need = 0;
@@ -164,7 +164,7 @@ export default {
         const slide = ui.slider({ label: 'Time in the fire', min: 0, max: END, step: 1, value: t, format: (x) => `${ui.fmt(x)} min`, onInput: (x) => { t = x; running = false; lit = x > 0; solve(); } });
         const load = ui.slider({ label: 'Racks standing on it', min: 15, max: 70, step: 5, value: live, unit: 'kPa', onInput: (x) => { live = x; solve(); }, hint: '15 kPa (313 psf) is the design load. Push it far enough and ours gives way too.' });
         ui_ = { v, nums, main, bars, slide };
-        el.append(main, v, nums, bars, slide, load, ui.note('The floors are drawn three times thicker than life. The clock runs faster as it goes.'));
+        el.append(main, v, nums, bars, slide, load, ui.note('The floors are drawn three times thicker than life, cut along a rib. The clock runs faster as it goes. The sum treats the concrete face as if it were as hot as the furnace, so the glue lets go sooner here than it should.'));
         const tight = innerWidth <= 1000, y = (p, mm) => SIT + (mm / 1000) * BIG;
         T = { a: here.tag('', V(A.x + (tight ? -0.35 : 0.55), y(A, GLUED) + 0.05, Z + FACE), { prio: 9 }), b: here.tag('', V(B.x + (tight ? 0.3 : -0.62), y(B, GROUTED) + 0.08, Z + FACE), { prio: 9 }), a1: here.tag('Carbon, glued on', V(A.x - 0.8, y(A, GLUED) + 0.05, Z + FACE), { prio: 5 }), b1: here.tag('In mortar, behind fire board', V(B.x + 0.72, SIT + 0.36, Z + FACE), { prio: 5 }) };
         here.onClick(all, toggle);

@@ -21,7 +21,7 @@
       "key": "funicular_cassette_9mx3m_313psf.phi_V_45deg_octagonal_mep_hole_kN",
       "pinned": {"capacity_kN": 373.48, "demand_kN": 185.6, "utilisation": 0.4969},
       "since": {"capacity_kN": 238.49, "demand_kN": 185.6, "utilisation": 0.7782, "passes": true},
-      "plain": "A stricter limit on how far the carbon may stretch cut the strength of the braced hole from 373 kN to 238 kN. It still carries the 186 kN it has to."
+      "plain": "A stricter limit on how far the carbon may stretch cut the strength of the braced hole from 373 kN to 238 kN. That is still more than the 186 kN needed at the point that was checked, a quarter of the way along. But the rib there is only about 190 mm deep, so the 200 mm hole does not fit, and nearer the ends the push is larger."
     },
     {
       "id": "half_bay_pattern",

@@ -11,13 +11,13 @@ export default {
   view: { pos: [160, 9, 74], target: [22, -7.5, -4.5] },
   isolate: { hide: ['trees', 'people', 'truck', 'site', 'soil'], soil: 0.15 },
   value: [
-    { big: '9.62 MW', label: 'of heat goes into the wet sand at full load', was: 'The piles take 0.25 MW, the roof 0.232 MW at its peak' },
+    { big: '9.62 MW', label: 'of heat goes into the wet sand at full load', was: 'About 230 litres a second at a 10 °C rise: several wells and a permit' },
     { big: '200', label: 'piles that hold up the building and cool it too', was: 'Ordinary piles only hold it up' },
     { big: '41.46 °C', label: 'is the warmest the ground may be. Above it, no machine could do what ours claims', was: 'Our first design did not state a limit' },
   ],
   site: [
-    { h: 'What you would install', p: 'Drilled wells into the wet sand, some to take cool water out and some to put warm water back. Loops of plastic pipe tied to the steel cages of 200 piles before the concrete goes in. Panels on the roof that give off heat to the sky.' },
-    { h: 'What is different on the job', p: 'The pile loops go in with the cages, so the pipe crew works alongside the piling crew. Each loop needs a pressure test before and after the pour. Once the slab is down, nobody can get back to a crushed pipe.' },
+    { h: 'What you would install', p: 'Drilled wells into the wet sand, some to take cool water out and some to put warm water back. One pair is drawn, but it would take several. How many is not worked out. Loops of plastic pipe tied to the steel cages of 200 piles before the concrete goes in. Panels on the roof that give off heat to the sky.' },
+    { h: 'What is different on the job', p: 'The pile loops go in with the cages, so the pipe crew works alongside the piling crew. Each loop needs a pressure test before and after the pour, because nobody can get back to a crushed pipe. The wells need a permit, and some places limit how warm the returned water may be.' },
     { h: 'Why it matters to the owner', p: 'There are no cooling towers, so no water is lost to the air. The whole cooling plant depends on the ground staying cool enough, though. The site survey has to answer that before anyone pays for a machine.' },
   ],
   hood: [
@@ -28,11 +28,12 @@ export default {
     { eq: 'P_min(T_a) = 0.2127 MW / ((1 + COP(T_a))·0.85 − 1)' },
     'Below 30 °C the picture holds the COP at 0.62. The formula would give more, but nothing upstream supports a better machine.',
     { h: 'How the heat is shared out', p: '200 piles × 25 m × 50 W per metre is 0.25 MW. The roof is 2,500 m² × 93 W per square metre, which is 0.232 MW at its best moment. The balance counts 55% of that. The wells take the rest: 10 − 0.25 − 0.128 = 9.62 MW.' },
+    { eq: 'flow = heat / (4.18 × rise)\n     = 9,620 kW / (4.18 × 10 °C) = 230 litres a second' },
     { h: 'What is drawn and what is computed', p: 'The numbers, the lit racks and the verdict are computed. The warm patch, the two wells and their depth are drawn to show the idea. How far it would really spread has not been worked out.' },
   ],
   sure: [
     { h: 'We found this hole in our own design', p: 'The first version of the design claimed a COP of 0.62 and never said how warm the heat sink could be. When we checked it against the laws of physics, the claim turned out to have a limit at 41.46 °C. The next version states it, and names 30 °C as its design value.' },
-    { h: 'What we are assuming', p: '' }, { list: ['30 °C is a proposal. It has no source yet and the owner has not confirmed it.', 'A-4, the constant share of the limit, is our assumption. Test data from a real machine should replace it.', 'The 50 W per metre of pile and the sky cooling of the roof are model inputs. Neither has been measured here.'] },
+    { h: 'What we are assuming', p: '' }, { list: ['30 °C is a proposal. It has no source yet and the owner has not confirmed it.', 'A-4, the constant share of the limit, is our assumption. Test data from a real machine should replace it.', 'The 10 °C rise is our example. At 5 °C the wells would have to carry twice as much water. The number of wells, the pumps to suit and the permit are not worked out.', 'The 50 W per metre of pile and the sky cooling of the roof are model inputs. Neither has been measured here.', 'The roof figure counts the whole roof as bare. Plant up there would shade part of it, and the wells would have to take a little more.'] },
     { h: 'Still open: the yearly balance', p: 'At full load all year, 84 GWh of heat goes down in one direction and none is shown coming back. The sand would keep getting warmer. How long it stays below the limit has not been computed. This is the largest open question about the cooling, and nothing in the plan measures the ground temperature yet.' },
     { h: 'What would prove us wrong', p: 'A test well on the real site. If the sand is already warm, or warms too fast, the plant needs another place to put its heat.' },
   ],
@@ -131,7 +132,7 @@ export default {
         const go = ui.button('Send the heat down', () => { going = true; spread = calm ? 0.55 : 0; sound.play('whoosh'); done('sinks'); go.label('Start the warm patch again'); paintGround(); }, { kind: 'main' });
         const sl = ui.slider({ label: 'How warm is the place the heat goes?', min: T_MIN, max: T_MAX, step: 0.5, value: T, unit: '°C', onInput: (x) => { goal = T = x; refresh(); paintGround(); chart.at(T >= 30 && T <= 41 ? T : null); if (!going) go.click(); }, hint: 'Or drag the yellow ring on the thermometer. The design value is 30 °C.' });
         U = { v, nums, sl }; if (going) go.label('Start the warm patch again');
-        el.append(go, sl, v, nums, ui.note(`Cold is counted for each unit of heat that drives the machine. At full load all year, ${ui.fmt(year, 0)} GWh of heat goes down and none comes back. What that does to the sand is not worked out yet.`));
+        el.append(go, sl, v, nums, ui.note(`Cold is counted for each unit of heat that drives the machine. The picture shows one pair of wells. At full load all year, ${ui.fmt(year, 0)} GWh of heat goes down and none comes back. What that does to the sand is not worked out yet.`));
         tags = { t: here.tag(`${T} °C`, V(TX, yOf(T) + 0.9, TZ), { cls: 'tag', prio: 6 }), r: here.tag('Racks that must stay busy', V(5, 9.4, 12), { cls: 'tag hot', prio: 5 }), w: here.tag(`Wells: ${ui.fmt(wells, 2)} MW`, V(56, -20.5, -30), { cls: 'tag hot', prio: 4 }), p: here.tag(`200 piles: ${ui.fmt(d.Q_energy_piles_MW, 2)} MW`, V(12, -13, 23), { cls: 'tag hot', prio: 4 }), s: here.tag(`Roof: ${ui.fmt(d.Q_sky_roof_peak_MW, 3)} MW${innerWidth <= 760 ? '' : ' at its peak'}`, V(18, 14.5, -4), { cls: 'tag hot', prio: 3 }), c: here.tag('Water comes up', V(56, -20.5, 26), { cls: 'tag cold', prio: 3 }) };
         here.onDrag(grip, V(0, 1, 0), (m, phase) => { if (phase === 'start') dragFrom = T; const x = clamp(dragFrom + (m / (H1 - H0)) * (T_MAX - T_MIN), T_MIN, T_MAX); if (Math.abs(x - T) < 0.05 && phase !== 'end') return; sl.input.value = x; sl.input.dispatchEvent(new Event('input')); });
         if (innerWidth <= 760) { const { pos, target } = view; const at = [target[0] + 2, target[1] + 4, target[2]]; world.flyTo({ pos: pos.map((v, i) => at[i] + (v - target[i]) * 1.75), target: at, fov: 38, time: 1.7 }); } // a phone shows less width

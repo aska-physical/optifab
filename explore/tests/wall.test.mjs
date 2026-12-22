@@ -21,6 +21,11 @@ test('noise, weight and the time the air stays cold match', () => {
   near(W.quieter(d.nrc_poraver_helmholtz), d.hall_reverberant_noise_reduction_dBA, 0.005); near(W.MASS, d.wall_mass_kg_m2, 0.005);
   near(W.lasts(true), d.passive_ride_through_with_mpcm_min, 0.005); near(W.lasts(false), d.passive_ride_through_air_only_min, 0.005);
 });
+test('at full load the air gets twice the heat and lasts half as long', () => {
+  assert.equal(W.LEAK_FULL, F.frame.domain_5_6_three_tier_tes_and_closed_loop_cooling.Q_air_rdhx_MW * 1000);
+  near(W.lasts(true, W.LEAK_FULL), 14.15, 0.005); near(W.lasts(false, W.LEAK_FULL), 0.89, 0.005); near(W.lasts(true, 1713), 12.4, 0.05);
+  for (const l of [true, false]) near(W.aisle(W.lasts(l, W.LEAK_FULL), l, W.LEAK_FULL), W.LIMIT, 1e-9);
+});
 test('the temperature curve reaches 35 C at the certified time and pauses while the wax melts', () => {
   for (const l of [true, false]) near(W.aisle(W.lasts(l), l), W.LIMIT, 1e-9);
   near(W.aisle(15, true), W.MELTS_AT, 1e-9); near(W.melted(W.lasts(true)), 1, 1e-9); near(W.melted(0), 0, 1e-9);

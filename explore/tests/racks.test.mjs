@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import F from '../data/facts.js';
-import { PUE, GRID, FREED, IT, RACKS, RACK_MW, most, fits, draw, overhead, water, coolingOrdinary, coolingOurs } from '../js/models/racks.js';
+import { PUE, GRID, FREED, IT, RACKS, RACK_MW, most, mostRacks, fits, draw, overhead, water, coolingOrdinary, coolingOurs } from '../js/models/racks.js';
 
 const near = (a, b, tol) => assert.ok(Math.abs(a - b) <= tol, `${a} is not within ${tol} of ${b}`);
 const d = F.frame.domain_5_6_three_tier_tes_and_closed_loop_cooling, p = F.campus.plant, s = p.substation;
@@ -24,5 +24,9 @@ test('racks that fit', () => {
   const f = (n, k) => fits(n * RACK_MW, k);
   assert.equal(f(RACKS, 'ordinary'), 'yes'); assert.equal(f(RACKS + 1, 'ordinary'), 'no');
   assert.equal(f(RACKS + 34, 'ours'), 'yes'); assert.equal(f(RACKS + 35, 'ours'), 'maybe'); assert.equal(f(RACKS + 36, 'ours'), 'no');
+});
+test('a better ordinary chiller carries more racks on the same connection', () => {
+  assert.deepEqual([3, 4, 5, 6].map((c) => mostRacks('ordinary', 'all', c)), [120, 127, 132, 136]); assert.equal(mostRacks('ours'), 154); assert.equal(mostRacks('ours', 'loop'), 155);
+  for (const c of [4, 5, 6]) { const m = most('ordinary', 'all', c); near(draw(m, 'ordinary', 'all', c), GRID, 1e-9); assert.equal(fits(m * 1.001, 'ordinary', c), 'no'); }
 });
 test('water matches', () => near(water(IT), d.potable_water_saved_million_L_yr, 0.005));

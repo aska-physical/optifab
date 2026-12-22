@@ -3,6 +3,7 @@
 // temperature of that minute goes in where upstream has the two-hour value, so 120 minutes gives the same answer.
 
 export const GLUED = 20, GROUTED = 42 + 24;          // mm of cover over the carbon, and over the memory steel
+export const SHELL = 55;                              // mm of concrete between the ribs, with nothing over the far side
 export const SOFT = 82;                              // °C at which the epoxy goes soft
 
 /** Complementary error function, good to 1e-7. */
@@ -28,8 +29,8 @@ export const grouted = (T) => (4 * (980 * 820 * Math.max(0.35, 1 - 0.39 * (Math.
 
 /** Everything at one minute. */
 export function at(t, live = 15) {
-  const glue = inside(GLUED, t), ours = inside(GROUTED, t), need = demand(live);
-  return { gas: furnace(t), glue, ours, need, gluedHolds: glued(glue), oursHolds: grouted(ours) };
+  const glue = inside(GLUED, t), ours = inside(GROUTED, t), shell = inside(SHELL, t), need = demand(live);
+  return { gas: furnace(t), glue, ours, shell, need, gluedHolds: glued(glue), oursHolds: grouted(ours) };
 }
 /** First minute at which the glued floor can no longer hold, or null. */
 export function lost(live = 15, which = 'glued') {

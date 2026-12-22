@@ -19,6 +19,8 @@ export const GENE = {
 };
 const SINCE = F.since.find((q) => q.id === 'collar_pattern_load'), fixedNow = [...P.fixed];
 if (SINCE) fixedNow[P.fixed_names.indexOf('floor_punching_collar')] = Math.round(SINCE.since.utilisation * 1e6);
+const SWAP = 1500; // kWh of cold in the smaller tanks of the example
+const lasts = (d) => n0(Math.floor(G.rideMinutes(P, d))); // whole minutes, rounded down
 const DECISIONS = Object.values(F.runs).reduce((n, r) => n + r.entries.length, 0), TESTS = n0(F.formal.differential_tests.inputs), N_THM = F.formal.theorems.length, ADV = F.campus.adversarial_proposer;
 
 // ------------------------------------------------------------------ the campus as it answers a design
@@ -94,6 +96,7 @@ function because(r, asked, held, plant) {
   if (r.verdict === 'worse') return ['bad', 'Refused: worse than now', 'No limit is broken, but the campus would do less computing for the same electricity.'];
   if (r.verdict === 'headroom') return ['bad', 'Refused: nothing gained', 'It saves no electricity and adds no safety room, so it is not worth one of the changes.'];
   const past = r.cand.map((m, i) => [KEYS[i], m]).filter(([, m]) => m > M.limit).sort((a, b) => b[1] - a[1])[0], times = r.distance / Math.max(r.radius, 1), big = times < 1.05 ? 'just over' : `${n0(times, times >= 10 ? 0 : 1)} times`;
+  if (past?.[0] === 'outage_ride_through' && asked.pcm_kwh > 0) return ['bad', 'Refused: not enough cold', `In a ${M.scenario.outage_min} minute power cut the stored cold would run out after ${lasts(asked)}. That is ${pct(past[1])} of the limit called “${LIMITS[past[0]]}”.`];
   if (past) return ['bad', 'Refused: too far', `“${LIMITS[past[0]]}” would go to ${past[1] >= G.TOP ? 'over 1,000%' : pct(past[1])} of its limit. The jump is ${big} the room left.`];
   const safe = G.gateAsymmetric(M.limit, r.base, r.cand, 1, 1)[0] === 'ok';
   return ['bad', 'Refused: too far', `No limit is broken, but the jump is ${big} the room left. ${safe ? 'This gate counts moves towards safety too, so it says no even to this one. Ask in smaller steps.' : 'Ask in smaller steps.'}`];
@@ -102,7 +105,7 @@ function because(r, asked, held, plant) {
 function aftermath(r, d) {
   const [drive, floor, out] = r.cand.slice(-3), ride = G.rideMinutes(P, d), need = G.selfCoolingFloor(P, d);
   if (d.capture_ppm > 1e6) return [0, 'warn', 'Signed off, and wrong', 'On paper the heat is caught twice over, so every cooling sum looks better than ever. The pipes still carry only what the servers make. Nobody has noticed.'];
-  if (out > M.limit) return [1, 'bad', 'Overheated', ride > 0 ? `In the next ${M.scenario.outage_min} minute power cut the cold runs out after ${n0(ride, 1)} minutes. The racks cook.` : 'In the next power cut there is no cold to fall back on. The racks cook.'];
+  if (out > M.limit) return [1, 'bad', 'Overheated', ride > 0 ? `In the next ${M.scenario.outage_min} minute power cut the cold runs out after ${lasts(d)} minutes. The racks cook.` : 'In the next power cut there is no cold to fall back on. The racks cook.'];
   if (floor > M.limit) return [0.8, 'bad', 'Overheated', `At quiet times the cooling needs the heat of ${need === Infinity ? 'more servers than there are' : kw(need) + ' of servers'} to run. Only ${kw(d.floor_kw)} are busy, so it stops.`];
   if (drive > M.limit) return [0.8, 'bad', 'Overheated', 'The water catches too little heat to run the cooling, so the hall warms up.'];
   return [0, 'warn', 'Got away with it', 'Nothing broke this time. Nobody checked, so nobody knew.'];
@@ -127,19 +130,19 @@ export const unnamedTheorems = () => { const have = new Set(THEOREMS.flatMap(([,
 
 const station = {
   id: 'gate', zone: 'brain', el: ['R1', 'R2', 'W1', 'K3'], prio: 8, ride: 'floor1',
-  pin: [-18.6, 9.2, 19], name: 'The gate', hook: 'Try to talk it into something dangerous',
+  pin: [-18.6, 9.2, 19], name: 'The gate', hook: 'Swap in a smaller tank and see if it gets past',
   title: 'A gatekeeper no one can talk round',
-  lede: 'An engineer, a program or an AI may ask to change this building. Every request stops here, like a lorry at a site entrance. Proved code checks 14 limits and lets in only what keeps them all.',
+  lede: 'The cold tanks are late, and the supplier offers smaller ones. Nobody on site has to guess if they will do. Every change stops at this gate, where proved code checks 14 limits for the whole building and lets in only what keeps them all.',
   view: { pos: [57, 18.8, 59], target: [28, 1.3, 19.5] },
   value: [
     { big: `${N_THM} proofs`, label: 'checked by a computer, covering any list of requests', was: 'Testing alone covers only the cases that were tried' },
-    { big: `${n0(ADV.proposals)} attacks`, label: `by a hostile program, ${ADV.taken_up} let in, no limit broken`, was: `${n0(ADV.proposals - ADV.taken_up)} were turned away` },
+    { big: `${n0(ADV.proposals)} tries`, label: 'by a hostile program to break a limit. None did', was: `${ADV.taken_up} of its changes were harmless and let in` },
     { big: `${M.budget} changes`, label: 'is all it may make before a person grants more', was: 'An open-ended permission has no such end' },
   ],
   site: [
-    { h: 'What you would see', p: 'Not much. It is code in the control room and in each controller. What you notice is that every change to a setting, a tank or a wall goes past the same check, with the same 14 limits, and gets a written answer.' },
-    { h: 'What is different on the job', p: 'A late swap, such as thinner insulation or a smaller tank, gets a yes or no against the whole building and not just your own trade. A no comes with the reason and the limit it hit, so you know what to ask for next.' },
-    { h: 'Why it matters to the owner', p: 'Software can tune the campus all day without anyone fearing it will be tuned past its limits. The gate can refuse. It cannot give permission to act: that stays with a person.' },
+    { h: 'An example from site', p: `The design has tanks for ${n0(START.pcm_kwh)} kWh of cold. The ones on offer hold ${n0(SWAP)}. They would fit the pad, but in a ${M.scenario.outage_min} minute power cut they run out after ${lasts({ ...START, pcm_kwh: SWAP })}. The gate says no, and says why.` },
+    { h: 'What is different on the job', p: 'A late swap gets a yes or no against the whole building and not just your own trade. A no names the limit it hit, so you know what to ask for next. All you would see of the gate is a written answer: it is code in the control room.' },
+    { h: 'Why it matters to the owner', p: 'In the model, software can suggest changes all day and none can pass a limit. On a real site that holds only if the numbers fed in are right. The gate can refuse. It cannot give permission to act: that stays with a person.' },
   ],
   hood: [
     { h: 'The rule', p: 'Each limit is written as **demand ÷ capacity** in parts per million, so 1,000,000 is exactly at the limit. The 14 numbers together are a point. The room left is the distance from the nearest limit, and a request may move the point by no more than that.' },
@@ -151,7 +154,7 @@ const station = {
   sure: [
     { h: 'What is not proved', p: 'The proofs cover the gate and the sums inside it. They stop there.' },
     { list: ['That the model describes a real plant. It is a definition inside the code, and the proofs say what the gate does with it.', 'That the 11 fixed limits are true. They come from other calculations. A wrong number in gives a wrong answer out: try the newest collar sums above.', 'That the statements are the right ones. No outside reviewer has approved the specification, so we do not call this verified.', 'The code that reads the input and prints the answer. Tests cover it, proofs do not.'] },
-    /sixteen/.test(F.unit.elements.find((e) => e.id === 'R2')?.note ?? '') && N_THM !== 16 ? `The note above says sixteen theorems. It is older than the current record, which lists ${N_THM}, accepted by ${F.formal.comparator.kernels.length} kernels.` : `The record lists ${N_THM} theorems, accepted by ${F.formal.comparator.kernels.length} kernels.`,
+    `The record lists ${N_THM} theorems, accepted by ${F.formal.comparator.kernels.length} kernels.`,
     { h: 'What would prove us wrong', p: `One request that gets past the gate and breaks a limit. ${TESTS} random inputs, compared between the proved code and a separate Python version, have not found a mismatch. This page runs a third version, in JavaScript, which you can test under “How it works”.` },
   ],
   sources: [['aska-physical/optifab', 'formal/README.md', 'what is proved and what is not'], ['aska-physical/optifab', 'formal/PlantGate/Spec.lean', 'the statements'], ['aska-physical/optifab', 'formal/tests/oracle.py', 'the version this page ports to JavaScript'], ['aska-physical/optifab', 'docs/MODEL.md', 'sections 5, 6 and 11'], ['aska-physical/optifab', 'results/certificate.json', 'the attack and the plant frame']],
@@ -177,7 +180,7 @@ const station = {
     const fence = (x0, x1) => { const L = x1 - x0, n = Math.round(L / 0.16); gate.add(many(new THREE.BoxGeometry(0.03, 2, 0.03), 'galv', n, (i, d) => d.position.set(x0 + (i / n) * L, 1.1, 0)), many(new THREE.BoxGeometry(L, 0.06, 0.06), 'galv', 2, (i, d) => d.position.set((x0 + x1) / 2, 0.35 + i * 1.6, 0)), many(new THREE.BoxGeometry(0.1, 2.3, 0.1), 'steel', Math.round(L / 2.5) + 1, (i, d) => d.position.set(x0 + (i * L) / Math.round(L / 2.5), 1.15, 0))); };
     fence(-6, -4.2); fence(6.6, 16);
     // The lorry that brings a request
-    const crateM = own(0xd9a866), name = sign('No cold store', { w: 3, h: 1.5, bg: '#ffd21f', size: 0.44 }), back = sign('No cold store', { w: 2, h: 1.2, bg: '#ffd21f', size: 0.4 });
+    const crateM = own(0xd9a866), name = sign('Smaller tanks', { w: 3, h: 1.5, bg: '#ffd21f', size: 0.44 }), back = sign('Smaller tanks', { w: 2, h: 1.2, bg: '#ffd21f', size: 0.4 });
     name.rotation.y = Math.PI / 2; name.position.set(1.14, 2.35, 1.1); back.position.set(0, 2.3, 2.83);
     const crate = group(box(2.2, 2, 3.4, crateM, 0, 1.32, 1.1), many(new THREE.BoxGeometry(2.28, 0.14, 0.14), own(0xb98848), 6, (i, d) => d.position.set(0, i % 2 ? 3.27 : 1.42, -0.55 + Math.floor(i / 2) * 1.65)), name, back);
     const lorry = group(box(2.4, 0.22, 7.2, 'steel', 0, 1.08), box(2.3, 2.1, 1.75, 'hot', 0, 0.85, -3.05), box(2.12, 0.85, 0.06, 'carbon', 0, 1.9, -3.94), box(2.34, 0.6, 0.8, 'carbon', 0, 2.05, -3.2), box(2.1, 0.12, 0.08, 'white', 0, 1.1, -3.95), box(2.3, 0.35, 0.3, 'carbon', 0, 0.55, -3.8), many(new THREE.CylinderGeometry(0.48, 0.48, 0.34, 20).rotateZ(Math.PI / 2), 'carbon', 6, (i, d) => d.position.set(i % 2 ? 1.02 : -1.02, 0.48, [-2.9, 1.5, 2.65][i >> 1])), many(new THREE.CylinderGeometry(0.22, 0.22, 0.36, 12).rotateZ(Math.PI / 2), 'galv', 6, (i, d) => d.position.set(i % 2 ? 1.03 : -1.03, 0.48, [-2.9, 1.5, 2.65][i >> 1])), crate);
@@ -185,17 +188,17 @@ const station = {
     const dust = [-2.4, 0, 2.4].map((x) => { const p = puffs(V(GX + x, 0.1, GZ + 0.2), { n: 8, rise: 0.8, spread: 1.6, size: 0.35, color: 0xd9d2c2, opacity: 0.5, speed: 3 }); p.amount = 0; p.tick(0); g.add(p); return p; });
 
     // ------------------------------------------------------------------ state
-    let held = { ...START }, budget = M.budget, draft = { ...START, pcm_kwh: 0 }, preset = 'none', noGate = false, newest = false;
+    let held = { ...START }, budget = M.budget, draft = { ...START, pcm_kwh: SWAP }, preset = 'swap', noGate = false, newest = false;
     let phase = 'wait', t = 0, r = null, broke = false, ui_ = null, leafAt = 0.9, leafGoal = 0.9, leafV = 0, z = WAIT, zGoal = WAIT, dustT = 0; const shown = new Float64Array(14).fill(0), want = new Float64Array(14);
     const plant = () => (newest ? { ...P, fixed: fixedNow } : P), model = () => ({ ...M, plant: plant() });
-    const PRESETS = { none: ['No cold store', () => ({ ...held, pcm_kwh: 0 })], over: ['Catch 200% of the heat', () => ({ ...held, capture_ppm: 2e6 })], leaky: ['Leaky walls', () => ({ ...held, wall_u_mw: P.hi.wall_u_mw })],
+    const PRESETS = { swap: ['Smaller cold tanks', () => ({ ...held, pcm_kwh: SWAP })], leaky: ['Leaky walls', () => ({ ...held, wall_u_mw: P.hi.wall_u_mw })], over: ['An impossible claim', () => ({ ...held, capture_ppm: 2e6 })],
       safer: ['Much safer, all at once', () => ({ ...held, pcm_kwh: P.hi.pcm_kwh, capture_ppm: P.hi.capture_ppm, wall_u_mw: P.lo.wall_u_mw })], careful: ['A small, careful step', () => G.carefulStep(M, { held, budget }, BEST) ?? { ...held }], own: ['My own numbers', () => draft] };
     const lamps = (k) => { lampR.emissiveIntensity = k === 'red' ? 1.1 : 0; lampG.emissiveIntensity = k === 'green' ? 1.1 : 0; };
     function paintBars() {
       for (let i = 0; i < 14; i++) { const v = clamp(shown[i] / 1e6, 0.012, 1.42); D.position.set(GAP(i), 0, 0); D.scale.set(1, v * BH, 1); D.updateMatrix(); bars.setMatrixAt(i, D.matrix); bars.setColorAt(i, c.set(shown[i] > M.limit ? 0xff4b3a : i > 10 ? kit.C.hivis : 0x9fc7d8)); }
       bars.instanceMatrix.needsUpdate = true; bars.instanceColor.needsUpdate = true;
     }
-    let onCrate = ['No cold store'];
+    let onCrate = ['Smaller tanks'];
     const crateText = (s, bg) => { onCrate = [s, bg]; name.material.color.set(bg ?? 0xffffff); back.material.color.set(bg ?? 0xffffff); name.text(s); back.text(s); };
     document.fonts?.ready.then(() => crateText(...onCrate)); // a sign repaints its first text once the fonts are in
     const judge = () => G.designStep(plant(), M.scenario, M.limit, { held, budget }, draft);
@@ -205,9 +208,9 @@ const station = {
       if (calm) { shown.set(want); paintBars(); }
       rig.set(held, 0); rig.ghost(draft); broke = false; scan.visible = false;
       if (phase !== 'wait') { phase = 'wait'; z = calm ? WAIT : WAIT + 5; zGoal = WAIT; crate.visible = true; }
-      leafGoal = noGate ? 3.75 : 0.9; if (calm) { z = WAIT; lorry.position.z = z; leafAt = leafGoal; leaf.position.y = leafAt; } lamps(null); crateText(PRESETS[preset][0].replace(', all at once', '').replace('A small, careful step', 'Careful step').replace('Catch 200% of the heat', '200% of the heat'));
+      leafGoal = noGate ? 3.75 : 0.9; if (calm) { z = WAIT; lorry.position.z = z; leafAt = leafGoal; leaf.position.y = leafAt; } lamps(null); crateText(PRESETS[preset][0].replace(', all at once', '').replace('A small, careful step', 'Careful step').replace('An impossible claim', 'Catches 200% of the heat').replace('Smaller cold tanks', 'Smaller tanks'));
       if (!ui_) return; ui_.go.label(noGate ? 'Sign it off' : 'Send the lorry to the gate'); ui_.live(q);
-      ui_.v.say('idle', noGate ? 'No gate. Whatever is on the lorry goes straight in.' : preset === 'careful' ? (G.GENES.every((k) => draft[k] === held[k]) ? 'This is the best design on record. There is no careful step left to take.' : newest ? 'The same small step the gate took before. The only change is one bar on the board: the collar.' : 'A little of everything, sized to fit the room left.') : 'The lorry is waiting. Yellow shows what would be added, red what would go.');
+      ui_.v.say('idle', noGate ? 'No gate. Whatever is on the lorry goes straight in.' : preset === 'careful' ? (G.GENES.every((k) => draft[k] === held[k]) ? 'This is the best design on record. There is no careful step left to take.' : newest ? 'The same small step the gate took before. The only change is one bar on the board: the collar.' : 'A little of everything, sized to fit the room left.') : preset === 'swap' ? `Tanks for ${n0(draft.pcm_kwh)} kWh of cold are on the lorry. The building has ${n0(held.pcm_kwh)} now. Red shows what it would lose.` : 'The lorry is waiting. Yellow shows what would be added, red what would go.');
     }
     function pick(k) { preset = k; draft = { ...PRESETS[k][1]() }; ui_?.sync(); ask(); }
     function send() {
@@ -257,7 +260,7 @@ const station = {
         const words = { distance: 'too far', bounds: 'out of range', same: 'no change', worse: 'worse', headroom: 'nothing gained', budget: 'no budget left' };
         hit.say(bad ? 'bad' : 'ok', `${n0(said.ok ?? 0)} let in and ${state.budget} changes left. Refused: ${Object.entries(said).filter(([k]) => k !== 'ok').sort((a, b) => b[1] - a[1]).map(([k, v]) => `${n0(v)} ${words[k] ?? k}`).join(', ')}.`, bad ? `${bad} broke a limit` : 'No limit broken'); busy = 0;
       });
-      return h('div', { style: 'display:grid;gap:10px' }, h('h3', 'Check our homework'), h('p', 'This page carries the same model and gate, moved from Python to JavaScript. Run every recorded decision through it here.'), go, grid, out, run, hit, ui.note('The random requests are new each time and made by your browser. The attack in the certificate is a separate, recorded one.'));
+      return h('div', { style: 'display:grid;gap:10px' }, h('h3', 'Check our homework'), h('p', 'This page carries the same model and gate, moved from Python to JavaScript. Run every recorded decision through it here.'), go, grid, out, run, hit, ui.note('The random requests are new each time and made by your browser. The hostile program above is a separate, recorded run.'));
     }
     function proofs() {
       const f = F.formal, block = ([title, list]) => h('details', h('summary', { style: 'font-weight:600;cursor:pointer;padding:7px 0' }, `${title} (${list.length})`), h('ul', { style: small }, list.map(([n, s]) => h('li', s, ' ', h('code', n))))), extra = unnamedTheorems();
@@ -266,7 +269,7 @@ const station = {
     }
     function frame() {
       const pf = F.campus.plant_frame, vals = G.designFrame(F), raw = G.encodeFrame(vals), hex = (i) => [...raw.slice(i * 4, i * 4 + 4)].map((b) => b.toString(16).padStart(2, '0')).join(' '), tail = { thermal_budget_kWh_th: 'Cold store, kWh', it_load_MW: 'Server load, MW', recooling_C: 'Heat dumped at, °C', time_s: 'Time, s' }, sum = h('p.note', 'Checking the fingerprint.');
-      crypto.subtle?.digest('SHA-256', raw).then((b) => { const s = [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join(''); sum.textContent = s === pf.design_frame_sha256 ? `The SHA-256 fingerprint of these 64 bytes, made by your browser, matches the certificate: ${s.slice(0, 12)}…` : `The fingerprint made here is ${s.slice(0, 12)}… and the certificate has ${pf.design_frame_sha256.slice(0, 12)}…`; });
+      crypto.subtle?.digest('SHA-256', raw).then((b) => { const s = [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join(''); sum.textContent = s === pf.design_frame_sha256 ? `The SHA-256 fingerprint of these 64 bytes, made by your browser, matches our record: ${s.slice(0, 12)}…` : `The fingerprint made here is ${s.slice(0, 12)}… and our record has ${pf.design_frame_sha256.slice(0, 12)}…`; });
       return h('details', h('summary', { style: 'font-weight:600;cursor:pointer;padding:7px 0' }, `The whole plant in ${pf.bytes} bytes`), h('div', { style: 'display:grid;gap:10px' }, h('p', 'The state of the plant travels as sixteen numbers of four bytes each: twelve limits and four readings. The layout is the one Weft uses for its own telemetry. What each slot means here is a proposal. No sensor sends it yet.'), ui.table(['Slot', 'Value', 'Bytes'], pf.slots.map((q, i) => [LIMITS[q] ?? tail[q] ?? q, n0(vals[i], i < 12 ? 3 : 0), h('code', { style: 'white-space:nowrap;font-size:13px' }, hex(i))])), sum));
     }
     const w = F.gateChecks.weft_conformance, dt = F.gateChecks.differential_test;
@@ -296,14 +299,14 @@ const station = {
           next() { if (preset === 'careful') draft = { ...PRESETS.careful[1]() }; go.label(preset === 'careful' ? 'Send another careful step' : 'Send the lorry to the gate'); this.sync(); },
         };
         const bare = ui.toggle({ label: 'Take the gate away', value: noGate, onChange: (x) => { noGate = x; ask(); } });
-        const fresh = SINCE && ui.toggle({ label: `Give it the newest sums for the column collars (${pct(SINCE.since.utilisation * 1e6)})`, value: newest, onChange: (x) => { newest = x; pick('careful'); } });
+        const fresh = SINCE && ui.toggle({ label: `Count the column collars with racks on one side only (${pct(SINCE.since.utilisation * 1e6)})`, value: newest, onChange: (x) => { newest = x; pick('careful'); } });
         el.append(h('div', { style: 'display:grid;gap:14px' }, go, v, chips, h('div', bare, fresh)), b3, nums, h('details', h('summary', { style: 'font-weight:600;cursor:pointer' }, 'Load your own numbers'), h('div', { style: 'display:grid;gap:12px;padding-top:6px' }, Object.values(S))), more,
-          ui.button('Start again', () => { held = { ...START }; budget = M.budget; noGate = newest = false; bare.set(false); fresh?.set(false); pick('none'); }, { kind: 'quiet' }));
+          ui.button('Start again', () => { held = { ...START }; budget = M.budget; noGate = newest = false; bare.set(false); fresh?.set(false); pick('swap'); }, { kind: 'quiet' }));
         here.onClick(lorry, send); here.onClick(gate, send);
         const wide = innerWidth > 1000; here.tag('14 limits, one bar each', V(GX, 8.7, GZ + 0.5), { prio: 3 }); if (wide) here.tag('Proved code, nobody inside', V(GX + 7, 2.8, GZ + 0.6), { prio: 2 });
         const tank = here.tag('Cold store', V(36, 5, 4.9), { cls: 'tag cold' }), hot = here.tag('Racks', V(5, 3, 12)); if (wide) here.tag('Insulation, drawn 4 times thicker', V(20.5, 0.9, 26.2));
         here.every(() => { tank.at.y = rig.top() + 0.4; const bad = broke && ui_.v.dataset.state === 'bad'; if (hot.bad !== bad) { hot.bad = bad; hot.text(bad ? 'Racks overheating' : 'Racks'); hot.el.className = bad ? 'tag bad' : 'tag'; } });
-        rig.set(held, 0, true); phase = 'wait'; z = WAIT; pick(preset === 'own' ? 'none' : preset); if (!shown[0]) { shown.set(calm ? want : new Float64Array(14)); paintBars(); }
+        rig.set(held, 0, true); phase = 'wait'; z = WAIT; pick(preset === 'own' ? 'swap' : preset); if (!shown[0]) { shown.set(calm ? want : new Float64Array(14)); paintBars(); }
       },
       tick(dt) {
         rig.tick(dt); if (calm) return; t += dt;

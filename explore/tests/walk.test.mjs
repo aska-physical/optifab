@@ -21,7 +21,8 @@ test('the way to every board, and from it to the lift, meets nothing solid', () 
   }
 });
 test('solid things stop you: door glass, a wall, a board, the lift walls', () => {
-  assert.ok(nav[0].hits(2.3, 25.2) && nav[0].hits(15, 25.1) && nav[0].hits(23.4, -6) && nav[1].hits(LIFT.x + 1.1, LIFT.z));
+  assert.ok(nav[0].hits(2.3, 25.2) && nav[0].hits(15, 25.1) && nav[0].hits(-22.8, 6) && nav[1].hits(LIFT.x + 1.1, LIFT.z));
   assert.ok(!nav[0].hits(4.5, 25.2) && !nav[0].hits(25.1, 21) && !nav[1].hits(-13.4, 19.6));
+  for (const n of nav) assert.ok(!n.hits(17.5, -4.5) && !n.hits(21, 0) && !n.hits(23.4, -6), 'the coolant headers run overhead, so the way is clear');
   for (const [k, x, z] of Object.values(SIGNS)) assert.ok(nav[k].hits(x, z));
 });

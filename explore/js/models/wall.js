@@ -22,11 +22,11 @@ const FLOOR = 2500, STOREY = 5.45, FACE = 4 * Math.sqrt(FLOOR) * STOREY;
 export const quieter = (a = 0.72) => 10 * Math.log10((FACE * a + FLOOR * 0.35) / (FACE * 0.03 + FLOOR * 0.04));
 export const SOAK = { liner: 0.72, bare: 0.03 };
 
-export const RISE = 11, MELTS_AT = 28, LIMIT = 35, START = LIMIT - RISE, LEAK = 750;
+export const RISE = 11, MELTS_AT = 28, LIMIT = 35, START = LIMIT - RISE, LEAK = 750, LEAK_FULL = 1500; // kW into the hall air: the source's figure, and the 15% that 10 MW of servers sends there
 const AIR = 0.45 * FLOOR * STOREY * 1.18 * 1.006 * RISE; // kJ
 const ACTIVE = 0.1 * (FACE + 1.65 * FLOOR) * 0.052 * 680; // kg of liner that reacts in time
 const LINER = ACTIVE * 0.92 * RISE, MELT = ACTIVE * 0.28 * 195;
-/** Minutes until the cold aisle reaches 35 C with the cooling off. */
+/** Minutes until the cold aisle reaches 35 C with the cooling off. `leak` is the heat going into the air, kW. */
 export const lasts = (liner, leak = LEAK) => (AIR + (liner ? LINER + MELT : 0)) / (leak * 60);
 /** Air temperature after `t` minutes. The wax holds it at 28 C while it melts. */
 export function aisle(t, liner, leak = LEAK) {

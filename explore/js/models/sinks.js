@@ -17,4 +17,6 @@ export const floorAt = (sink) => loadFloor(CAPTURE, realCop(sink));
 export function lastSink(P = PLATE) { let a = DESIGN, b = warmestSink(); for (let i = 0; i < 60; i++) { const m = (a + b) / 2; if (floorAt(m) <= P) a = m; else b = m; } return a; }
 /** Heat sent down the wells, in MW, once the piles and the roof have taken their part. */
 export const toWells = (P, piles, roofPeak, share = 0.55) => Math.max(0, P - piles - share * roofPeak);
+/** Litres of water a second that carry this heat when the water warms by `rise` degrees. */
+export const litresPerSecond = (MW, rise) => (MW * 1000) / (4.18 * rise);
 export const perYear = (MW) => MW * 8.76;

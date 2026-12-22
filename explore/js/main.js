@@ -12,10 +12,10 @@ const $ = (id) => document.getElementById(id);
 const panel = $('panel'), dock = $('dock'), dialog = $('inside'), body = document.body, root = document.documentElement;
 
 export const ZONES = {
-  shell: 'The shell', floor: 'The floors', cool: 'The cooling', sense: 'The senses', brain: 'The control room', point: 'The point of it all',
+  shell: 'The shell', floor: 'The floors', cool: 'The cooling', sense: 'The senses', point: 'The point of it all', brain: 'Software in the control room',
 };
-// The order people walk it in. A station that fails to load is left out, and the rest still work.
-const STATIONS = ['roof', 'wall', 'frame', 'floor', 'collar', 'fire', 'cooling', 'store', 'sinks', 'basalt', 'vibration', 'venturi', 'leak', 'gate', 'loop', 'network', 'racks', 'workshop'];
+// The order people walk it in: things you can build first, software last. A station that fails to load is left out, and the rest still work.
+const STATIONS = ['roof', 'wall', 'frame', 'floor', 'collar', 'fire', 'cooling', 'store', 'sinks', 'basalt', 'vibration', 'venturi', 'leak', 'racks', 'workshop', 'gate', 'loop', 'network'];
 const MODES = ['tour', 'walk', 'open', 'build', 'compare', 'test', 'sure'];
 
 // ----------------------------------------------------------- the visitor's own things
@@ -99,6 +99,18 @@ function sheet({ zone, title, lede, foot, onClose = home }) {
 }
 function closeSheet() { panel.hidden = true; panel.replaceChildren(); body.classList.remove('panelled'); document.title = 'Inside OptiFab'; if (!landing()) inset(); }
 addEventListener('resize', inset);
+
+/** On a phone the answer can sit below the fold. After a press it is brought into view, and again if it grows while the model moves. */
+const answer = new ResizeObserver(([{ target }]) => {
+  const page = panel.querySelector('.body'); if (!page?.contains(target)) return answer.disconnect();
+  const a = page.getBoundingClientRect(), b = target.getBoundingClientRect(), under = Math.min(b.bottom + 12 - a.bottom, b.top - 8 - a.top), over = b.top - 8 - a.top;
+  if (under > 0 || over < 0) page.scrollBy({ top: under > 0 ? under : over, behavior: world.calm ? 'auto' : 'smooth' });
+});
+panel.addEventListener('click', (e) => {
+  answer.disconnect(); if (innerWidth > 760 || !e.target.closest('.try button')) return;
+  const box = panel.querySelector('.verdict'); if (box) answer.observe(box); // it reports once straight away
+});
+for (const k of ['pointerdown', 'wheel']) panel.addEventListener(k, () => answer.disconnect(), { passive: true }); // the visitor is scrolling now
 
 const REPO = 'https://github.com/';
 const PALE_INK = new Set(['tested_code', 'missing']); // the two colours dark enough for white words
@@ -214,7 +226,7 @@ function fillDialog() {
     const list = ctx.stations.filter((s) => s.zone === z); if (!list.length) continue;
     cols.append(h('section', h('h3', name), list.map((s) => h(`button.go${tried.has(s.id) ? '.done' : ''}`, { type: 'button', onClick: () => { dialog.close(); go(s.id); } }, icon(s.id), h('div', h('b', s.name), h('span', s.hook))))));
   }
-  cols.append(h('div.more', h('a', { href: 'monograph.html' }, 'Read the monograph'), h('a', { href: REPO + 'aska-physical/optifab' }, 'Code, proofs and certificates'), h('a', { href: REPO + 'aska-physical/optifab/blob/main/docs/MODEL.md' }, 'Every derivation'), h('a', { href: REPO + 'aska-physical' }, 'Aska Physical')));
+  cols.append(h('div.more', h('a', { href: 'monograph.html' }, 'Read the monograph'), h('a', { href: REPO + 'aska-physical/optifab' }, 'Code, proofs and sums'), h('a', { href: REPO + 'aska-physical/optifab/blob/main/docs/MODEL.md' }, 'Every derivation'), h('a', { href: REPO + 'aska-physical' }, 'Aska Physical')));
   dialog.replaceChildren(h('div.top', h('h2', { id: 'inside-title' }, 'What’s inside'), h('button.x.tool', { type: 'button', 'aria-label': 'Close', onClick: () => dialog.close() }, icon('close'))), cols);
 }
 function openList() { fillDialog(); dialog.showModal(); }

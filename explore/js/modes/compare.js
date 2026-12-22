@@ -1,7 +1,7 @@
 // Side by side: an ordinary data centre of the same size, at the same scale, on the plot next door.
-// It is put together from the comparison figures in the same certificates. It is not a real building.
+// It is put together from the comparison figures in the same certificates. It is not a real building, and by the same sums it fails.
 import { framer, sources } from './test.js';
-import { versus, coneRadius, OTHER_FLOOR, OTHER_ROOF, OTHER_WALL, OTHER_SLAB_MM } from '../models/test.js';
+import { versus, tornado, quake, columnHead, coneRadius, OTHER_FLOOR, OTHER_ROOF, OTHER_WALL, OTHER_SLAB_MM } from '../models/test.js';
 
 const css = `
 .cp-ask{display:grid;grid-template-columns:1fr 1fr;gap:6px}
@@ -25,7 +25,7 @@ export default {
     live ??= make(ctx, v); const L = live; world.scene.add(L.group); L.group.visible = true;
     const fly = framer(ctx, here);
     building.isolate({ hide: ['soil', 'site', 'piles', 'wells', 'fab', 'trees', 'substation', 'truck'] }); // both stand on the same plain ground here
-    const Q = questions(v, facts, ui, sound), el = ctx.sheet({ title: 'Side by side', lede: 'An ordinary data centre on the left, ours on the right. Same servers, same floor area, same scale. Pick a question.' });
+    const Q = questions(v, facts, ui, sound), el = ctx.sheet({ title: 'Side by side', lede: 'Ours is on the right. On the left is an ordinary one for the same servers. It is a plain reference that fails some of these sums, so nobody would build it exactly so.' });
     const box = h('div.try'), ask = h('div.cp-ask', { role: 'group', 'aria-label': 'What to compare' }), say = h('div.cp-say', { 'aria-live': 'polite' }), btn = {};
     let tags = [], up = false, q = null;
     const lift = (x) => { lid.set(x); ctx.open(x / 100); up = x > 30; };
@@ -33,7 +33,7 @@ export default {
       ctx.open(x / 100); sound.play('tick'); if (x > 30 !== up) { up = x > 30; fly({ time: 1.2, ...(up ? OPEN : q.view) }); } } });
     for (const [k, e] of Object.entries(Q)) ask.append((btn[k] = h('button', { type: 'button', onClick: () => pick(k) }, e.name)));
     box.append(h('style', css), ask, say, lid);
-    el.append(box, ui.note('The ordinary building is a reference model, made from the comparison figures in the same certificates as ours. Neither building has been built or measured.'), h('details', h('summary', 'What the ordinary one is made of'), ui.table(['Part', 'Ordinary', 'Ours'], parts(v, facts, fmt, building.DIM)), sources(facts, ui)));
+    el.append(box, h('div.since', ui.rich(plain(facts, fmt))), ui.note('Both buildings are models, from the same sums. Neither has been built or measured.'), h('details', h('summary', 'What the ordinary one is made of'), ui.table(['Part', 'Ordinary', 'Ours'], parts(v, facts, fmt, building.DIM)), sources(facts, ui)));
     function pick(k) {
       sound.hush(); q = Q[k]; for (const b in btn) btn[b].setAttribute('aria-pressed', String(b === k)); if (innerWidth <= 760) btn[k].scrollIntoView({ block: 'nearest', inline: 'center' });
       say.replaceChildren(h('h3', q.big), h('p', q.text), ...q.extra(), ui.note(`**To be fair:** ${q.fair}`), ...(ctx.stations.some((s) => s.id === q.go[0]) ? [ui.button(q.go[1], () => ctx.go(q.go[0]))] : []));
@@ -47,14 +47,20 @@ export default {
   exit() {},
 };
 
+/** What the ordinary building is, and that it does not work. Said once here, for every question. */
+function plain(F, fmt) {
+  const t = tornado(F), q = quake(F), c = columnHead(F);
+  return `**Where the ordinary one fails.** It has a plain slab, no bracing and a roof held down by weight. By these sums that roof still lifts in a tornado (${fmt(t.ballastNet)} kN a strip), its columns punch through at full load (${fmt(c.other * 100)}% of their strength), and it sways ${fmt(q.other, 1)}% against a limit of ${fmt(q.limit)}%. A well designed one would do better, and nobody has worked out by how much.`;
+}
+
 function parts(v, F, fmt, DIM) {
   const f1 = F.frame.domain_1_funicular_radiative_roof, f2 = F.frame.domain_2_vibro_thermal_sandwich_wall, c = F.floors.funicular_cassette_9mx3m_313psf;
   return [
     ['Storeys', `Two, ${fmt((v.height.other - v.roofDepth.other) / 2, 2)} m each`, `Two, ${fmt(DIM.storey, 2)} m each`],
-    ['Floors', `Flat slab ${OTHER_SLAB_MM} mm thick, ${OTHER_FLOOR} kg/m², ducts hung below`, `Arched pans, ${fmt(c.dead_mass_kg_m2)} kg/m², ducts through the ribs`],
+    ['Floors', `Flat slab ${OTHER_SLAB_MM} mm thick with no thickening, ${OTHER_FLOOR} kg/m², ducts hung below`, `Arched pans, ${fmt(c.dead_mass_kg_m2)} kg/m² before solid column heads. Small ducts go through the ribs, big ones below`],
     ['Roof', `Steel trusses ${fmt(v.roofDepth.other, 1)} m deep, with ballast, ${OTHER_ROOF} kg/m²`, `Tied arches ${fmt(v.roofDepth.ours, 2)} m deep, ${fmt(f1.dead_mass_kg_m2)} kg/m²`],
-    ['Walls', `Concrete panels tilted up, ${OTHER_WALL} kg/m²`, `Insulated panels, ${fmt(f2.wall_mass_kg_m2)} kg/m²`],
-    ['Cooling', 'Electric chillers and cooling towers', 'A chiller run on waste heat, and the ground'],
+    ['Walls', `Concrete panels tilted up, thinly insulated, ${OTHER_WALL} kg/m²`, `Insulated panels, ${fmt(f2.wall_mass_kg_m2)} kg/m²`],
+    ['Cooling', 'Electric chillers that move 3 units of heat for each unit of electricity, and cooling towers', 'A chiller run on waste heat, and the ground'],
     ['Size', `${F.frame.domain_5_6_three_tier_tes_and_closed_loop_cooling.P_it_MW} MW of servers on 50 m by 50 m`, 'The same'],
   ];
 }
@@ -65,21 +71,21 @@ function questions(v, F, ui, sound) {
   const pair = (title, a, b, unit, d = 0) => ui.bars({ title, max: Math.max(a, b) * 1.02, rows: [{ name: 'Ordinary', value: a, text: `${num(a, d)}${unit}` }, { name: 'Ours', value: b, text: `${num(b, d)}${unit}`, kind: 'ours' }] });
   const cut = (a, b) => fmt((1 - b / a) * 100), less = v.height.other - v.height.ours;
   return {
-    height: { name: 'How tall?', big: `${fmt(less, 2)} m shorter`, view: FRONT, go: ['roof', 'See the roof'], text: 'That is about the height of a doorway, for the same two floors of servers. Ours has no deep roof trusses, and no second ceiling full of ducts.', extra: () => [pair('Height to the top', v.height.other, v.height.ours, ' m', 2)],
-      fair: `${fmt(v.height.fromRoof, 2)} m of this is the roof, and ${fmt(less - v.height.fromRoof, 2)} m is lower storeys. The floors themselves account for only ${fmt(2 * F.floors.funicular_cassette_9mx3m_313psf.story_height_saved_vs_pt_plenum_mm / 1000, 2)} m of that. The rest is the storey height chosen for each design.` },
+    height: { name: 'How tall?', big: `${fmt(less, 2)} m shorter`, view: FRONT, go: ['roof', 'See the roof'], text: 'That is about the height of a doorway, for the same two floors of servers. Ours has no deep roof trusses, and each storey is lower.', extra: () => [pair('Height to the top', v.height.other, v.height.ours, ' m', 2)],
+      fair: `${fmt(v.height.fromRoof, 2)} m of this is the roof, and ${fmt(less - v.height.fromRoof, 2)} m is lower storeys. The floors account for only ${fmt(2 * F.floors.funicular_cassette_9mx3m_313psf.story_height_saved_vs_pt_plenum_mm / 1000, 2)} m of that, and only if all the ducts and pipes can go through the ribs. That is not settled. The rest is the storey height chosen for each design.` },
     weight: { name: 'How heavy?', big: `${cut(v.weight.other, v.weight.ours)}% lighter`, view: YARD, go: ['frame', 'See the frame'], text: 'Each block is 100 tonnes, drawn as a cube of concrete about 3.5 m across. Less weight means less to lift, and a smaller push in an earthquake.', extra: () => [pair('Roof, one floor and walls', v.weight.other, v.weight.ours, ' tonnes')],
-      fair: 'columns, the ground slab and the foundations are left out of both.' },
+      fair: 'a steel deck roof held by anchors, with no ballast, could weigh less than ours. Columns, the ground slab and foundations are left out of both. Our solid column heads, and whatever carries the pans to the columns, are not designed and not counted.' },
     power: { name: 'Electricity for cooling?', big: `${cut(v.power.other, v.power.ours)}% less`, view: YARD, go: ['cooling', 'See the chiller'], text: `Each yellow block is 100 kW, running all the time. The ordinary one is like ${kettles(v.power.other)} kettles boiling at once. Ours is like ${kettles(v.power.ours)}.`, extra: () => [pair('Electricity to run the cooling', v.power.other, v.power.ours, ' MW', 2)],
-      fair: `the ordinary chillers here move 3 units of heat for each unit of electricity. Chillers twice as good would need ${fmt(v.power.better, 1)} MW.` },
+      fair: `the ordinary chillers here move 3 units of heat for each unit of electricity. Chillers twice as good would need ${fmt(v.power.better, 1)} MW. Our warm-water servers with plain dry coolers would also need far less than ${fmt(v.power.other, 1)} MW, and nobody has worked that out here.` },
     water: { name: 'How much water?', big: 'None evaporated', view: CLOSE, go: ['sinks', 'See where the heat goes'], text: `The blue tank holds one average day of water for the ordinary building, drawn true to size. Its cooling towers evaporate ${fmt(v.water.other)} litres a day. Ours puts its heat into the ground.`, extra: () => [pair('Water evaporated in a year', v.water.year, 0, ' million litres')],
-      fair: 'some ordinary data centres also run without water, and use more electricity. Ours only manages while the ground stays cool enough.' },
+      fair: 'air-cooled chillers use no water either. The ordinary building is charged for the electricity of that kind and for the water of the other kind. Ours only manages while the ground stays cool enough.' },
     noise: { name: 'How loud inside?', big: 'About half as loud', open: 0.6, view: OPEN, go: ['wall', 'See the quiet wall'], text: `The same fans in two different rooms. Bare concrete bounces the sound around. Our lining soaks it up, and the hall is ${fmt(v.noise.dB)} decibels quieter. The ordinary hall holds ${fmt(1 / v.noise.energy, 1)} times the sound energy, drawn here as loudspeakers.`,
       extra: () => [ui.row(ui.button('Hear theirs', () => sound.roar(0, 2400), { icon: 'sound' }), ui.button('Hear ours', () => sound.roar(-v.noise.dB, 2400), { icon: 'sound' }), ui.button('Stop', () => sound.hush(), { kind: 'quiet' })), pair('Sound energy in the hall', 100, Math.round(v.noise.energy * 100), '%')],
       fair: 'an ordinary hall can be lined as well. Here its walls are left bare.' },
     carbon: { name: 'Carbon in the floors?', big: `${cut(v.carbon.other, v.carbon.ours)}% less`, view: YARD, go: ['floor', 'See the floor'], text: `The heaps show the concrete in one 2,500 m² floor: ${fmt(v.carbon.otherPile)} m³ against ${fmt(v.carbon.oursPile)} m³. Making cement gives off carbon dioxide. Ours uses less concrete, and a mix with less cement.`, extra: () => [pair('Carbon dioxide from making 1 m² of floor', Math.round(v.carbon.other), Math.round(v.carbon.ours), ' kg')],
-      fair: `part of this is the mix. With the same mix, the ordinary floor would come to about ${fmt(v.carbon.sameMix)} kg.` },
+      fair: `part of this is the mix. With the same mix, the ordinary floor would come to about ${fmt(v.carbon.sameMix)} kg. Our solid column heads are not counted yet.` },
     cold: { name: 'Cold in reserve?', big: `${num(v.cold.ours)} minutes, against ${num(v.cold.other, 2)}`, view: { ...CLOSE, target: [-32, 7, 30], pos: [-32, 30, 116], width: [88, 66] }, go: ['store', 'See the cold battery'], text: 'The cooling stops and the servers keep running. Both sides have the same three tanks. Tanks of melting salt soak up heat for longer than tanks of chilled water.', extra: () => [pair('Minutes of cooling from three tanks', v.cold.other, v.cold.ours, ' min', 2)],
-      fair: `water can last just as long if the tanks are bigger. It needs ${fmt(v.cold.otherTank)} m³ in place of ${fmt(v.cold.oursTank)} m³. The empty tanks on the left show the extra.` },
+      fair: `water lasts just as long in bigger tanks, ${fmt(v.cold.otherTank)} m³ in place of ${fmt(v.cold.oursTank)} m³. The empty tanks on the left show the extra. The water here may warm by about 10 °C. At 20 °C it would last about ${fmt(2 * v.cold.other, 1)} minutes.` },
   };
 }
 

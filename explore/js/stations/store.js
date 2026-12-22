@@ -1,4 +1,4 @@
-import { rideThrough, PCM_KWH, WATER_KWH_M3 } from '../models/store.js';
+import { rideThrough, waterCold, PCM_KWH } from '../models/store.js';
 
 export default {
   id: 'store', zone: 'cool', el: ['G1'], prio: 6,
@@ -8,23 +8,23 @@ export default {
   view: { pos: [67.5, 11, 24], target: [36.5, 2.6, 8.4] },
   isolate: { hide: ['trees', 'people', 'pcm', 'chiller', 'plinths', 'yardpipes', 'basalt', 'wells'] },
   value: [
-    { big: '15 min', label: 'of cooling at full load with the plant off', was: 'Plain water in the same tanks: 5.75 min' },
-    { big: '83 m³', label: 'of tank for 2,500 kWh of cold', was: 'Plain water would need 217 m³' },
+    { big: '15 min', label: 'of cooling at full load with the plant off', was: 'Plain water: 5.75 min at a 10\u00a0°C rise, 11.5 at 20\u00a0°C' },
+    { big: '83 m³', label: 'of tank for 2,500 kWh of cold', was: 'Plain water: 217 m³ at a 10 °C rise, 109 m³ at 20 °C' },
   ],
   site: [
     { h: 'What you would install', p: 'Three insulated tanks, each about 3.3 m across and 3.3 m high, on a plain concrete pad. Inside are sealed capsules of salt hydrate with water running between them. The tanks have no moving parts.' },
-    { h: 'What is different on the job', p: 'The tanks take 62% less room than water tanks for the same job, so the pad is smaller too. Each one is a crane lift, two flanged pipe connections and a jacket of insulation.' },
+    { h: 'What is different on the job', p: 'The tanks take 62% less room than water tanks that may warm by 10 °C, so the pad is smaller too. Each one is a crane lift, two flanged pipe connections and a jacket of insulation.' },
     { h: 'Why it matters to the owner', p: 'Generators need time to start and take up the load. Until they do, this store carries the heat of the servers.' },
   ],
   hood: [
-    { h: 'Why salt beats water', p: 'Water stores cold only by warming up. The upstream model allows it 11.5 kWh in each cubic metre, which is a rise of about 10 °C. The salt also **melts**, and melting takes in a lot of heat at one temperature. With 40% of the tank filled with salt, a cubic metre holds 30 kWh between 23 and 32 °C.' },
+    { h: 'Why salt beats water', p: 'Water stores cold only by warming up. The upstream model allows it 11.5 kWh in each cubic metre, which is a rise of about 10 °C. That choice sets how badly water does. Let it warm by 20 °C and it holds twice as much. The salt also **melts**, and melting takes in a lot of heat at one temperature. With 40% of the tank filled with salt, a cubic metre holds 30 kWh between 23 and 32 °C.' },
     { eq: 'time = store ÷ (server load × (1 − share paused))\n15 min = 2,500 kWh ÷ 10,000 kW' },
     { h: 'It is a budget', p: 'Pause half the servers and the same store lasts twice as long. The [gate](#gate) spends this budget: every outage and every burst above the cooling capacity is charged to it.' },
     'The 15 minutes counts heat from the servers only. Lights, walls and other fixed loads add 0.213 MW. With those counted, full load lasts 14.69 minutes.',
     { h: 'What is drawn and what is computed', p: 'The minutes and the kWh are computed. The colours, the line between hot and cold and the size of the capsules are drawn. The racks and the generator stand beside the tanks only for this picture.' },
   ],
   sure: [
-    { h: 'What we are assuming', list: ['30 kWh/m³ is a published figure for one product (HS24). No sample has been tested here.', 'The store starts full. Nothing here models how it recharges.', 'Heat reaches the capsules as fast as the servers make it. Real capsules slow down as they melt.', 'The pumps that push water through the tanks stay on during the power cut, so they need battery power too.'] },
+    { h: 'What we are assuming', list: ['30 kWh/m³ is a published figure for one product (HS24). No sample has been tested here.', 'Water is held to a 10 °C rise in the headline. Most of the servers’ heat arrives as 58 °C water, so a plain tank could warm further and still take it. The heat in the hall air needs colder water. How warm the tanks may get is not worked out, and the salt tanks would hold a little more too.', 'The store starts full. Nothing here models how it recharges.', 'Heat reaches the capsules as fast as the servers make it. Real capsules slow down as they melt.', 'The pumps that push water through the tanks stay on during the power cut, so they need battery power too.'] },
     { h: 'What would prove us wrong', p: 'A bench test of one tank at 3.3 MW, a third of the full load. If the capsules cannot take in heat that fast, the time is shorter.' },
   ],
   sources: [['aska-physical/funi-frame', 'results/certificate.json', 'tank volume, water comparison'], ['aska-physical/funi-frame', 'docs/ENGINEERING_STUDIES.md', 'table II.2, the salt and its working range'], ['aska-physical/optifab', 'docs/MODEL.md', 'section 4, the thermal budget']],
@@ -75,7 +75,7 @@ export default {
 
     // `state` runs: 'full', then 'out' while the power is off, then 'made' or 'spent'.
     let left = PCM_KWH, state = 'full', it = 10, shed = 0, fill = 'salt', T = 0, U = null, shown = '';
-    const full = () => (fill === 'salt' ? PCM_KWH : VOL * WATER_KWH_M3), c = new THREE.Color();
+    const full = () => (fill === 'salt' ? PCM_KWH : VOL * waterCold(+fill)), c = new THREE.Color();
     const clock = (m, step = 1) => { const s = Math.floor((m * 60) / step) * step; return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
     function paint() {
       const u = 1 - left / full(), salt = fill === 'salt';
@@ -95,7 +95,7 @@ export default {
       U.rack.text(state === 'spent' ? 'Too hot' : 'Racks'); U.rack.el.className = `tag ${state === 'spent' ? 'bad' : ''}`;
       U.tank.text(salt ? 'Capsules of salt' : 'Plain water');
       const mins = rideThrough(full(), it, shed);
-      if (state === 'full') U.v.say('idle', `The tanks are full of cold. At this load they last ${ui.fmt(mins, mins < 100 ? 1 : 0)} minutes.`);
+      if (state === 'full') U.v.say('idle', `${salt ? 'The tanks are full of cold.' : `Plain water, allowed to warm by ${fill} °C.`} At this load they last ${ui.fmt(mins, mins < 100 ? 1 : 0)} minutes.`);
       else if (state === 'spent') U.v.say('bad', `The cold ran out after ${ui.fmt(T, 1)} minutes. Nothing is cooling the servers now.`, 'Too hot');
       else if (state === 'made') U.v.say('ok', `The generators took over after ${ui.fmt(T, 1)} minutes, with ${ui.fmt(left)} kWh of cold to spare.`, 'Made it');
       else if (left < full() * 0.25) U.v.say('warn', `${salt ? 'Nearly all the salt has melted' : 'Nearly all the cold water is used'}. Start the generators.`, 'Running out');
@@ -112,7 +112,7 @@ export default {
         U = { v: ui.verdict(), nums: ui.readouts({ time: ['Time without power', 'min'], left: ['Cold left', 'kWh'] }), go: ui.button('Cut the power', press, { kind: 'main' }),
           tank: here.tag('Capsules of salt', V(TX, 3.95, TZ[1]), { prio: 3 }), rack: here.tag('Racks', V(RX, 3.1, RZ + 0.62), { prio: 4 }), gen: here.tag('Generator', V(GX, 3, GZ + 0.8), { prio: 4 }) };
         el.append(U.go, U.v, U.nums,
-          ui.choice({ label: 'Fill the tanks with', options: [['salt', 'Melting salt'], ['water', 'Plain water']], value: fill, onChange: (x) => { fill = x; sound.play('clunk'); reset(); } }),
+          ui.choice({ label: 'Fill the tanks with', options: [['salt', 'Salt'], ['10', 'Water +10 °C'], ['20', 'Water +20 °C']], value: fill, onChange: (x) => { fill = x; sound.play('clunk'); reset(); } }),
           ui.slider({ label: 'Server load', min: 1, max: 10, step: 0.5, value: it, unit: 'MW', onInput: (x) => { it = x; state === 'out' ? paint() : reset(); } }),
           ui.slider({ label: 'Servers paused when the power goes', min: 0, max: 80, step: 5, value: shed * 100, unit: '%', onInput: (x) => { shed = x / 100; state === 'out' ? paint() : reset(); }, hint: 'Pausing work that can wait makes the cold last longer.' }),
           ui.note('Time is sped up. The big clock shows the real minutes. You can also start the generator by clicking it.'));

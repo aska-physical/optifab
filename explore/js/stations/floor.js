@@ -1,7 +1,8 @@
-import { DUCT, FLOOR, RUPTURE, arch, cassette, energy, judge, shear, thrustLine } from '../models/floor.js';
+import { DUCT, FLOOR, RUPTURE, arch, bareLimit, cassette, energy, firstLoad, judge, shear, thrustLine } from '../models/floor.js';
 
 const L = FLOOR.L, W = FLOOR.w, TOP = 2.3, Z = 31.4, BIG = 3;      // floor top above ground, place in front of the building, how much movement is enlarged
 const RIBS = [-1.467, -0.489, 0.489, 1.467], TIE = -0.348;         // m
+const GENTLE = bareLimit(), FIRST = firstLoad();                   // hottest an empty floor can take, °C, and the load it needs before the full warm, kPa
 const depth = (x) => 0.115 + 0.265 * Math.min(1, (x / (L / 2 - 0.25)) ** 2);   // rib depth, 115 mm at the middle and 380 mm at the ends
 
 // A phone shows a narrow strip, so the camera stands further back there
@@ -17,22 +18,24 @@ export default {
   id: 'floor', zone: 'floor', el: ['S1'], prio: 10, ride: 'floor1',
   pin: [4.5, 5.6, 24], name: 'Arched floor', hook: 'Warm the steel and watch the floor pull itself tight',
   title: 'A floor that tightens itself',
-  lede: 'Hidden in this thin floor is a row of shallow arches, like a stone bridge pressed almost flat. Strips of steel that remember being shorter hold the ends together. Warm them once and they pull like a bowstring, so a quarter of the concrete does the job.',
+  lede: 'Hidden in this thin floor is a row of shallow arches, like a stone bridge pressed almost flat. Strips of steel that remember being shorter hold the ends together. Warmed up, they pull like a bowstring, so a quarter of the concrete does the job.',
   get view() { return VIEW.whole(); },
   isolate: { hide: ['trees', 'people', 'truck'] },
   value: [
-    { big: '76% less', label: 'concrete in each floor', was: 'A flat slab for the same racks is 310 mm thick' },
-    { big: '280 mm', label: 'less height on every storey', was: 'Slab, ducts and ceiling take 660 mm' },
+    { big: '76% less', label: 'concrete in each floor piece. The members that join it to the columns are not designed and not counted', was: 'A flat slab for the same racks is 310 mm thick' },
+    { big: '280 mm', label: 'less height a storey, if ducts and pipes can go through the ribs. That is not settled', was: 'Slab, ducts and ceiling take 660 mm' },
     { big: '68% less', label: 'carbon from making it', was: '38.8 against 120.6 kg a square metre. With the same concrete mix in both, 41% less' },
   ],
   site: [
-    { h: 'What you would install', p: 'A floor piece 9 m long, 3 m wide and 380 mm deep, about 30 ft by 10 ft by 15 in. It starts as a thin pan with the carbon and steel strips already in it. The pan is the formwork, and it stays. The finished piece weighs 5.3 tonnes. The same area of flat slab weighs 20.1.' },
-    { h: 'What is different on the job', p: 'There are no jacks and no stressing crew with a pump. You clip cables to the strips and run a current until they reach 175 °C, hotter than boiling water and cooler than a pizza oven. That takes 8.7 kWh for each piece. Ducts and pipes thread through holes in the ribs, so nothing has to hang underneath.' },
-    { h: 'Why it matters to the owner', p: 'It is designed for 313 psf, the load of liquid-cooled racks. Lighter floors mean lighter columns and piles below. Over 12 storeys the 280 mm adds up to 3.4 m, about the height of one more storey.' },
+    { h: 'What you would install', p: 'A floor piece 9 m long, 3 m wide and 380 mm deep, about 30 ft by 10 ft by 15 in. It starts as a thin pan with the carbon and steel strips already in it. The pan is the formwork, and it stays. The finished piece weighs 5.3 tonnes. The same area of flat slab weighs 20.1. Columns stand 9 m apart, so two of every three pieces end between columns. What carries those ends is not designed yet.' },
+    { h: 'What is different on the job', p: `There are no jacks and no stressing crew with a pump. You clip cables to the strips and warm them with a current, in two goes. The first is gentle, once the concrete has hardened: about ${GENTLE} °C is the most an empty floor can take. The full 175 °C waits until about ${FIRST} kPa (${Math.round(FIRST / 0.04788)} psf) stands on it. Warm it fully while bare and, by our own sum, the top cracks.` },
+    { h: 'What an engineer still has to set', p: 'That order is only our reading. How long the concrete hardens first, and whether the pan needs props while it carries wet concrete, are not worked out.' },
+    { h: 'Why it matters to the owner', p: 'It is designed for 313 psf, the load of liquid-cooled racks. Lighter floors mean lighter columns and piles below. Small ducts and pipes are meant to pass through the ribs, with the big mains below them, over the aisles. If that can be settled, 12 storeys come out 3.4 m lower.' },
   ],
   sure: [
-    { h: 'What we are assuming', list: ['The strips lock in 423 MPa when warmed to 175 °C. That is an upstream formula, which cites published work on this kind of steel. None has been pulled here.', 'The floor acts as one arch with a tie. Joints between pieces, creep and shrinkage are not in this sum.', 'The bounce of the slack floor uses a stiffness chosen for a cracked shell. It is an estimate, and it sets the 2.4%.'] },
-    { h: 'What pushing it here showed us', p: 'The certificate checks the floor with its racks on. Warm the strips, set the racks to “None” and the same sum says the top is over-tightened and cracks. Empty, the floor can take about 79 °C before that happens. It needs about 5.6 kPa of racks on it, a little over a third of the design load, before it can take the full 175 °C. That is our own reading and no upstream result covers it yet. The order of warming and loading has to be worked out before anyone builds one.' },
+    { h: 'What we are assuming', list: ['The strips lock in 423 MPa when warmed to 175 °C. That is an upstream formula, which cites published work on this kind of steel. None has been pulled here.', 'The pieces are carried at both ends. Two of every three end between columns, and the member that takes those ends to the columns is not designed. Nor are the solid heads round the columns. Their weight and depth are not in the 76%, the 195 kg a square metre or the 280 mm.', 'The floor acts as one arch with a tie. Joints between pieces, creep and shrinkage are not in this sum.', 'The bounce of the slack floor uses a stiffness chosen for a cracked shell. It is an estimate, and it sets the 2.4%.'] },
+    { h: 'What pushing it here showed us', p: `Upstream checks the floor with its racks on. The same sum says an empty floor cracks on top past about ${GENTLE} °C, and needs about ${FIRST} kPa on it, a little over a third of the design load, before it can take the full 175 °C. Set the racks to “None” to try it. No upstream result covers this yet, and an engineer has to set the order.` },
+    { h: 'An open question about the duct holes', p: `We draw the 200 mm holes near the ends, where the rib is deep enough. A plain beam sum gives ${Math.round(shear(L / 2 - DUCT))} kN there, more than the 238 kN the carbon frame can take. The slope of the arch should carry a good part of that. Nobody has worked out how much, and the 280 mm depends on it.` },
     { h: 'What would prove us wrong', p: 'One full-size piece on two trestles, loaded with water tanks while the strips are warmed. Measure how far the middle rises. If it is much less than the sum says, the strips are not pulling as hard as we think.' },
   ],
   sources: [['aska-physical/funi-floors', 'results/certificate.json', 'every figure for the finished floor'], ['aska-physical/funi-floors', 'verify.py', 'the formulas run on this page'], ['aska-physical/optifab', 'docs/MODEL.md', 'section 5, the margins']],
@@ -143,35 +146,38 @@ export default {
     const beside = group(old, oldStand); g.add(beside);
 
     // -------------------------------------------------------------------------------------------- state
-    let peak = 20, now = 20, phase = 'cold', racksOn = 'all', look = 'whole', k = 0, sag = 0, hop = -1, crush = 0, warmed = false, u = 0, ui_ = null;
+    let peak = 20, now = 20, phase = 'cold', racksOn = 'all', look = 'whole', k = 0, sag = 0, hop = -1, crush = 0, warmed = false, stepped = false, used = 0, target = FLOOR.warm, u = 0, ui_ = null;
     const CASE = { none: { live: 0 }, all: { live: FLOOR.live }, half: { live: FLOOR.live, half: true }, many: { live: 35 } };
     const want = (i) => (racksOn === 'none' ? 0 : racksOn === 'all' ? (i < 12 ? 1 : 0) : racksOn === 'half' ? (i < 6 ? 1 : 0) : 1);
     const state = () => judge({ ...CASE[racksOn], T: peak });
     let S = state();
     const tonnes = (kPa) => (kPa * L * W) / FLOOR.g, own_t = (F.dead_mass_kg_m2 * L * W) / 1000, old_t = own_t / (1 - F.dead_mass_reduction_vs_744kg_pt_pct / 100);
+    const part = () => phase === 'cool' && peak < FLOOR.warm;         // warmed gently and waiting for its load
     const rose = () => Math.round(cassette({ ...CASE[racksOn], T: 20 }).drop - S.drop);
     function speak() {
       S = state(); if (!ui_) return;
       const { v, nums, main } = ui_, mm = Math.round(Math.abs(S.drop)), up = rose();
-      nums.set({ T: ui.fmt(now), E: ui.fmt(peak > 20 ? energy(peak) : 0, 1), P: ui.fmt(S.P / FLOOR.g) });
+      nums.set({ T: ui.fmt(now), E: ui.fmt(used + (phase === 'heat' ? energy(now) : 0), 1), P: ui.fmt(S.P / FLOOR.g) });
       if (phase === 'heat') v.say('warn', 'The strips are trying to shrink back to the length they remember. That pulls the two ends of the arch together.', 'Tightening');
       else if (S.state === 'crushed') v.say('bad', `Nearly ${ui.fmt(tonnes(35) / 10) * 10} tonnes, more than twice the design load. The top of the arch is squeezed to ${ui.fmt(S.squeeze)} MPa and the concrete is rated at ${FLOOR.fc}. This is where our floor breaks.`, 'Crushed');
       else if (S.state === 'cracked') v.say('bad', `The strips are cold and slack. The ends slide apart, the middle sinks ${mm} mm and the concrete cracks underneath.`, 'Cracks');
-      else if (S.state === 'tooTight') v.say('bad', 'With no racks to push back, the strips lift the middle too hard and the top cracks. The warming would have to go in steps as the racks arrive.', 'Too tight');
+      else if (S.state === 'tooTight') v.say('bad', `With no racks to push back, the strips lift the middle too hard and the top cracks. Warm an empty floor to about ${GENTLE} °C first, put at least ${FIRST} kPa on it, then warm it fully.`, 'Too tight');
       else if (S.state === 'bends') v.say(warmed ? 'warn' : 'bad', `Racks on one half push the line of force ${ui.fmt(Math.abs(S.quarter.e))} mm off centre. Squeezing alone cannot carry that. The floor needs extra bars there.`, 'Bends');
-      else if (!warmed) v.say('idle', 'Empty and cold. It holds its own weight, but it has no racks to carry yet.');
+      else if (!warmed) v.say('idle', `Empty and cold. It holds its own weight. An empty floor can only be warmed gently, to about ${GENTLE} °C.`);
+      else if (part()) v.say('warn', racksOn === 'none' ? 'That is as hot as an empty floor can go before its top cracks. Put the racks on, then warm it again.' : `The racks are on and nothing has cracked, but the middle is ${mm} mm down. Now warm the strips fully.`, 'First warm done');
+      else if (stepped) v.say('ok', `Warmed in two goes, with the racks put on in between, and nothing cracked on the way. The floor weighs ${ui.fmt(own_t, 1)} tonnes and carries ${ui.fmt(tonnes(FLOOR.live))}. A real order has to come from an engineer.`);
       else v.say('ok', `The strips have pulled tight, and they keep their grip once cool. The middle came up ${up} mm and the cracks closed. The floor weighs ${ui.fmt(own_t, 1)} tonnes and carries ${ui.fmt(tonnes(FLOOR.live))}.`);
-      main.label(S.state === 'crushed' && phase !== 'heat' ? 'Clear it and start again' : phase === 'cold' ? 'Warm the strips' : phase === 'heat' ? 'Warming the strips' : 'Start again, cold');
+      main.label(S.state === 'crushed' && phase !== 'heat' ? 'Clear it and start again' : phase === 'cold' ? (racksOn === 'none' ? 'Warm it gently' : 'Warm the strips') : part() ? 'Warm it fully' : phase === 'heat' ? 'Warming the strips' : 'Start again, cold');
     }
     function warm() {
       if (phase === 'heat') return;
       const broke = S.state === 'crushed';
-      if (phase !== 'cold' || broke) { if (broke) { racksOn = 'all'; ui_.racks.set('all'); } phase = 'cold'; peak = now = 20; warmed = false; speak(); tags(); return; }
+      if ((phase !== 'cold' && !part()) || broke) { if (broke) { racksOn = 'all'; ui_.racks.set('all'); } phase = 'cold'; peak = now = 20; used = 0; warmed = stepped = false; speak(); tags(); return; }
       if (look === 'layers') show('whole');
-      phase = 'heat'; sound.play('whoosh'); speak(); tags();
-      if (calm) { peak = now = FLOOR.warm; finish(); }
+      target = phase === 'cold' && racksOn === 'none' ? GENTLE : FLOOR.warm; stepped = part(); now = Math.max(20, now); phase = 'heat'; sound.play('whoosh'); speak(); tags();
+      if (calm) { peak = now = target; finish(); }
     }
-    function finish() { phase = 'cool'; warmed = true; sound.play('clunk'); speak(); tags(); done('floor'); }
+    function finish() { used += energy(target); phase = 'cool'; warmed = true; sound.play('clunk'); speak(); tags(); done('floor'); }
     function show(x) { look = x; ui_.look.set(x); tags(); fly({ time: 1.4, ...VIEW[x]() }); }
     function jump() {
       if ((hop >= 0 && hop < 0.7) || (S.state === 'crushed' && phase !== 'heat')) return;
@@ -179,8 +185,8 @@ export default {
       hop = 0; ui_.bars.hidden = false; if (calm) land();
     }
     function land() {
-      const a = warmed ? firm : slack; sound.play('thud'); amp = calm ? 0 : 0.2 * (a / slack); U.uPh.value = 0;
-      T.jump.text(warmed ? `${ui.fmt(a, 1)}% g. Steady underfoot` : `${ui.fmt(a, 1)}% g. Like a springy footbridge`); T.jump.el.className = `tag ${warmed ? 'ok' : 'bad'}`; T.jump.visible = true; jumped = 0;
+      const a = warmed ? firm : slack, half = part(); sound.play('thud'); amp = calm ? 0 : 0.2 * (a / slack); U.uPh.value = 0;
+      T.jump.text(half ? 'Bounce not worked out half warmed' : warmed ? `${ui.fmt(a, 1)}% g. Steady underfoot` : `${ui.fmt(a, 1)}% g. Like a springy footbridge`); T.jump.el.className = `tag ${half ? '' : warmed ? 'ok' : 'bad'}`; T.jump.visible = true; jumped = 0;
     }
     let amp = 0, jumped = 99, T = {};
     const P = { jump: V(0, TOP + 2.1, Z + 0.75), strip: V(2.6, TOP - 0.34, Z + 1.5), arch: V(-1.7, TOP - 0.03, Z + 1.5), duct: V(-HOLE + 0.1, TOP - 0.05, Z + 2.2), crack: V(0, TOP - 0.02, Z + 1.5), pack: V(-1.5, 1.02, Z + 2.1) };
@@ -189,9 +195,9 @@ export default {
       if (!T.arch) return;
       const whole = look === 'whole', broke = S.state === 'crushed' && phase !== 'heat', mm = Math.round(Math.abs(S.drop));
       T.ex.forEach((t) => (t.visible = look === 'layers')); T.pair.forEach((t) => (t.visible = look === 'pair'));
-      T.strip.visible = whole && !broke; T.duct.visible = whole && !broke && innerWidth > 1000; T.arch.visible = whole && !broke && S.state !== 'bends'; T.pack.visible = whole && !broke && phase === 'cold';
-      const say = phase === 'heat' ? '' : { cracked: `Down ${mm} mm and cracked`, crushed: 'Crushed here', tooTight: `Up ${mm} mm, top cracked`, bends: 'Force leaves the middle', tight: warmed ? `Back up ${rose()} mm` : '' }[S.state] ?? '';
-      T.crack.visible = whole && !!say; T.crack.text(say); T.crack.el.className = `tag ${S.state === 'tight' ? 'ok' : 'bad'}`; T.crack.at.x = S.state === 'bends' ? -2.25 : 0;
+      T.strip.visible = whole && !broke; T.duct.visible = whole && !broke && innerWidth > 1000; T.arch.visible = whole && !broke && S.state !== 'bends'; T.pack.visible = whole && !broke && (phase === 'cold' || part());
+      const say = phase === 'heat' ? '' : { cracked: `Down ${mm} mm and cracked`, crushed: 'Crushed here', tooTight: `Up ${mm} mm, top cracked`, bends: 'Force leaves the middle', over: `Down ${mm} mm, no cracks`, tight: !warmed ? '' : racksOn === 'none' ? `Up ${mm} mm, no cracks` : stepped ? `Only ${mm} mm down, no cracks` : `Back up ${rose()} mm` }[S.state] ?? '';
+      T.crack.visible = whole && !!say; T.crack.text(say); T.crack.el.className = `tag ${{ tight: 'ok', over: '' }[S.state] ?? 'bad'}`; T.crack.at.x = S.state === 'bends' ? -2.25 : 0;
       T.strip.el.className = phase === 'heat' ? 'tag hot' : 'tag';
       T.strip.text(phase === 'heat' ? `${ui.fmt(now)} °C and pulling` : warmed ? `Locked: ${ui.fmt(S.P / FLOOR.g)} tonnes of pull` : 'Memory steel, slack');
       if (!(jumped < 6) || S.state === 'crushed') T.jump.visible = false;
@@ -255,20 +261,20 @@ export default {
         el.append(ui.row(main, ui.button('Jump on it', jump)), v, nums, bars,
           racks, see, ui.note(`The yellow string marks level. Sag and the force line are drawn ${BIG} times larger, the bounce larger still. The colour shows heat: real steel does not glow at 175 °C.`));
         T = {
-          jump: here.tag('', P.jump, { prio: 9 }), strip: here.tag('Memory steel, slack', P.strip, { prio: 7 }), arch: here.tag('Concrete arch', P.arch, { prio: 5 }), duct: here.tag('Duct goes through', P.duct, { prio: 4 }), crack: here.tag('', P.crack, { prio: 8, cls: 'tag bad' }), pack: here.tag('Press to warm', P.pack, { prio: 6, cls: 'tag hot' }),
+          jump: here.tag('', P.jump, { prio: 9 }), strip: here.tag('Memory steel, slack', P.strip, { prio: 7 }), arch: here.tag('Concrete arch', P.arch, { prio: 5 }), duct: here.tag('Small duct', P.duct, { prio: 4 }), crack: here.tag('', P.crack, { prio: 8, cls: 'tag bad' }), pack: here.tag('Press to warm', P.pack, { prio: 6, cls: 'tag hot' }),
           ex: ['Memory steel, 4 pairs of strips', 'Carbon strips', 'Carbon frames hold the holes open', 'Pan, 3 mm thick. It stays', `Concrete, ${ui.fmt(F.equivalent_concrete_thickness_mm)} mm if spread flat`].map((s, i) => here.tag(s, E[i], { prio: 6, solid: true })),
-          pair: [here.tag(`Ours: 380 mm, ${ui.fmt(own_t, 1)} tonnes`, V(L / 2, TOP + (small() ? -1.1 : 0.05), Z + 0.1), { cls: 'tag ok', prio: 9 }), here.tag(`Ordinary: 660 mm, ${ui.fmt(old_t, 1)} tonnes`, V(L / 2, TOP + 0.05, Z - 4.1), { cls: 'tag bad', prio: 9 })],
+          pair: [here.tag(small() ? 'Ours: 380 mm, small ducts inside' : `Ours: 380 mm with small ducts inside, ${ui.fmt(own_t, 1)} tonnes`, V(L / 2, TOP + (small() ? -1.1 : 0.05), Z + 0.1), { cls: 'tag ok', prio: 9 }), here.tag(small() ? 'Ordinary: 660 mm with ceiling' : `Ordinary: 660 mm with ducts and ceiling, ${ui.fmt(old_t, 1)} tonnes`, V(L / 2, TOP + 0.05, Z - 4.1), { cls: 'tag bad', prio: 9 })],
         };
         gap = small() ? 1.8 : 1; E[1].x = E[3].x = small() ? -1.9 : -2.8; [0, 0.42, 0.86, 1.42, 2.05].forEach((y, i) => (E[i].y = TOP + y * gap + [TIE + 0.03, TIE + 0.03, -0.1, -0.05, 0][i]));
         here.onClick(man, jump); here.onClick(pack, warm); here.onClick(memory, warm);
         speak(); tags(); pose(1, 0);
       },
       tick(dt, t) {
-        if (phase === 'heat') { now = peak = Math.min(FLOOR.warm, peak + dt * (peak < 50 ? 90 : 38)); speak(); T.strip.text(`${ui.fmt(now)} °C and pulling`); if (peak >= FLOOR.warm) finish(); }
+        if (phase === 'heat') { now = Math.min(target, now + dt * (now < 50 ? 90 : 38)); peak = Math.max(peak, now); speak(); T.strip.text(`${ui.fmt(now)} °C and pulling`); if (now >= target) finish(); }
         else if (phase === 'cool' && now > 20 && !calm) { now = Math.max(20, now - dt * 38); ui_?.nums.set({ T: ui.fmt(now) }); }
         pose(dt, t);
       },
-      exit() { phase = 'cold'; peak = now = 20; warmed = false; racksOn = 'all'; look = 'whole'; hop = -1; amp = 0; ui_ = null; T = {}; S = state(); },
+      exit() { phase = 'cold'; peak = now = 20; used = 0; warmed = stepped = false; racksOn = 'all'; look = 'whole'; hop = -1; amp = 0; ui_ = null; T = {}; S = state(); },
     };
   },
 
@@ -283,8 +289,7 @@ export default {
     'With racks on one half, that half goes down and the other comes up. We treat each half as a beam of its own under half the lopsided load.',
     { h: 'Why a light floor does not bounce', p: 'Light floors usually shake underfoot. The answer is to be stiff enough that nobody’s step can keep time with it. The figures here are for one person walking, the check in AISC Design Guide 11, with 1 kPa of light load on the floor. The jump is only for show, and its ripple is scaled by those figures.' },
     { table: [['', 'Strips cold', 'Warmed', 'Limit'], [['Natural beat', '3.26 Hz', '8.62 Hz', 'at least 8'], ['Shake', '2.415% g', '0.308% g', 'at most 0.5'], ['Damping used', '2.5%', '3%', '']]] },
-    { h: 'Holes for the ducts', p: 'A plain 200 mm hole through the ribs leaves 22.5 kN of shear strength. A quarter of the way along the span 186 kN is needed. An eight-sided carbon frame carries the force round the hole along its 45° sides. The strength of that frame was marked down after we pinned our figures. It still passes, and the last tab has the result.' },
-    { h: 'An open question about those holes', p: `At a quarter of the way along, the rib is only about 190 mm deep, too shallow for a 200 mm hole. So we draw the big ducts near the ends, where they fit. The same beam sum gives ${Math.round(shear(L / 2 - DUCT))} kN there, more than the 238 kN in the later result. The slope of the arch should carry a good part of that, but nobody has worked out how much.` },
+    { h: 'Holes for the ducts', p: 'A plain 200 mm hole through the ribs leaves 22.5 kN of shear strength. A quarter of the way along the span 186 kN is needed. An eight-sided carbon frame carries the force round the hole along its 45° sides. The strength of that frame was marked down after we pinned our figures. It still passes at that point. The last tab has the result, and what is still open about these holes.' },
     { h: 'Racks on one half', p: 'The green beads show the line of force, by calculation. While it stays in the middle third of the rib, within 19 mm of centre, the rib is squeezed all over. Beyond that the beads turn red, and one edge is stretched.' },
     { h: 'What is drawn and not computed', p: 'The speed of the warming, the number and width of the cracks, the way the ripple spreads, and the fall when the crown is crushed.' },
   ],

@@ -8,14 +8,14 @@ export default {
   view: { pos: [47.6, 9.2, 19.2], target: [36.0, 2.55, -5.2] },
   isolate: { hide: ['trees', 'people', 'pcm', 'plinths', 'chiller', 'yardpipes', 'basalt'] },
   value: [
-    { big: '85% less', label: 'electricity spent on cooling at full load', was: 'Ours 0.54 MW, compressors 3.60 MW in the same model' },
-    { big: '1.074', label: 'PUE: watts drawn by the whole site for each watt the servers use', was: 'Ordinary site in the same model: 1.38' },
-    { big: '0 litres', label: 'of drinking water evaporated to get rid of heat', was: 'A site using cooling towers: 158 million litres a year' },
+    { big: '85% less', label: 'electricity for cooling than a basic chiller (COP 3): 0.54 MW against 3.60', was: 'Against a good one (COP 6): 72% less' },
+    { big: '1.074', label: 'PUE: watts the site draws for each watt the servers use', was: 'With the basic chiller: 1.38. Power supply losses are left out of both' },
+    { big: '0 litres', label: 'of drinking water evaporated to get rid of heat', was: 'Cooling towers: 158 million litres a year. Chillers cooled by air: none' },
   ],
   site: [
     { h: 'What you would install', p: 'Steel vessels in a frame on a concrete pad. Inside are two beds of silica gel wrapped round finned tubes, with a cold tank below and a warm tank above. From the outside it is flanged pipes, valves and insulation.' },
     { h: 'What is different on the job', p: 'There is no compressor, no large motor and no refrigerant gas to handle. The vessels work under vacuum, so every weld and flange has to be leak tight and tested. The pipes bring it hot water from the racks as well as taking chilled water back.' },
-    { h: 'Why it matters to the owner', p: 'The grid connection sets how many servers a site can run. In the model this cooling needs 3.06 MW less from the grid than compressors do. On the same cable that is room for 2.85 to 2.96 MW more servers.' },
+    { h: 'Why it matters to the owner', p: 'The grid connection sets how many servers a site can run. In the model this cooling needs 3.06 MW less from the grid than a basic chiller does. On the same cable that is room for 2.85 to 2.96 MW more servers. Against a better chiller the gain is smaller.' },
   ],
   hood: [
     { h: 'Two beds, taking turns', p: 'Water at 58 °C from the cold plates heats one bed. The gel lets go of its vapour, which turns back to water in the warm tank on top. The other bed is dry and kept cool, so it draws vapour from the cold tank below. Evaporation takes heat with it, and the water in that tank’s tubes leaves at 15 to 18 °C. Then the valves swap the beds over.' },
@@ -25,13 +25,13 @@ export default {
     { eq: 'α* = 1/(1 + COP) = 61.73%' },
     'With fixed heat there is also a smallest load:',
     { eq: 'P_min = q / ((1 + COP)·α − 1)\n      = 0.564 MW at α = 85%' },
-    { h: 'Electricity', p: 'The pumps still need power. The model charges 1 unit of electricity for every 28 units of heat moved to the ground, plus 0.195 MW for the plant. The ordinary chiller moves 3 units of heat for each unit of electricity, plus 0.27 MW.' },
+    { h: 'Electricity', p: 'The pumps still need power. The model charges 1 unit of electricity for every 28 units of heat moved to the ground, plus 0.195 MW for the plant. The ordinary chiller moves 3 units of heat for each unit of electricity, plus 0.27 MW. That 3 is its COP, and the slider takes it up to 6.' },
     { eq: 'PUE = (servers + cooling + 0.2 MW other) / servers\nours:     (10 + 0.539 + 0.2) / 10 = 1.074\nordinary: (10 + 3.603 + 0.2) / 10 = 1.380' },
-    { h: 'Water', p: 'The 158 million litres is 1.8 litres for each kWh the servers use, over a year at full load. Both that rate and our own zero are typed into the upstream model.' },
+    { h: 'Water', p: 'The 158 million litres is 1.8 litres for each kWh the servers use, over a year at full load. Both that rate and our own zero are typed into the upstream model. It charges the ordinary site for towers and for a COP of 3 together. In practice a COP of about 3 goes with chillers cooled by air, which use no water, and towers go with a COP of 5 or 6.' },
     { h: 'What is drawn and what is computed', p: 'Every number in the panel is computed as you move the sliders. The beads, the colours and the speed of the swap are drawn, and the swap is far faster than life. The racks stand outside only for this picture. The machine is laid out so you can see both beds at once.' },
   ],
   sure: [
-    { h: 'What we are assuming', p: '' }, { list: ['The ordinary site runs compressors on all 10 MW of heat. A site that already cools its chips with warm water could send much of that heat to dry coolers, and the gap would be smaller.', 'The 0.62 is a stated value in the upstream model. It is not computed there and nobody has measured it for this design.', 'The machine keeps its 0.62, its 58 °C water and its 85% catch at every load. A real one may not at low load.', 'The 0.2 MW of lights and other loads stays on when the servers idle, and all of it ends up as heat in the hall.', 'The fixed heat leaves out sunshine, fresh air and people. Each would raise the smallest load.', 'The heat has somewhere cool to go. [That part](#sinks) has a hard limit of its own.'] },
+    { h: 'What we are assuming', p: '' }, { list: ['The ordinary site runs compressors on all 10 MW of heat. The same warm-water servers with plain dry coolers (big radiators with fans) would also need far less than 3.6 MW. Nobody here has worked that case out, and it is the comparison to ask for.', 'Losses in the power supply, such as transformers and batteries, are not counted in either building. A real PUE would be higher.', 'The 0.62 is a stated value in the upstream model. It is not computed there and nobody has measured it for this design.', 'The machine keeps its 0.62, its 58 °C water and its 85% catch at every load. A real one may not at low load.', 'The 0.2 MW of lights and other loads stays on when the servers idle, and all of it ends up as heat in the hall.', 'The fixed heat leaves out sunshine, fresh air and people. Each would raise the smallest load.', 'The heat has somewhere cool to go. [That part](#sinks) has a hard limit of its own.'] },
     { h: 'What would prove us wrong', p: 'Run one machine on 58 °C water with 30 °C cooling water and measure the cold it makes. Below 0.62 the thresholds here all rise.' },
   ],
   sources: [['aska-physical/funi-frame', 'results/certificate.json', 'heat flows, COP, both PUE values'], ['aska-physical/funi-frame', 'verify.py', 'pump and chiller electricity'], ['aska-physical/optifab', 'docs/MODEL.md', 'sections 1 and 3, the load floor']],
@@ -160,10 +160,10 @@ export default {
     const smoke = puffs(V(BX - 1.15, 2.3, BZ), { n: 16, rise: 2.8, spread: 0.7, size: 0.4, color: 0x59636a, opacity: 0.5 }); g.add(smoke);
 
     // ----------------------------------------------------------------------- state
-    let on = false, P = FULL, alpha = d.Q_liquid_w45_MW / FULL, machine = 'gel', drying = 0, U = null, tags = null, spin = 0, shown = { short: 0, blocks: 0 };
+    let on = false, P = FULL, alpha = d.Q_liquid_w45_MW / FULL, machine = 'gel', cop = M.COMPRESSOR_COP, drying = 0, U = null, tags = null, spin = 0, shown = { short: 0, blocks: 0 };
     const spareHeat = (b) => Math.max(0, b.water - b.drive);
     const status = () => {
-      const b = M.balance(P, alpha), power = machine === 'gel' ? M.ours(P) : M.ordinary(P), site = P + power + M.OTHER;
+      const b = M.balance(P, alpha), power = machine === 'gel' ? M.ours(P) : M.ordinary(P, cop), site = P + power + M.OTHER;
       return { b, power, site, trip: on && machine === 'comp' && site > GRID, short: on && machine === 'gel' ? b.short / Math.max(b.air, 1e-6) : 0 };
     };
     let S = status();
@@ -183,13 +183,14 @@ export default {
       if (!U) return;
       const e = ui.fmt(S.power, 2);
       if (!on) U.v.say('idle', 'The servers are off, so there is nothing to cool and no heat to cool it with.');
-      else if (machine === 'comp') S.trip ? U.v.say('bad', `Servers, compressor and lights would draw ${ui.fmt(S.site, 1)} MW. This grid connection gives ${ui.fmt(GRID, 1)} MW, which is what our design needs at full load. With a compressor it runs out at ${ui.fmt(M.ordinaryLoadOn(GRID), 1)} MW of servers.`, 'Breaker tripped')
-        : U.v.say('warn', `The hall is cold, and the compressor draws ${e} MW to keep it so. The heat in the hot water goes to waste. Our machine would draw ${ui.fmt(M.ours(P), 2)} MW.`, 'Cold, at a price');
+      else if (machine === 'comp') S.trip ? U.v.say('bad', `Servers, compressor and lights would draw ${ui.fmt(S.site, 1)} MW. This grid connection gives ${ui.fmt(GRID, 1)} MW, which is what our design needs at full load. With this chiller it runs out at ${ui.fmt(M.ordinaryLoadOn(GRID, cop), 1)} MW of servers.`, 'Breaker tripped')
+        : U.v.say('warn', `The compressor draws ${e} MW to keep the hall cold. Our machine would draw ${ui.fmt(M.ours(P), 2)} MW, which is ${ui.fmt((1 - M.ours(P) / S.power) * 100)}% less.`, 'Cold, at a price');
       else if (b.selfCools) U.v.say('ok', `The hall needs ${ui.fmt(b.air, 2)} MW of cold. The hot water can make ${ui.fmt(b.canMake, 2)} MW.`, 'Cools itself');
       else if (M.captureNeeded(P) > 0.95 || alpha > M.threshold() + 0.03) U.v.say('bad', `The racks are too quiet. Walls and lights still need cooling, and there is too little waste heat to do it. The hall warms up unless the ground loop or a chiller helps. At this setting the machine needs ${ui.fmt(M.loadFloor(alpha), 2)} MW of servers.`, `Short by ${ui.fmt(b.short, 2)} MW`);
       else U.v.say('bad', `Too much heat gets into the air and too little into the water. At this load the machine needs at least ${pct(M.captureNeeded(P), 1)} caught in water.`, `Short by ${ui.fmt(b.short, 2)} MW of cold`);
       U.bars.set('need', on ? b.air : 0, on ? `${ui.fmt(b.air, 2)} MW` : '–'); U.bars.set('can', on && machine === 'gel' ? b.canMake : 0, !on ? '–' : machine === 'gel' ? `${ui.fmt(b.canMake, 2)} MW` : 'not used');
       U.nums.set({ power: on ? e : '0', pue: on ? ui.fmt(M.pue(P, S.power), P < 1 ? 2 : 3) : '–' });
+      U.capture.hidden = U.bars.hidden = machine === 'comp'; U.cop.hidden = U.fair.hidden = machine === 'gel';
       U.go.label(!on ? 'Turn on the servers' : machine === 'gel' ? 'Swap the two beds' : 'Back to hot water and gel');
       const name = (i) => (on ? (drying === i ? 'Drying out' : 'Soaking up') : beds[i].wet > 0.5 ? 'Wet beads' : 'Dry beads');
       tags.a.el.textContent = name(0); tags.b.el.textContent = name(1);
@@ -219,13 +220,14 @@ export default {
         const v = ui.verdict(), nums = ui.readouts({ power: ['Electricity for cooling', 'MW'], pue: ['PUE'] });
         const go = ui.button('Turn on the servers', () => { if (!on) { on = true; sound.play('whoosh'); if (calm) { beds[drying].wet = 0.45; beds[1 - drying].wet = 0.55; } done('cooling'); refresh(); paintBeds(1); } else if (machine === 'gel') swap(); else { machine = 'gel'; pick.set('gel'); sound.play('clunk'); refresh(); } }, { kind: 'main' });
         const bars = ui.bars({ max: 6.5, rows: [{ id: 'need', name: 'Cold the hall needs', value: 0, kind: 'hot' }, { id: 'can', name: 'Cold the hot water can make', value: 0, kind: 'cold' }] });
-        U = { v, nums, go, bars };
+        U = { v, nums, go, bars, fair: ui.note('Not shown: the same hot-water servers with plain dry coolers. They would also need far less than a chiller does. Nobody here has worked out how much.') };
         const act = (f) => (x) => { f(x); if (!on) { on = true; done('cooling'); } refresh(); };
         const pick = ui.choice({ label: 'Make the cold with', options: [['gel', 'Hot water and gel'], ['comp', 'Ordinary compressor']], value: machine, onChange: act((x) => { machine = x; sound.play('clunk'); }) });
-        el.append(go, v, pick,
+        U.cop = ui.slider({ label: 'How good is the ordinary chiller?', min: 3, max: 6, step: 0.5, value: cop, format: (x) => `COP ${ui.fmt(x, 1)}`, onInput: act((x) => { cop = x; }), hint: 'COP is the heat moved for each unit of electricity. Chillers cooled by air reach about 3 and use no water. With cooling towers 5 or 6 is usual.' });
+        U.capture = ui.slider({ label: 'Heat caught in water', min: 40, max: 95, step: 1, value: Math.round(alpha * 100), unit: '%', onInput: act((x) => { alpha = x / 100; }), hint: 'The rest gets into the air of the hall.' });
+        el.append(go, v, pick, U.cop,
           ui.slider({ label: 'Server load', min: 0.2, max: 10, step: 0.1, value: P, unit: 'MW', onInput: act((x) => { P = x; }) }),
-          ui.slider({ label: 'Heat caught in water', min: 40, max: 95, step: 1, value: Math.round(alpha * 100), unit: '%', onInput: act((x) => { alpha = x / 100; }), hint: 'The rest gets into the air of the hall.' }),
-          bars, nums, ui.note('Each yellow block is 0.25 MW of electricity for cooling. You can also click a bed to swap them.'));
+          U.capture, bars, nums, U.fair, ui.note('Each yellow block is 0.25 MW of electricity for cooling. You can also click a bed to swap them.'));
         if (innerWidth <= 760) { const { pos, target } = view; const at = [target[0] - 0.6, target[1] + 0.9, target[2]]; world.flyTo({ pos: pos.map((v, i) => at[i] + (v - target[i]) * 2.2), target: at, time: 1.7 }); } // a phone shows less width
         const T = (t, x, y, z, cls = 'tag', prio = 0) => here.tag(t, V(x + O.x, y + O.y, z + O.z), { cls, prio });
         tags = { a: T('Drying out', X[0], 4.35, 1.3, 'tag hot', 5), b: T('Soaking up', X[1], 4.35, 1.3, 'tag cold', 5), evap: T('Vapour leaves, water chills', 0, 1.35, 1.2, 'tag cold', 3), rack: T('Racks', RX, 3.2, 0.7, 'tag', 4), power: T('Electricity for cooling', BX + 0.34, 1, BZ, 'tag', 2), comp: T('Compressor', 0.4, 4.1, 0, 'tag', 5), gnd: T('To the ground', 6, 2.3, -2.2, 'tag hot', 1) };

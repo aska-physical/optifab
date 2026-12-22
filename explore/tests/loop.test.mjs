@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import F from '../data/facts.js';
 import { genome, objective, margins } from '../js/models/gate.js';
-import { steps, ungated, tally } from '../js/models/loop.js';
+import { steps, ungated, tally, computing, saved } from '../js/models/loop.js';
 
 const { plant: P, scenario: S, limit: L } = F.model, all = Object.entries(F.runs).map(([k, r]) => [k, r, steps(F.model, r)]);
 
@@ -21,4 +21,11 @@ test('with no gate the score climbs past the best safe design while the plant go
   const s = ungated(F.model, genome(F.runs.search.start));
   assert.ok(s.at(-1).eta > F.bestDesign.objective_ppm); assert.ok(s[0].room < 0); assert.ok(s.every((x) => x.gateSays !== 'ok'));
   s.forEach((x) => assert.equal(x.held.floor_kw < x.needs, x.room < 0));
+});
+test('the saving is the same computing at two scores, and is what the lower idle load would give', () => {
+  const a = objective(P, S, genome(F.runs.search.start)), b = F.bestDesign.objective_ppm, x = saved(F.model, a, b);
+  assert.equal(computing(F.model), 68200); assert.ok(Math.abs(x - 431.5) < 1, String(x));
+  // 600 kW down to 392 kW for 2,000 hours, with its own cooling on top, is nearly all of it
+  const idle = ((F.runs.search.start[3] - F.bestDesign.design.floor_kw) / 1000) * S.low_demand_hours; assert.ok(x > idle && x < idle * 1.05, `${idle}`);
+  assert.equal(ungated(F.model, genome(F.runs.search.start)).findIndex((s) => s.room < 0), 0);
 });

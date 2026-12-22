@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import F from '../data/facts.js';
-import { tally, restsOn, layout, neighbours, isLineage } from '../js/modes/sure.js';
+import { core, tally, restsOn, layout, neighbours, isLineage } from '../js/modes/sure.js';
 import { WORD } from '../js/words.js';
 import { solids, navigator, SIGNS, LIFT } from '../js/modes/walk.js';
 
@@ -12,6 +12,9 @@ test('every element has one status and every status is defined', () => {
 test('the physical work: the counts printed in docs/CONVERGENCE.md', () => {
   const b = restsOn(F.graph, 'aska-physical/optifab'), n = (e) => b.filter((q) => q.evidence === e).length;
   assert.equal(b.length, 13); assert.equal(n('claimed'), 10); assert.equal(n('preprint'), 1); assert.equal(n(null), 2);
+});
+test('the few that hold up the building are the ones its sums are read from', () => {
+  assert.deepEqual(core(F.graph).map((id) => id.split('/')[1]).sort(), ['funi-floors', 'funi-frame', 'optifab', 'venturi-collars', 'weft']);
 });
 test('the loop has ten links, four checked and two missing', () => {
   const n = (s) => F.unit.interfaces.filter((q) => q.status === s).length; assert.equal(F.unit.interfaces.length, 10); assert.equal(n('checked'), 4); assert.equal(n('missing'), 2);

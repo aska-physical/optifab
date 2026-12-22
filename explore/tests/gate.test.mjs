@@ -103,3 +103,9 @@ test('the frame is 64 bytes and comes back within the recorded error', () => {
   assert.equal(raw.length, f.bytes); assert.equal(createHash('sha256').update(raw).digest('hex'), f.design_frame_sha256); assert.equal(v.length, f.floats); assert.equal(f.slots.length, f.floats);
   assert.ok(Math.max(...back.slice(0, 12).map((x, i) => Math.abs(x - v[i]))) <= f.round_trip_max_error * 1.05);
 });
+
+test('the smaller tanks of the example are refused for the reason the panel gives', () => {
+  const cand = { ...start, pcm_kwh: 1500 }, r = G.designStep(P, S, L, { held: start, budget: BUDGET }, cand);
+  assert.equal(r.verdict, 'distance'); assert.deepEqual(r.cand.map((m, i) => (m > L ? i : -1)).filter((i) => i >= 0), [13]);
+  assert.equal(Math.floor(G.rideMinutes(P, cand)), 12); assert.ok(G.rideMinutes(P, start) > S.outage_min);
+});

@@ -1,7 +1,8 @@
-import { ORDINARY, OURS, PSF, punch } from '../models/collar.js';
+import { ORDINARY, OURS, PSF, limit, punch } from '../models/collar.js';
 
 const TOP = 2.7, Z = 30.6, HALF = 2.2, BACK = -2.6, FRONT = 0.25, STEP = 1.875, MOST = 12;   // m, and kPa for each rack drawn
 const WIDE = { ...OURS, col: 700 };
+const share = (kind, lop) => `${Math.round(punch(kind, 15, lop).use * 100)}%`, EVEN = share(OURS), ONE = share(OURS, true);   // at the design load
 
 // A phone shows a narrow strip, so the camera stands further back there
 const back = (pos, target, k) => (innerWidth <= 760 ? { fov: 30, target: [target[0], target[1] + 0.9, target[2]], pos: pos.map((p, i) => target[i] + (p - target[i]) * k + (i === 1 ? 0.9 : 0)) } : { pos, target, fov: 30 });
@@ -9,26 +10,25 @@ const back = (pos, target, k) => (innerWidth <= 760 ? { fov: 30, target: [target
 export default {
   id: 'collar', zone: 'floor', el: ['S1'], prio: 7,
   pin: [0, 4.9, 18], name: 'Column collar', hook: 'Pile on racks until the column punches through',
-  title: 'A collar that stops the punch',
-  lede: 'Push a pencil against a sheet of paper and it goes straight through. A heavy floor on a thin column fails the same way. We squeeze the floor around each column with a belt of memory steel and stitch it with carbon bars.',
+  title: 'A collar that holds, if the racks stand evenly',
+  lede: `Push a pencil against a sheet of paper and it goes straight through. A heavy floor on a thin column fails the same way. We squeeze the floor around the column with a belt of memory steel and stitch it with carbon bars. Loaded evenly it uses ${EVEN} of its strength. Fill one side first and it needs ${ONE}, so today it fails.`,
   get view() { return back([2.9, 4.1, 46.7], [0.25, 2.2, Z], 2.2); },
   isolate: { hide: ['trees', 'people', 'truck'] },
   value: [
-    { big: '313 psf', label: 'carried on slim columns with no thick pad under the floor', was: 'A plain 250 mm slab can hold 934 kN there and needs 2,608' },
-    { big: '80%', label: 'of its strength used with racks all round', was: 'The plain slab would need 279%' },
-    { big: '107%', label: 'with racks on one side only. It fails', was: 'This one needs a design change' },
+    { big: EVEN, label: 'of its strength used with full racks all round', was: `A plain 250 mm slab would need ${share(ORDINARY)}. A real one would be thickened there` },
+    { big: ONE, label: 'with full racks on one side only. It fails', was: 'It needs a wider column head, or a frame that takes the twist' },
   ],
   site: [
-    { h: 'What you would install', p: 'A flat ring of memory steel and a set of short carbon bars at each column head, set in place before the concrete. There is no thick pad under the floor and no forest of steel studs. The ring is warmed with a current, as the floor strips are, and it squeezes the concrete around the column.' },
-    { h: 'What is different on the job', p: 'Nothing drops below the floor at the column, so a flat ceiling, pipes and trays run straight past. The floor is 380 mm deep there and gets thinner as it leaves.' },
-    { h: 'What to ask us about', p: 'This is the tightest part of the whole building. Loaded evenly it uses 80% of its strength. Loaded on one side only it goes over the limit. Until that is designed out, this detail is not ready to build.' },
+    { h: 'What you would install', p: 'A flat ring of memory steel and a set of short carbon bars at each column head, set in place before the concrete. Once the concrete has hardened, the ring is warmed with a current, as the floor strips are, and it squeezes the concrete around the column.' },
+    { h: 'What is different on the job', p: `Racks usually go in on one side first. With this head, both sides of a column have to fill together. One side alone reaches the limit at about ${Math.floor(limit(OURS, true) / PSF)} psf, short of the 313 it is meant to carry.` },
+    { h: 'What to ask us about', p: 'This is the tightest part of the whole building, and it is not ready to build. The one-sided load has to be designed out. The pads of the [quiet mounts](#vibration) sit at the same column head, and the two have not been fitted together in one design.' },
   ],
   hood: [
     { h: 'What is being checked', p: 'A slab fails at a column by a cone of concrete tearing out. The check draws a square around the column, half a slab depth out, and compares the force crossing it with the shear strength of the concrete there. The rules are those of ACI 318-19, sections 22.6 and 8.4.4.2.' },
     { eq: 'V = (1.2 D + 1.6 q) × (81 m² − b²)\nb = column + d,  b₀ = 4b\nD = floor weight + 1 kPa, q = racks, d = working depth' },
     { h: 'What the ring and bars add', p: 'Squeezing concrete sideways makes it harder to tear. With a squeeze of 3.8 MPa from the ring and 480 kN from the carbon bars, the strength is:' },
     { eq: 'R = 0.75 [ (0.29 √35 + 0.30 × 3.8) b₀ d\n           + 480 kN ] = 2,756 kN' },
-    'Take the ring off our own floor and it has 1,810 kN against 2,208 needed. The extra depth is not enough by itself.',
+    'The plain slab has 934 kN against 2,608 needed. Take the ring off our own floor and it has 1,810 kN against 2,208 needed. The extra depth is not enough by itself.',
     { h: 'Racks on one side', p: 'Lopsided racks try to twist the floor off the column. The code sends 40% of that twist into the same square of concrete, and one edge gets the worst of it.' },
     { eq: 'M = 0.07 × 0.8 q × 9 m × (9 m − column)²\nv = V / (b₀ d) + 0.4 M (b/2) / J\nM = twist, v = highest shear stress\nat q = 15 kPa: 1.973 + 0.674 = 2.648 MPa against 2.463 allowed' },
     'J measures how well that square of concrete resists twist. The check keeps the full weight of both sides and adds the twist on top, which is cautious. Count only the racks that are there and our copy of the formula gives 73%. A checker would still expect the cautious sum to pass.',
@@ -36,7 +36,7 @@ export default {
     { h: 'What is drawn and not computed', p: 'The slope of the cone, the moment the floor lets go and the way it falls. We drop a floor as soon as it passes the code limit. That limit has safety factors in it, so a real slab should hang on for longer. Both floors are cut off at the front, and our ring and bars are drawn in front of the cut, so you can see in.' },
   ],
   sure: [
-    { h: 'What we are assuming', list: ['The ring keeps squeezing at 3.8 MPa for the life of the building.', 'The code rule for squeezed concrete was written for tensioned cables. We apply it to a ring.', 'The ordinary slab is the plain case: 250 mm, no studs and no thick pad. Heavy floors are normally given one or the other, and would then do much better than this one.', 'The floor page compares weight with a thicker slab, 310 mm. Without studs that one fails here too: by the same sum it needs 214% of its strength.'] },
+    { h: 'What we are assuming', list: ['The ring keeps squeezing at 3.8 MPa for the life of the building.', 'The code rule for squeezed concrete was written for tensioned cables. We apply it to a ring.', 'The concrete round the column is solid and 335 mm deep to the steel. The floor pieces are a 55 mm shell on ribs, so a solid head has to be cast there. It is not designed, and its weight is not counted. Nor is the member that carries the ends of the pieces that stop between columns.', 'The ordinary slab is the plain case: 250 mm, no studs and no thick pad. Heavy floors are normally given one or the other, and would then do much better than this one.', 'The floor page compares weight with a thicker slab, 310 mm. Without studs that one fails here too: by the same sum it needs 214% of its strength.'] },
     { h: 'What would prove us wrong', p: 'One column head, cast full size and pushed from below until it fails, once evenly and once off centre. Before the safety factor is taken off, the sum expects 3,675 kN. If it breaks well short of that, the squeeze is not doing what we claim.' },
   ],
   sources: [['aska-physical/funi-floors', 'results/certificate.json', 'both column heads at 313 psf'], ['aska-physical/funi-floors', 'verify.py', 'the punching formula run on this page'], ['aska-physical/optifab', 'docs/MODEL.md', 'section 5, the tightest margin']],
@@ -101,12 +101,12 @@ export default {
       if (!ui_) return;
       const pc = (r) => `${ui.fmt(r.res.use * 100)}%`, { v, bars, add, slide } = ui_, hold = ui.fmt(B.res.R), push = ui.fmt(B.res.V);
       bars.set('a', A.res.use, pc(A)).set('b', B.res.use, pc(B)); slide.set(n);
-      T.a.text(`Ordinary: ${pc(A)}`); T.a.el.className = `tag ${A.down ? 'bad' : 'ok'}`; T.b.text(`Ours: ${pc(B)}`); T.b.el.className = `tag ${B.down ? 'bad' : 'ok'}`;
+      T.a.text(`Plain slab: ${pc(A)}`); T.a.el.className = `tag ${A.down ? 'bad' : 'ok'}`; T.b.text(`Ours: ${pc(B)}`); T.b.el.className = `tag ${B.down ? 'bad' : 'ok'}`;
       T.cone.visible = A.down; T.ring.visible = T.bars.visible = !B.down; T.head.visible = wide && !B.down;
       add.label(n >= MOST || B.down ? 'Clear the racks' : 'Add racks');
       if (B.down) v.say('bad', lop ? `Racks on one side twist the floor off its column. Ours is at ${pc(B)} of its strength and tears out.${wide ? '' : ' It needs a wider column head, or a frame that takes the twist. Try the wider head below.'}` : `At ${ui.fmt(psf())} psf the load is ${push} kN and ours can hold ${hold}. That is past the limit, and as far as it goes.`, 'Ours fails too');
-      else if (A.down) v.say('ok', wide && lop ? `With the wider head the same sum gives ${pc(B)}, even with the racks on one side. It is not in the design yet.` : `The ordinary slab dropped and left a cone of concrete on the column. Ours is at ${pc(B)}: ${push} kN on a head that can hold ${hold}.${n === 8 && !lop ? ' This is the full 313 psf.' : ''}`, 'Ours holds');
-      else v.say('idle', n ? `The ordinary slab is at ${pc(A)}. One more should do it.` : 'Two columns, each holding up its share of floor. Nothing on them yet but their own weight.');
+      else if (A.down) v.say('ok', wide && lop ? `With the wider head the same sum gives ${pc(B)}, even with the racks on one side. It is not in the design yet.` : `The plain slab dropped and left a cone of concrete on the column. A real one would be thickened there. Ours is at ${pc(B)}: ${push} kN on a head that can hold ${hold}.${n === 8 && !lop ? ' This is the full 313 psf. Now try one side only.' : ''}`, lop ? 'Ours holds' : 'Ours holds, evenly loaded');
+      else v.say('idle', n ? `The plain slab is at ${pc(A)}. One more should do it.` : 'Two columns, each holding up its share of floor. Nothing on them yet but their own weight.');
     }
     function add() { const clear = n >= MOST || B.down; n = clear ? 0 : n + 1; sound.play(clear ? 'whoosh' : 'thud'); solve(); if (A.down) done('collar'); }
 
@@ -132,7 +132,7 @@ export default {
       group: g,
       enter(here, el) {
         const v = ui.verdict(), btn = ui.button('Add racks', add, { kind: 'main' });
-        const bars = ui.bars({ title: 'Share of its strength used', max: 1.6, limit: { value: 1, text: 'Code limit' }, rows: [{ id: 'a', name: 'Ordinary 250 mm slab', value: 0, text: '' }, { id: 'b', name: 'Ours, with the ring', value: 0, text: '', kind: 'ours' }] });
+        const bars = ui.bars({ title: 'Share of its strength used', max: 1.6, limit: { value: 1, text: 'Code limit' }, rows: [{ id: 'a', name: 'Plain 250 mm slab', value: 0, text: '' }, { id: 'b', name: 'Ours, with the ring', value: 0, text: '', kind: 'ours' }] });
         const slide = ui.slider({ label: 'Load on both floors', min: 0, max: MOST, step: 1, value: n, format: (x) => `${ui.fmt(x * STEP, x ? 1 : 0)} kPa, ${ui.fmt((x * STEP) / PSF)} psf`, onInput: (x) => { n = x; solve(); if (A.down) done('collar'); } });
         const where = ui.choice({ label: 'Where the racks stand', options: [['all', 'All round'], ['one', 'One side only']], value: 'all', onChange: (x) => { lop = x === 'one'; if (lop && n < 8) n = 8; solve(); if (A.down) done('collar'); } });
         const fix = ui.toggle({ label: 'Give ours a wider column head, 700 mm', value: false, onChange: (x) => { wide = x; sound.play('clunk'); solve(); } });

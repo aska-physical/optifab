@@ -136,7 +136,7 @@ export function createWorld(canvas, overlay) {
     el.className = cls;
     if (typeof content === 'string') el.textContent = content; else el.append(content);
     overlay.append(el);
-    const t = { el, at: at.isVector3 ? at : V(...at), prio, solid, pin: cls === 'pin', visible: true, text(s) { el.textContent = s; t.w = 0; }, remove() { el.remove(); tags.delete(t); } };
+    const t = { el, at: at.isVector3 ? at : V(...at), prio, solid, pin: cls === 'pin', edge: /^tag\b/.test(cls), visible: true, text(s) { el.textContent = s; t.w = 0; }, remove() { el.remove(); tags.delete(t); } };
     tags.add(t); return t;
   }
   // Pins are round, 34 pixels wide, and may carry a name on one side. Each finds a seat near its point, clear of the
@@ -171,15 +171,25 @@ export function createWorld(canvas, overlay) {
   }
   const move = (t, x, y) => { const k = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; if (k !== t.at_) t.el.style.transform = t.at_ = k; };
   const show = (t, on) => { if (t.on !== on) { t.on = on; t.el.style.visibility = on ? '' : 'hidden'; } };
+  /** Slide a label in from the edges and out from under the buttons at the top. Its pointer stays on the point. */
+  function nudge(t, W, bars) {
+    const half = t.w / 2 + 6, left = t.x > inset.l ? inset.l : 0;
+    let x = W - left > half * 2 ? clamp(t.x, left + half, W - half) : t.x, y = Math.max(t.y, t.h + 12);
+    for (const b of bars) if (x + half > b[0] && x - half < b[2] && y - t.h - 6 < b[3] && y > b[1]) y = b[3] + t.h + 6;
+    const tip = y > t.y + 1 ? 'none' : `${clamp(t.x - x, 10 - t.w / 2, t.w / 2 - 10).toFixed(0)}px`;
+    if (tip !== t.tip) { t.tip = tip; t.el.style.setProperty('--tip', tip === 'none' ? '0px' : tip); t.el.style.setProperty('--stick', tip === 'none' ? '0px' : '7px'); }
+    t.x = x; t.y = y;
+  }
   function placeTags() {
-    const W = canvas.clientWidth, H = canvas.clientHeight, taken = [], pins = [];
+    const W = canvas.clientWidth, H = canvas.clientHeight, taken = [], pins = [], bars = api.avoid().filter((b) => b[3] < 90);
     for (const t of [...tags].sort((a, b) => b.prio - a.prio)) {
       q.copy(t.at).project(camera);
-      const on = t.visible && q.z < 1 && Math.abs(q.x) < 1.05 && Math.abs(q.y) < 1.05;
+      const on = t.visible && q.z < 1 && Math.abs(q.x) < 1 && Math.abs(q.y) < 1;
       if (!on) { show(t, false); continue; }
       t.x = ((q.x + 1) / 2) * W; t.y = ((1 - q.y) / 2) * H;
       if (!t.w) { if (t.pin) t.el.classList.remove('small'); t.w = (t.pin ? t.el.firstChild : t.el).offsetWidth; t.h = t.el.offsetHeight; t.key = ''; }
       if (t.pin) { pins.push(t); continue; }
+      if (t.edge) nudge(t, W, bars);
       const b = [t.x - t.w / 2 - 3, t.y - t.h - 3, t.x + t.w / 2 + 3, t.y + 3], small = !t.solid && clash(taken, b);
       if (small !== t.el.classList.contains('small')) t.el.classList.toggle('small', small);
       if (!small) taken.push(b);
@@ -208,13 +218,13 @@ export function createWorld(canvas, overlay) {
     wide = k; size(); measure();
   });
 
-  /** Match the resolution to the machine: down a step after a slow second, and back up at most twice. */
+  /** Match the resolution to the machine: down a step after a slow second, and back up at most twice. A new size wipes the canvas, so it is drawn again at once. */
   let mean = 0.016, since = 0, ups = 2;
   function pace(raw) {
     if (raw > 0.4) return; // a hitch, such as a part being built, says nothing about the frame rate
     mean = lerp(mean, raw, 0.05); since += raw;
-    if (mean > 0.03 && since > 1.2 && dpr > MIN) { dpr = Math.max(MIN, dpr * 0.8); since = 0; size(); }
-    else if (mean < 0.0185 && since > 12 && dpr < DPR && ups) { ups--; dpr = Math.min(DPR, dpr / 0.8); since = 0; size(); }
+    if (mean > 0.03 && since > 1.2 && dpr > MIN) { dpr = Math.max(MIN, dpr * 0.8); since = 0; size(); renderer.render(scene, camera); }
+    else if (mean < 0.0185 && since > 12 && dpr < DPR && ups) { ups--; dpr = Math.min(DPR, dpr / 0.8); since = 0; size(); renderer.render(scene, camera); }
   }
 
   // Nothing is drawn again until something on the stage has changed, and the shadows only when something that casts

@@ -81,7 +81,7 @@ export function createBuilding(world) {
     many(new THREE.BoxGeometry(0.66, 0.34, 0.66), 'carbon', 25, (i, d) => d.position.set(colGrid[i][0], colH - 0.42, colGrid[i][1])));
 
   // ============================================================ the arch floor
-  // Ribs run along x between columns. Their underside is an arch; octagonal holes let ducts and pipes through.
+  // Ribs run along x between columns. Their underside is an arch; octagonal holes let small ducts and pipes through.
   const oct = (cx, cy, r) => Array.from({ length: 8 }, (_, i) => { const a = Math.PI / 8 + (i * Math.PI) / 4; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; });
   function ribGeo(L) {
     const n = 28, top_ = [[0, -0.05], [0, -0.38]];
@@ -103,6 +103,12 @@ export function createBuilding(world) {
     g.position.y = y; return g;
   }
   part('floor1', 'S1', [0.28, 0.42], archFloor(DIM.level1));
+  // Small ducts and pipes threaded through the holes, 140 mm at most. They belong to the floor, so they lift and fade with it.
+  const HOLE = -0.2, THREADS = [
+    ['galv', 0.072, [-17.28, -8.28, 0.72, 8.28]], ['cold', 0.06, [-9.72, -0.72, 9.72, 24.28]], ['hot', 0.06, [-18.72, 17.28]],
+  ];
+  const threads = group(...THREADS.map(([m, r, xs]) => many(new THREE.CylinderGeometry(r, r, 49.4, 14).rotateX(Math.PI / 2), m, xs.length, (i, d) => d.position.set(xs[i], DIM.level1 + HOLE, 0))));
+  parts.floor1.g.add(threads);
 
   // =================================================================== racks
   const rackGeo = new THREE.BoxGeometry(1.15, 2.35, 1.2);
@@ -119,7 +125,7 @@ export function createBuilding(world) {
     for (const z of pairs) for (const s of [-1, 1]) for (let i = 0; i < perRow; i++) { const bay = i < Math.ceil(perRow / 2) ? -9 : 0; out.push([bay + 1.15 + (i % Math.ceil(perRow / 2)) * 1.32, z + s * 1.75]); }
     return out;
   }
-  const hall = {}, lamps = [];
+  const hall = {}, lamps = [], ties = [], HOT = 3.6, COLD = 3; // `ties` join a hall to the floor above it. HOT and COLD are the heights of the coolant headers
   const lampMat = own(0xffffff, { roughness: 0.4 }); lampMat.emissive.set(0xfff0d6); lampMat.emissiveIntensity = 0.6;
   function hallParts(k, y, perRow, t0) {
     const spots = rackSpots(perRow);
@@ -128,24 +134,61 @@ export function createBuilding(world) {
     racks.castShadow = racks.receiveShadow = true; racks.computeBoundingSphere();
     const R = part(`racks${k}`, 'H2', [t0, t0 + 0.05], racks); R.position.y = y; parts[`racks${k}`].home.y = y;
     // Power and network cabinets on the left, coolant units on the right
-    const power = many(new THREE.BoxGeometry(1, 2.2, 0.9), 'steel', 24, (i, q) => q.position.set(-22.8 + (i % 6) * 1.06, 1.1, -19 + Math.floor(i / 6) * 5));
+    const power = many(new THREE.BoxGeometry(1, 2.2, 0.9), 'steel', 24, (i, q) => q.position.set(-22.8 + (i % 6) * 1.06, 1.1, [-19, -14, -10.4, -4][Math.floor(i / 6)]));
     const trays = many(new THREE.BoxGeometry(34, 0.12, 0.5), 'galv', 4, (i, q) => q.position.set(-6.5, 3.55, pairs[i]));
     const E = part(`power${k}`, 'H2', [t0, t0 + 0.05], power, trays); E.position.y = y; parts[`power${k}`].home.y = y;
     const P = part(`pipes${k}`, 'H1', [t0 - 0.03, t0 + 0.02]); P.position.y = y; parts[`pipes${k}`].home.y = y;
     flows[`hot${k}`] = []; flows[`cold${k}`] = [];
+    const cap = (m, r, x, y, z, turn = 0) => { const o = cyl(r * 1.25, 0.1, m, x, y - 0.05, z, r * 1.25, 18); if (turn) o.rotation[turn === 'x' ? 'z' : 'x'] = Math.PI / 2; return o; };
     for (const z of pairs) {
       P.add(box(1.6, 2.1, 1.1, 'white', 12.6, 0, z), box(1.62, 0.3, 1.12, 'cool', 12.6, 1.5, z));
-      const hot = path([[-8, 2.95, z - 0.45], [12.2, 2.95, z - 0.45], [12.2, 2.2, z - 0.45]]);
-      const cold = path([[13, 2.2, z + 0.45], [13, 2.75, z + 0.45], [-8, 2.75, z + 0.45]]);
-      P.add(pipe(hot, 0.13, 'hot'), pipe(cold, 0.13, 'cold'));
-      const hot2 = path([[13.4, 1.6, z - 0.2], [20.6, 1.6, z - 0.2]]), cold2 = path([[21.4, 1.1, z + 0.3], [13.4, 1.1, z + 0.3]]);
-      P.add(pipe(hot2, 0.13, 'hot'), pipe(cold2, 0.13, 'cold'));
+      const hot = path([[-8, 2.95, z - 0.45], [12.2, 2.95, z - 0.45], [12.2, 2.05, z - 0.45]]);
+      const cold = path([[13, 2.05, z + 0.45], [13, 2.75, z + 0.45], [-8, 2.75, z + 0.45]]);
+      // On to the headers at high level, so people and racks pass underneath
+      const hot2 = path([[13.1, 2.05, z - 0.3], [13.1, HOT, z - 0.3], [20.6, HOT, z - 0.3]]), cold2 = path([[21.4, COLD, z + 0.1], [12.6, COLD, z + 0.1], [12.6, 2.05, z + 0.1]]);
+      P.add(pipe(hot, 0.13, 'hot'), pipe(cold, 0.13, 'cold'), pipe(hot2, 0.13, 'hot'), pipe(cold2, 0.13, 'cold'));
+      if (z !== 4.5) P.add(cap('hot', 0.13, -8, 2.95, z - 0.45, 'x'), cap('cold', 0.13, -8, 2.75, z + 0.45, 'x'));
       flows[`hot${k}`].push(hot, hot2); flows[`cold${k}`].push(cold2, cold);
     }
-    P.add(pipe([[20.6, 1.6, -14], [20.6, 1.6, 14]], 0.24, 'hot'), pipe([[21.4, 1.1, -14], [21.4, 1.1, 14]], 0.24, 'cold'));
-    // Air ducts under the ceiling. Real branch size: 200 mm. The main is larger.
-    const D = part(`ducts${k}`, 'N1', [t0 - 0.05, t0], pipe([[-24, 4.55, 9], [22, 4.55, 9]], 0.34, 'galv', 18), pipe([[-24, 4.55, -9], [22, 4.55, -9]], 0.34, 'galv', 18));
-    for (const x of [-15, -4.5, 4.5, 15]) for (const s of [-1, 1]) D.add(pipe([[x, 4.55, s * 9], [x, 4.55, s * 9 + 5.6], [x, 3.9, s * 9 + 5.6]], 0.1, 'galv', 14), box(0.7, 0.08, 0.7, 'white', x, 3.82, s * 9 + 5.6));
+    for (const [m, x, h] of [['hot', 20.6, HOT], ['cold', 21.4, COLD]]) {
+      P.add(pipe([[x, h, -14.4], [x, h, 14.4]], 0.24, m), cap(m, 0.24, x, h, -14.4, 'z'), cap(m, 0.24, x, h, 14.4, 'z'));
+      if (k) P.add(cyl(0.2, DIM.storey, m, x, h - DIM.storey, -12.45)); // the riser from the storey below
+    }
+    // The first aisle's pipes run on to the air unit
+    P.add(pipe([[-8, 2.95, 4.05], [-20.7, 2.95, 4.05], [-20.7, 1.7, 4.05], [-21.6, 1.7, 4.05]], 0.13, 'hot'), pipe([[-8, 2.75, 4.95], [-20.7, 2.75, 4.95], [-20.7, 1.1, 4.95], [-21.6, 1.1, 4.95]], 0.13, 'cold'));
+    if (!k) { // branches up to the small pipes in the rib holes
+      const up = group(); up.name = 'ties'; ties.push(up); P.add(up);
+      for (const z of pairs) for (const x of [-0.72, 9.72]) up.add(cyl(0.05, 2.5, 'cold', x, 2.75, z + 0.45, 0.05, 10));
+      up.add(pipe([[20.6, HOT, -11.45], [20.6, 5.25, -11.45], [17.28, 5.25, -11.45]], 0.06, 'hot'), pipe([[21.4, COLD, -10.45], [21.4, 5.25, -10.45], [24.28, 5.25, -10.45]], 0.06, 'cold'));
+    }
+    // Air: one unit a storey, two mains over the aisles and clear of every column, and 200 mm branches.
+    const D = part(`ducts${k}`, 'N1', [t0 - 0.05, t0]), M = 7.5, h = 4.55, end = 16.4;
+    D.add(box(2.4, 0.12, 5, 'carbon', -22.8, 0, 6.2), box(2.3, 2.4, 4.9, 'white', -22.8, 0.12, 6.2), many(new THREE.BoxGeometry(2.33, 2.3, 0.03), 'concreteDark', 3, (i, q) => q.position.set(-22.8, 1.32, 4.98 + i * 1.22)),
+      many(new THREE.BoxGeometry(0.05, 0.05, 0.98), 'steel', 14, (i, q) => q.position.set(-21.63, 0.6 + i * 0.115, 7.95)), box(0.03, 1.75, 1.04, 'carbon', -21.65, 0.52, 7.95), box(0.04, 0.3, 4.92, 'cool', -21.645, 2.12, 6.2));
+    const run = (pts, r) => { // straight lengths, joined by bends
+      const p = pts.map((q) => V(...q)), R = r * 1.7; let from = p[0];
+      const straight = (a, b) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, a.distanceTo(b), 20), mat('galv')); o.position.lerpVectors(a, b, 0.5); o.quaternion.setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize()); D.add(o); };
+      for (let i = 1; i < p.length; i++) {
+        if (i === p.length - 1) { straight(from, p[i]); break; }
+        const a = p[i].clone().addScaledVector(p[i - 1].clone().sub(p[i]).normalize(), R), b = p[i].clone().addScaledVector(p[i + 1].clone().sub(p[i]).normalize(), R);
+        straight(from, a); D.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a, p[i], b), 8, r, 20), mat('galv'))); from = b;
+      }
+    };
+    const mains = [[[-22.2, 2.5, M], [-22.2, h, M], [end, h, M]], [[-23.7, 2.5, 5.7], [-23.7, h, 5.7], [-23.7, h, -M], [end, h, -M]]];
+    mains.forEach((m) => run(m, 0.34)); flows[`air${k}`] = mains.map((m) => path(m));
+    D.add(cap('galv', 0.34, end, h, M, 'x'), cap('galv', 0.34, end, h, -M, 'x'), many(new THREE.CylinderGeometry(0.365, 0.365, 0.05, 20).rotateZ(Math.PI / 2), 'steel', 24, (i, q) => q.position.set(-20 + (i % 12) * 3.1, h, i < 12 ? M : -M)));
+    for (const x of [-15, -4.5, 4.5, 15]) for (const s of [-1, 1]) {
+      const b = path([[x, h, s * M], [x, h, s * 14.6], [x, 3.9, s * 14.6]]), o = pipe(b, 0.1, 'galv', 14); D.add(o, box(0.7, 0.08, 0.7, 'white', x, 3.82, s * 14.6));
+      flows[`air${k}`].push(b); if (x === 4.5 && s === 1) o.name = 'sensorDuct'; // the tour opens this one up
+    }
+    if (!k) { const up = group(); up.name = 'ties'; ties.push(up); D.add(up); for (const x of [-17.28, -8.28, 0.72, 8.28]) for (const s of [-1, 1]) up.add(cyl(0.07, 0.72, 'galv', x, h, s * M, 0.07, 14)); }
+    // Rods that carry the trays, pipes and mains from the floor or roof above
+    const above = (x) => (k ? DIM.storey + 1.35 * (1 - (2 * ((x + 24.75) % 25) / 24.5 - 1) ** 2) - 0.2 : 5.36), rods = [];
+    for (const z of pairs) for (const x of [-21, -13, -5, 3, 9.2]) rods.push([x, 3.6, z - 0.2], [x, 3.6, z + 0.2]);
+    for (const z of [-13, -2, 2, 13]) rods.push([20.6, HOT + 0.2, z], [21.4, COLD + 0.2, z]);
+    for (const s of [-1, 1]) for (const x of [-16.9, -7.6, 1.7, 11]) rods.push([x, h + 0.3, s * M - 0.3], [x, h + 0.3, s * M + 0.3]);
+    const rod = many(new THREE.CylinderGeometry(0.014, 0.014, 1, 6), 'steel', rods.length, (i, q) => { const [x, y, z] = rods[i], t = above(x); q.position.set(x, (y + t) / 2, z); q.scale.y = t - y; });
+    E.add(rod); ties.push(Object.assign(rod, { above: k }));
     D.position.y = y; parts[`ducts${k}`].home.y = y;
     // Two lamps a storey that come on at night. The strips they stand for hang from the floor and roof above.
     const L = part(`lights${k}`, null, [t0 - 0.05, t0]);
@@ -247,7 +290,9 @@ export function createBuilding(world) {
 
   const basalt = part('basalt', 'G3', [0.86, 0.9]);
   for (const x of [-2.6, 2.6]) basalt.add(cyl(2.1, 0.3, 'concrete', x, 0, 0, 2.1, 36), cyl(1.95, 4.2, 'steel', x, 0.3, 0, 1.95, 36), cyl(1.5, 0.6, 'steel', x, 4.5, 0, 0.6, 36), many(new THREE.TorusGeometry(1.97, 0.05, 6, 40).rotateX(Math.PI / 2), 'galv', 4, (i, d) => d.position.set(x, 0.9 + i * 1.05, 0)));
-  basalt.position.set(48, 0, -18); parts.basalt.home.copy(basalt.position);
+  const idea = sign('AN IDEA. NOT CONNECTED.', { w: 3.4, h: 0.5, size: 0.62 }); idea.position.set(0, 1.62, 2.4);
+  basalt.add(idea, box(3.5, 0.58, 0.06, 'carbon', 0, 1.33, 2.36), many(new THREE.CylinderGeometry(0.03, 0.03, 1.4, 8), 'steel', 2, (i, d) => d.position.set(i * 2.6 - 1.3, 0.7, 2.36)));
+  basalt.position.set(50, 0, -18); parts.basalt.home.copy(basalt.position);
 
   // Pumps and generators on spring plinths
   const plinths = part('plinths', 'S2', [0.86, 0.9]);
@@ -262,8 +307,8 @@ export function createBuilding(world) {
   // Yard pipework: building to chiller, stores and wells
   const yard = part('yardpipes', 'H1', [0.88, 0.92]);
   const Y = {
-    hotOut: path([[20.6, 1.6, -6.8], [30, 1.6, -6.8], [32.8, 1.6, -6.8], [32.8, 2.9, -6.8]]),
-    coldBack: path([[32.4, 1.1, -5], [30, 1.1, -5], [21.4, 1.1, -5]]),
+    hotOut: path([[20.6, HOT, -6.8], [27.2, HOT, -6.8], [27.2, 1.6, -6.8], [32.8, 1.6, -6.8], [32.8, 2.9, -6.8]]),
+    coldBack: path([[32.4, 1.1, -5], [27.2, 1.1, -5], [27.2, COLD, -5], [21.4, COLD, -5]]),
     toStore: path([[31, 1.1, -5], [31, 1.1, 9], [34.2, 1.1, 9]]),
     toWell: path([[39.4, 1.9, -6], [43, 1.9, -6], [43, 1.9, -30], [55.6, 1.9, -30]]),
     fromWell: path([[55.6, 1.9, 26], [43.8, 1.9, 26], [43.8, 1.9, -4], [39.4, 1.9, -4]]),
@@ -316,7 +361,7 @@ export function createBuilding(world) {
       const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; root.add(o);
     }
   }
-  for (const n of ['pipes0', 'pipes1', 'ducts1', 'wells', 'plinths', 'chiller', 'pcm', 'trees', 'truck', 'substation']) fuse(parts[n].g, (o) => n === 'truck' && o.count === 25); // the stack of pans shrinks in the build
+  for (const n of ['pipes0', 'pipes1', 'ducts0', 'ducts1', 'wells', 'plinths', 'chiller', 'pcm', 'trees', 'truck', 'substation']) fuse(parts[n].g, (o) => (n === 'truck' && o.count === 25) || o.name === 'sensorDuct' || o.parent.name === 'ties'); // the stack of pans shrinks in the build
   parts.people.g.children.forEach((p) => fuse(p));
 
   // ================================================= states: open, fade, build
@@ -360,6 +405,8 @@ export function createBuilding(world) {
       if (build !== null && build < 1 && (p.name === 'people' || p.name === 'truck')) vis = vis && p.name === 'truck' ? true : vis;
       g.visible = vis;
     }
+    ties.forEach((o) => { o.visible = k < 0.01 && parts[o.above ? 'roof' : 'floor1'].g.visible; }); // nothing to join once the lid is off
+    threads.visible = build === null || build >= 0.72; // threaded in a step of their own while the building goes up
     // Upstairs people ride with the upper floor
     parts.people.g.children.forEach((c, i) => { const up = crowd[i][1] > 0; c.position.y = crowd[i][1] + (up ? k * 8 : 0); c.visible = !(up && build !== null && build < 0.45) && !(up && !parts.floor1.g.visible); });
     const f = lerp(1, 0.22, smooth((open - 0.55) / 0.45)) * (extra.soil ?? 1);

@@ -9,9 +9,9 @@ export const TREES = [[-28, -38], [-52, -38], [-60, -8], [-57, -18], [-20, 32], 
 const PAIRS = [-13.5, -4.5, 4.5, 13.5];
 export function solids(level, { spots, grid, crowd = [] }) {
   const s = spots.map(([x, z]) => R(x + 0.6, z, 1.32, 1.2, 2.35)), y = level ? 5.45 : 0;
-  for (let i = 0; i < 4; i++) s.push(R(-20.15, -19 + i * 5, 6.4, 0.9, 2.2));
-  for (const z of PAIRS) s.push(R(12.6, z, 1.6, 1.1, 2.1), R(17.5, z + 0.05, 8.2, 0.9, 1.8));
-  s.push(R(21, 0, 1.4, 28.5, 1.9));
+  for (const z of [-19, -14, -10.4, -4]) s.push(R(-20.15, z, 6.4, 0.9, 2.2));
+  for (const z of PAIRS) s.push(R(12.6, z, 1.6, 1.1, 2.1));
+  s.push(R(-22.8, 6.2, 2.5, 5, 2.6), R(-21.1, 4.5, 1.2, 1.2, 2.9)); // the air unit and the pipes down to it
   const L = LIFT, h = L.w / 2; s.push(R(L.x + h, L.z, 0.14, L.w, 5), R(L.x, L.z - h, L.w, 0.14, 5), R(L.x, L.z + h, L.w, 0.14, 5), R(L.x - h, L.z - 0.98, 0.14, 0.4, 5), R(L.x - h, L.z + 0.98, 0.14, 0.4, 5));
   for (const [x, py, z] of crowd) if (py === y) s.push(R(x, z, 0.5, 0.5, 1.75));
   s.push(R(0, -25.13, 50.6, 0.4, 5), R(-25.13, 0, 0.4, 50.6, 5));
@@ -29,9 +29,8 @@ export function solids(level, { spots, grid, crowd = [] }) {
   wall({ x0: -25.3, x1: f.x - f.w / 2, z0: 24.95, z1: 25.3 }); wall({ x0: f.x + f.w / 2, x1: 25.3, z0: 24.95, z1: 25.3 });
   wall({ x0: 24.95, x1: 25.3, z0: -25.3, z1: yd.z - yd.w / 2 }); wall({ x0: 24.95, x1: 25.3, z0: yd.z + yd.w / 2, z1: 25.3 });
   for (const k of [-1, 1]) s.push(R(f.x + k * 2.2, 25.25, 1.55, 0.3, 3.05), R(f.x + k * 3.45, 27.6, 0.2, 0.2, 3.2)); // glass beside the door, posts of the canopy
-  s.push(R(23.4, -5.9, 3.6, 2.4, 1.9)); // pipes on their way out through the wall
   // The yard
-  s.push(R(36, -6, 7.7, 4.4, 3.4), R(36, 9, 3.6, 11.8, 3.6), R(31, 2, 0.5, 14.4, 1.3), R(32.6, 9, 3.4, 0.5, 1.3), R(29.1, -5.9, 7.6, 2.5, 1.9), R(48, -18, 9.5, 4.3, 5), R(48, 0, 3.8, 2.2, 1.7), R(48, 4.6, 3.8, 2.2, 1.7), R(48, 9.2, 6.6, 3, 3), R(48, 14.4, 6.6, 3, 3), R(56, -30, 2.2, 2.2, 2.2), R(56, 26, 2.2, 2.2, 2.2));
+  s.push(R(36, -6, 7.7, 4.4, 3.4), R(36, 9, 3.6, 11.8, 3.6), R(31, 2, 0.5, 14.4, 1.3), R(32.6, 9, 3.4, 0.5, 1.3), R(29.9, -5.9, 6, 2.5, 1.9), R(50, -18, 9.5, 5, 5), R(48, 0, 3.8, 2.2, 1.7), R(48, 4.6, 3.8, 2.2, 1.7), R(48, 9.2, 6.6, 3, 3), R(48, 14.4, 6.6, 3, 3), R(56, -30, 2.2, 2.2, 2.2), R(56, 26, 2.2, 2.2, 2.2));
   for (let i = 0; i < 5; i++) s.push(R(43, -28 + i * 5, 0.3, 0.7, 1.7), R(43.8, -1 + i * 6, 0.3, 0.7, 1.7));
   s.push(R(-37, -30, 17, 9.5, 4), R(-28.8, 38.4, 15.6, 2.8, 3.4));
   for (const x of [-55.2, -47, -38.8]) for (const z of [-0.2, 12.2]) s.push(R(x, z, 0.4, 0.4, 5));
@@ -80,7 +79,7 @@ export function navigator(boxes, { x0, x1, z0, z1 }, reach = 0.34, cell = 0.5) {
 export const SIGNS = {
   floor: [0, 7.6, 18.6, 0.2], collar: [0, -1.6, 19.4, 0.3], fire: [0, -9.4, 16.2, 0.6], racks: [0, 7.9, 9.6, 0.7], venturi: [0, -10.6, 10.2, 0.4], leak: [0, 11.2, 17.4, -0.3], wall: [0, 23.7, 17.4, -1.1], frame: [0, -16.4, 20.6, 0.5],
   roof: [1, 3.2, 19.4, 0.2], gate: [1, -12.3, 17.3, 1.1], loop: [1, -14.6, 23, 1.2],
-  network: [0, 13.6, 28.8, 0], cooling: [0, 39.2, -2.6, 0.2], store: [0, 34.2, 17, 0.1], sinks: [0, 53.6, 28.6, 0.1], basalt: [0, 45.2, -14.4, 0.1], vibration: [0, 45.6, 18.4, 0.1], workshop: [0, -36.4, 9.4, 0.7],
+  network: [0, 13.6, 28.8, 0], cooling: [0, 39.2, -2.6, 0.2], store: [0, 34.2, 17, 0.1], sinks: [0, 53.6, 28.6, 0.1], basalt: [0, 46.4, -13.4, 0.1], vibration: [0, 45.6, 18.4, 0.1], workshop: [0, -36.4, 9.4, 0.7],
 };
 const PIPES = [[39.4, -6, 43, -6], [43, -30, 43, -6], [43, -30, 55.6, -30], [43.8, 26, 55.6, 26], [43.8, -4, 43.8, 26], [39.4, -4, 43.8, -4]]; // 1.66 m of headroom
 const underPipe = (x, z) => PIPES.some(([a, b, c, d]) => x > Math.min(a, c) - 0.9 && x < Math.max(a, c) + 0.9 && z > Math.min(b, d) - 0.9 && z < Math.max(b, d) + 0.9);
@@ -101,8 +100,9 @@ const css = `
 .wk-say.off{opacity:0}
 .wk-stick{position:fixed;left:22px;bottom:92px;width:122px;height:122px;border-radius:50%;background:#10222b59;border:2px solid #ffffffb0;touch-action:none}
 .wk-stick i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:#fff;box-shadow:0 2px 8px #10222b66}
+.wk-left{font-size:13.5px;line-height:1.3;color:var(--ink-2);padding:0 3px 1px}
 @media (min-width:761px){.wk-fold{display:none}}
-@media (max-width:760px){.wk-map{top:auto;bottom:92px;right:12px;width:min(236px,calc(100vw - 172px));padding:5px;gap:5px}.wk-map svg{order:-1}.wk-map.folded svg{display:none}.wk-tabs button{padding:2px;min-height:44px}.wk-tabs .wk-fold{flex-basis:100%}.wk-tabs [aria-expanded=true]{background:var(--paper)}.wk-say{bottom:228px;font-size:15px}}`;
+@media (max-width:760px){.wk-map{top:auto;bottom:92px;right:12px;width:min(236px,calc(100vw - 172px));padding:5px;gap:5px}.wk-map svg,.wk-left{order:-1}.wk-map.folded svg,.wk-map.folded .wk-left{display:none}.wk-tabs button{padding:2px;min-height:44px}.wk-tabs .wk-fold{flex-basis:100%}.wk-tabs [aria-expanded=true]{background:var(--paper)}.wk-say{bottom:228px;font-size:15px}}`;
 
 let live = null;
 const me = { ...START, been: false };
@@ -119,9 +119,9 @@ export default {
     world.locked = true; world.controls.enabled = false; building.setOpen(0);
 
     // ------------------------------------------------------------- on screen
-    const style = h('style', css), say = h('p.wk-say', { role: 'status' }), touch = matchMedia('(pointer: coarse)').matches, stick = h('div.wk-stick', { 'aria-hidden': 'true' }, h('i')), map = plan(ctx, sets, jump);
+    const style = h('style', css), say = h('p.wk-say', { role: 'status' }), touch = matchMedia('(pointer: coarse)').matches || innerWidth <= 760, stick = h('div.wk-stick', { 'aria-hidden': 'true' }, h('i')), map = plan(ctx, sets, jump);
     document.body.append(style, say, map.el, stick); stick.hidden = !touch; map.el.tabIndex = -1;
-    say.textContent = touch ? 'Tap the floor to walk there. Drag to look round.' : 'Press the floor to walk there. Drag to look round. Or use W A S D and the arrow keys.';
+    say.textContent = touch ? 'Walk to a yellow sign. Tap the floor to go there, drag to look round.' : 'Walk to a yellow sign. Press the floor to go there, drag to look round. W A S D and the arrow keys work too.';
     here.leave(() => { style.remove(); say.remove(); map.el.remove(); stick.remove(); });
     let hinted = false; const hint = () => { if (!hinted) { hinted = true; here.later(() => say.classList.add('off'), 1.2); } };
 
@@ -140,9 +140,9 @@ export default {
       if (calm) { const a = p.at(-2) ?? [me.x, me.z]; me.yaw = Math.atan2(a[0] - end[0], a[1] - end[1]); me.x = end[0]; me.z = end[1]; route = []; } else { route = p; turnTo = null; }
     }
     /** Put the visitor somewhere at once. Used by the plan. */
-    function jump(level, x, z, id) {
+    function jump(level, x, z, id, look) {
       if (ride) return; hint(); route = []; const s = id && SIGNS[id]; if (s) { level = s[0]; x = s[1] + Math.sin(s[3]) * 3.1; z = s[2] + Math.cos(s[3]) * 3.1; }
-      const p = nav[level].near(x, z, nav[level].isle(level ? 8 : 4.5, level ? 21 : 29)); me.level = level; [me.x, me.z] = p; rode = inLift(); if (s) { me.yaw = Math.atan2(me.x - s[1], me.z - s[2]); me.pitch = 0; } sound.play('tick');
+      const p = nav[level].near(x, z, nav[level].isle(level ? 8 : 4.5, level ? 21 : 29)); me.level = level; [me.x, me.z] = p; rode = inLift(); if (s) { me.yaw = Math.atan2(me.x - s[1], me.z - s[2]); me.pitch = 0; } else if (look) { me.yaw = Math.atan2(me.x - look[0], me.z - look[1]); me.pitch = 0; } sound.play('tick');
     }
     const inLift = () => Math.abs(me.x - LIFT.x) < 0.95 && Math.abs(me.z - LIFT.z) < 0.95;
     function lift(dt) {
@@ -224,7 +224,8 @@ export default {
 function plan({ ui, building, stations, facts }, sets, jump) {
   const { h } = ui, NS = 'http://www.w3.org/2000/svg', s = (n, a = {}, ...k) => { const e = document.createElementNS(NS, n); for (const [q, v] of Object.entries(a)) e.setAttribute(q, v); e.append(...k); return e; };
   const rect = (b, c) => s('rect', { x: b.x0.toFixed(2), y: b.z0.toFixed(2), width: (b.x1 - b.x0).toFixed(2), height: (b.z1 - b.z0).toFixed(2), class: c }), svg = s('svg', { role: 'img', 'aria-label': 'Plan of the building. Press a place to go there.' }), Y = building.flows.yard;
-  const PLACES = { in: ['Ground', 0, '-27 -27 54 54', [4.5, 21.8]], up: ['Upstairs', 1, '-27 -27 54 54', [9.6, 20.6]], out: ['Yard', 0, '-63 -43 126 86', [30, 20]] };
+  // name, level, what the plan shows, where to stand, and what to look at
+  const PLACES = { in: ['Ground', 0, '-27 -27 54 54', [11.2, 11.9], [6.9, 9.4]], up: ['Upstairs', 1, '-27 -27 54 54', [6.8, 23.6], [3.4, 18.6]], out: ['Yard', 0, '-63 -43 126 86', [32.4, 22], [35, 14]] };
   let shown = null; const cone = s('path', { d: 'M0,0L-3.4,-7.5A8.2,8.2 0 0 1 3.4,-7.5Z', class: 'cone' }), dot = s('circle', { r: 1.25, class: 'me' }), who = s('g', {}, cone, dot);
   function draw(k) {
     shown = k; const [, lv, vb] = PLACES[k], out = k === 'out'; svg.replaceChildren(); svg.setAttribute('viewBox', vb);
@@ -237,9 +238,9 @@ function plan({ ui, building, stations, facts }, sets, jump) {
     dot.setAttribute('r', out ? 2.2 : 1.25); cone.setAttribute('transform', out ? 'scale(1.9)' : ''); svg.append(who); for (const b of tabs.children) if (b.dataset.k) b.setAttribute('aria-pressed', String(b.dataset.k === k));
   }
   svg.addEventListener('click', (e) => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()); jump(PLACES[shown][1], p.x, p.y, e.target.dataset?.go ?? e.target.getAttribute?.('data-go')); setFold(true); });
-  const tabs = h('div.wk-tabs', { role: 'group', 'aria-label': 'Go to' }, Object.entries(PLACES).map(([k, [name, lv, , at]]) => h('button', { type: 'button', 'data-k': k, onClick: () => jump(lv, ...at) }, name)));
+  const tabs = h('div.wk-tabs', { role: 'group', 'aria-label': 'Go to' }, Object.entries(PLACES).map(([k, [name, lv, , at, look]]) => h('button', { type: 'button', 'data-k': k, onClick: () => jump(lv, ...at, null, look) }, name)));
   // On a phone the plan stays folded away until it is asked for
-  const el = h('div.wk-map.folded', tabs, svg), fold = h('button.wk-fold', { type: 'button', onClick: () => setFold(!el.classList.contains('folded')) });
+  const el = h('div.wk-map.folded', tabs, svg, h('p.wk-left', 'Not drawn: stairs, fire exits, sprinklers, battery room, toilets, drains.')), fold = h('button.wk-fold', { type: 'button', onClick: () => setFold(!el.classList.contains('folded')) });
   function setFold(on) { el.classList.toggle('folded', on); fold.textContent = on ? 'Show the plan' : 'Hide the plan'; fold.setAttribute('aria-expanded', String(!on)); }
   tabs.append(fold); setFold(true);
   draw('out');

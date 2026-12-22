@@ -1,5 +1,6 @@
 // Test it: seven things to throw at the whole campus. Two of them beat our building, and it says so.
-import { tornado, quake, columnHead, copLimit, warmestSink, versus } from '../models/test.js';
+import { COUNTS } from '../models/frame.js';
+import { tornado, quake, PLAN, columnHead, copLimit, warmestSink, versus, OTHER_SLAB_MM } from '../models/test.js';
 
 /** A sky that can turn to dusk or storm behind the model, and goes back when the visitor leaves. */
 export function sky(ctx, here) {
@@ -54,14 +55,14 @@ export default {
     live ??= make(ctx); const L = live, E = results(facts, ui); world.scene.add(L.group); L.group.visible = true;
     const air = sky(ctx, here), fly = framer(ctx, here), log = store.get('test', {});
     let id = null, T = 0, ended = false, tags = [];
-    const el = ctx.sheet({ title: 'Throw something at it', lede: 'Pick a bad day and watch. You also see how an ordinary data centre would do. Two of these beat our building.' });
+    const el = ctx.sheet({ title: 'Throw something at it', lede: 'Pick a bad day and watch. Two of these beat our building. The earthquake does too, once you count everything the building carries.' });
     const box = h('div.try'), grid = h('div.ts-grid'), score = h('p.note', { role: 'status' }), out = h('div.ts-out', { hidden: true }), tidy = ui.button('Clear up', () => clear(true), { kind: 'quiet' }), btn = {};
     for (const [k, e] of Object.entries(E)) grid.append((btn[k] = ui.button(e.name, () => play(k), { icon: e.icon })));
-    box.append(h('style', css), grid, score, out); el.append(box, ui.note('Each scene is a picture of a sum. The results are by calculation, using the same models as the rest of this page. Nothing has been tested on a real building.'));
+    box.append(h('style', css), grid, score, out); el.append(box, ui.note('Each scene is a picture of a sum. Nothing has been tested on a real building. The ordinary building is a plain reference in the same sums, simpler than anyone would build. [Side by side](#compare) says how.'));
 
     function mark() {
-      const ks = Object.keys(E).filter((k) => log[k]), lost = ks.filter((k) => !E[k].wins).length;
-      for (const k in btn) { btn[k].querySelector('em')?.remove(); if (log[k]) btn[k].append(h(`em${E[k].wins ? '' : '.lost'}`, E[k].wins ? 'held' : 'beaten')); btn[k].setAttribute('aria-pressed', String(k === id)); }
+      const won = (k) => E[k].wins && log[k] !== 2, ks = Object.keys(E).filter((k) => log[k]), lost = ks.filter((k) => !won(k)).length; // 2: ours went over the limit once more was counted
+      for (const k in btn) { btn[k].querySelector('em')?.remove(); if (log[k]) btn[k].append(h(`em${won(k) ? '' : '.lost'}`, won(k) ? E[k].chip ?? 'held' : 'lost')); btn[k].setAttribute('aria-pressed', String(k === id)); }
       btn.tornado.classList.toggle('first', !ks.length && !id);
       score.textContent = ks.length ? `${ks.length} of ${Object.keys(E).length} tried. The building held ${ks.length - lost} and lost ${lost}.` : 'Nothing tried yet. Start with the tornado.';
     }
@@ -78,10 +79,12 @@ export default {
     }
     const reveal = () => { if (innerWidth <= 760) out.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }); };
     function finish() {
-      const e = E[id]; ended = true; if (!log[id]) { log[id] = 1; store.set('test', log); } mark();
+      const e = E[id]; ended = true; const tally = (n) => { log[id] = n; store.set('test', log); mark(); }; tally(1);
       const go = ctx.stations.some((s) => s.id === e.go[0]);
-      const side = (who, [state, word, text]) => h('div', h('span.side', who), ui.verdict('', 'idle').say(state, text, word));
-      out.replaceChildren(side('Our building', e.ours), side('The ordinary way', e.other), ...[e.plot?.(), e.scale && ui.note(e.scale)].filter(Boolean), h('div.row', go && ui.button(e.go[1], () => ctx.go(e.go[0])), tidy), h('details', h('summary', 'The sums'), ...e.sums.map((x) => (x[0] === '=' ? ui.formula(x.slice(1)) : h('p', ui.rich(x)))), sources(facts, ui)));
+      const said = ui.verdict('', 'idle').say(e.ours[0], e.ours[2], e.ours[1]), plot = e.plot?.(), side = (who, v) => h('div', h('span.side', who), v), scene = L.ev[id];
+      /** Swap the first label in the scene. */
+      const relabel = (text, cls) => { tags[0]?.remove(); tags[0] = world.tag(text, scene.tags[0][1].clone(), { cls: `tag ${cls}`, prio: 2 }); };
+      out.replaceChildren(side('Our building', said), ...(e.more?.({ said, plot, scene, relabel, tally }) ?? []), side('The ordinary way', ui.verdict('', 'idle').say(e.other[0], e.other[2], e.other[1])), ...[plot, e.scale && ui.note(e.scale)].filter(Boolean), h('div.row', go && ui.button(e.go[1], () => ctx.go(e.go[0])), tidy), h('details', h('summary', 'The sums'), ...e.sums.map((x) => (x[0] === '=' ? ui.formula(x.slice(1)) : h('p', ui.rich(x)))), sources(facts, ui)));
       L.ev[id].tags?.forEach(([text, at, cls]) => tags.push(world.tag(text, at.clone(), { cls: `tag ${cls ?? ''}`, prio: 2 })));
       reveal(); sound.play(e.wins ? 'chime' : 'no');
     }
@@ -102,45 +105,54 @@ function results(F, ui) {
   const { fmt } = ui, t = tornado(F), q = quake(F), c = columnHead(F), v = versus(F), pct = (x) => `${fmt(x * 100)}%`;
   const f4 = F.frame.domain_4_top_down_seismic_cellular_frame, f5 = F.frame.domain_5_6_three_tier_tes_and_closed_loop_cooling, eis = F.floors.embodied_carbon_and_eis_leak_twin, tb = F.campus.plant.thermal_budget;
   return {
-    tornado: { name: 'Tornado', icon: 'roof', wins: true, go: ['roof', 'See how the roof holds'], watch: 'Fast air over a roof sucks it upwards. The orange arrows are the pull. The green rods hold it down.',
-      ours: ['ok', 'The roof stays on', `The wind pulls each roof strip up with ${fmt(t.factored)} kN, safety factor included. The tie-downs are designed to hold ${fmt(t.hold)} kN. That uses ${pct(t.share)} of them.`],
+    tornado: { name: 'Tornado', icon: 'roof', wins: true, chip: 'roof held', go: ['roof', 'See how the roof holds'], watch: 'Fast air over a roof sucks it upwards. The orange arrows are the pull. The green rods hold it down.',
+      ours: ['ok', 'Roof held', `In an EF-2 tornado, with gusts of about 180 to 220 km/h, each roof strip is pulled up with ${fmt(t.factored)}\u00a0kN. The tie-downs are designed for ${fmt(t.hold)} kN, so ${pct(t.share)} is used. This checks the roof only. Glass, walls and flying debris are not worked out.`],
       other: ['bad', 'Weight is not enough', `A gravel-weighted roof relies on being heavy. At this wind each strip still has ${fmt(t.ballastNet)} kN of lift that its weight does not cancel, so it needs tie-downs as well.`],
       plot: () => ui.bars({ title: 'One roof strip, 24 m by 3 m', max: 900, rows: [{ name: 'Wind pulling up', value: t.factored, text: `${fmt(t.factored)} kN`, kind: 'hot' }, { name: 'Tie-downs holding', value: t.hold, text: `${fmt(t.hold)} kN`, kind: 'ours' }] }),
-      sums: [`=net uplift = (suction − 0.9 × own weight) × 24 m × 3 m\n${fmt(t.net)} kN = (${fmt(t.suction_kPa, 1)} − 0.9 × 2.15 kPa) × 72 m²`, `=share used = 1.5 × ${fmt(t.net)} ÷ ${fmt(t.hold)} = ${fmt(t.share, 2)}`, 'The ordinary roof uses the same sum with the certificate’s 460 kg/m² ballasted roof and no ties. The tie-down strength is a stated design value, not one worked out from a detail.'] },
+      sums: [`=net uplift = (suction − 0.9 × own weight) × 24 m × 3 m\n${fmt(t.net)} kN = (${fmt(t.suction_kPa, 1)} − 0.9 × 2.15 kPa) × 72 m²`, `=share used = 1.5 × ${fmt(t.net)} ÷ ${fmt(t.hold)} = ${fmt(t.share, 2)}`, 'The suction of 6.2 kPa is a stated value for an EF-2 tornado, and the pull is multiplied by 1.5 for safety. The ordinary roof uses the same sum, with 460 kg/m² of roof and ballast and no ties. The tie-down strength is a stated design value, not one worked out from a drawing.'] },
     quake: { name: 'Earthquake', icon: 'frame', wins: true, go: ['frame', 'See how the frame copes'], watch: 'Both frames get the same earthquake. Ours is the building. The red outline is an ordinary frame with no bracing.', scale: 'Leaning is drawn 12 times larger than the sum gives.',
-      ours: ['ok', 'Leans, and comes back', `Each storey leans ${fmt(q.ours, 2)}% of its height, about ${fmt(q.lean_mm)} mm. The limit for a building that must keep working is ${fmt(q.limit)}%.`],
-      other: ['bad', 'Leans too far', `An ordinary heavy frame without bracing leans ${fmt(q.other, 1)}%, over four times the limit. It is heavier, so the push on it is bigger: ${fmt(q.otherPush)} kN against ${fmt(q.push)} kN. Bracing would cut the lean. Our certificates have no figure for that.`],
+      ours: ['ok', 'Leans, and comes back', `By our first sum each storey leans ${fmt(q.ours, 2)}% of its height, about ${fmt(q.lean_mm)} mm. The limit for a building that must keep working is ${fmt(q.limit)}%. That sum leaves things out. Add them here.`],
+      more({ said, plot, scene, relabel, tally }) {
+        const count = {}, on = (label, key) => ui.toggle({ label, onChange: (v) => {
+          for (const k of Object.keys(COUNTS[key])) if (v) count[k] = COUNTS[key][k]; else delete count[k];
+          const { ours } = quake(F, count), over = ours > q.limit; scene.again(ours, over); tally(over ? 2 : 1); relabel(over ? 'Ours, bent too far' : 'Ours is back upright', over ? 'bad' : 'ok');
+          plot.set('Ours', ours, `${fmt(ours, 2)}%`); if (over) said.say('bad', `Counted this way each storey leans ${fmt(ours, 2)}%, past the limit of ${fmt(q.limit)}%. The frame needs to be stiffer, or lighter.`, 'This one beats us'); else said.say('ok', `Counted this way each storey leans ${fmt(ours, 2)}% of its height. The limit is ${fmt(q.limit)}%.`, 'Still inside');
+        } });
+        return [ui.row(on('Every rack, not a quarter', 'racks'), on('Services hung from the roof', 'roof'), on('The stricter reading of the code', 'strict'))];
+      },
+      other: ['bad', 'Leans too far', `An ordinary heavy frame without bracing leans ${fmt(q.other, 1)}%, over four times the limit. It is heavier, so the push on it is bigger: ${fmt(q.otherPush)} kN against ${fmt(q.push)} kN. Bracing would cut the lean, and a real one would have it. Our sums have no figure for that.`],
       plot: () => ui.bars({ title: 'Lean of one storey, share of its height', max: 4.8, limit: { value: q.limit, text: 'Limit 1%' }, rows: [{ name: 'Ours', value: q.ours, text: `${fmt(q.ours, 2)}%`, kind: 'ours' }, { name: 'Ordinary, no bracing', value: q.other, text: `${fmt(q.other, 2)}%` }] }),
-      sums: ['=push at the base = (1.20 ÷ R) × (structure + roof plant + a quarter of the racks) × g\nR = 5.0 for ours, 4.5 for the ordinary frame', `=lean = 4 × push ÷ (1.5 × stiffness × storey height)`, `Ours is ${fmt(f4.structural_dead_mass_reduction_pct)}% lighter, and the push follows the weight. The back-and-forth movement is drawn. The sum gives the largest lean only.`] },
+      sums: ['=push at the base = (1.20 ÷ R) × (structure + roof plant + a quarter of the racks) × g\nR = 5.0 for ours, 4.5 for the ordinary frame', `=lean = 4 × push ÷ (1.5 × stiffness × storey height)`, 'The 1.5 is for a building that must keep working. The source never says whether its 1.20 already includes it. If not, the push is 1.5 times larger. That is the stricter reading.', `The services hung from the roof are 4.0 kPa, about ${fmt(Math.round((4 * PLAN) / 9.80665 / 10) * 10)} tonnes.`, `Ours is ${fmt(f4.structural_dead_mass_reduction_pct)}% lighter, and the push follows the weight. The back-and-forth movement is drawn. The sum gives the largest lean only.`] },
     power: { name: 'Power cut', icon: 'store', wins: true, go: ['store', 'See the cold battery'], watch: 'The cooling plant stops. Batteries keep the servers running. Three tanks of cold salt start to melt.',
       ours: ['ok', 'Still cool', `The salt soaks up the heat of every server for ${fmt(v.cold.ours)} minutes. That gives the generators time to start and take over.`],
       other: ['bad', `Warm after ${fmt(v.cold.other, 2)} minutes`, `The same three tanks full of plain chilled water run out well before that. To last as long, water needs ${fmt(v.cold.otherTank)} m³ of tank instead of ${fmt(v.cold.oursTank)} m³.`],
       plot: () => ui.bars({ title: 'Minutes of cooling from the same tanks', max: 16, rows: [{ name: 'Melting salt', value: v.cold.ours, text: `${v.cold.ours} min`, kind: 'ours' }, { name: 'Plain water', value: v.cold.other, text: `${v.cold.other} min` }] }),
-      sums: ['=time = store ÷ load\n15 min = 2,500 kWh ÷ 10,000 kW', `That counts heat from the servers only. With lights and other fixed loads it is ${tb.full_load_ride_through_min_with_fixed_heat_load} minutes. The moment the generators start is drawn, not worked out.`] },
+      sums: ['=time = store ÷ load\n15 min = 2,500 kWh ÷ 10,000 kW', `That counts heat from the servers only. With lights and other fixed loads it is ${tb.full_load_ride_through_min_with_fixed_heat_load} minutes. The moment the generators start is drawn, not worked out.`, `The water is allowed to warm by about 10 °C. If it could warm by 20 °C it would last about ${fmt(2 * v.cold.other, 1)} minutes.`] },
     heat: { name: 'Hot ground', icon: 'sinks', wins: false, go: ['sinks', 'See where the heat goes'], watch: 'Our plant puts its heat into the ground all year round. If that heat builds up, the ground gets warmer. Here it goes from 30 °C to 42 °C.',
       ours: ['bad', 'This one beats us', `At 42 °C the chiller can no longer work as designed. No machine of this kind could, above ${f5.T_recooling_max_for_design_cop_C} °C. The campus must slow down, or bring in ordinary chillers.`],
-      other: ['ok', 'Not affected', `Electric chillers and cooling towers put their heat into the air, so warm ground does not trouble them. The price is ${fmt(v.power.other, 1)} MW of electricity and ${fmt(v.water.other)} litres of water on an average day.`],
+      other: ['ok', 'Not affected', `Electric chillers and cooling towers put their heat into the air, so warm ground does not trouble them. In our sums the price is ${fmt(v.power.other, 1)} MW of electricity and ${fmt(v.water.other)} litres of water on an average day.`],
       plot: () => ui.chart({ title: 'The most cooling physics allows, per unit of heat', x: { min: 25, max: 45, label: 'Temperature of the heat sink, °C', unit: '°C' }, y: { min: 0, max: 4, label: '', ticks: [0, 1, 2, 3, 4] }, limit: { y: f5.cop_ads_design, text: `Our chiller needs ${f5.cop_ads_design}` }, series: [{ name: 'Best possible', kind: 'hot', pts: Array.from({ length: 41 }, (_, i) => [25 + i / 2, copLimit(25 + i / 2)]) }] }).at(42),
-      sums: ['=best COP = Tc ÷ (Ta − Tc) × (Th − Ta) ÷ Th\nTh = 58 °C drive water, Tc = 18 °C chilled water, Ta = heat sink, all in kelvin', `At 30 °C the limit is ${fmt(copLimit(30), 2)}. At 42 °C it is ${fmt(copLimit(42), 3)}, below the ${f5.cop_ads_design} the design needs. The two meet at ${fmt(warmestSink(f5.cop_ads_design), 2)} °C.`, `A real chiller does worse than this limit, so it gives up sooner. The 30 °C design temperature is a proposal that nobody has confirmed yet. The plant would send about ${fmt(F.campus.plant.pue_reproduction.annual_heat_to_aquifer_GWh_th)} GWh of heat a year into the ground, all one way. How fast that would warm it has not been worked out.`] },
-    leak: { name: 'A leak', icon: 'leak', wins: true, go: ['leak', 'See the floor feel it'], watch: 'A joint drips onto the upper floor, beside a cooling unit where nobody is looking. The rib under the puddle feels it.',
-      ours: ['ok', 'The floor feels it', `The reading from the wet rib shifts by ${fmt(eis.eis_50khz_coolant_leak_reactance_shift_pct)}%. The weight of the racks shifts it by ${fmt(eis.eis_50khz_rack_load_crosstalk_pct)}%, so a heavy load does not look like a leak.`],
-      other: ['warn', 'Someone has to find it', 'An ordinary slab cannot tell wet from dry. It needs separate leak cables or trays, laid where a leak is expected. Our certificates have no figure for how well those do.'],
-      sums: ['The rib is part of a small electric circuit. Water changes how it stores charge, which shows up at 50 kHz as a change in reactance.', 'The path to the control room is drawn. In the design the reading goes there, but nothing connects the two yet.'] },
-    fill: { name: 'Fill it with racks', icon: 'racks', wins: true, go: ['collar', 'See the column collar'], watch: 'Racks go in everywhere, up to the full design load. In front stands one plain column under a flat slab, with the same load on it.',
+      sums: ['=best COP = Tc ÷ (Ta − Tc) × (Th − Ta) ÷ Th\nTh = 58 °C drive water, Tc = 18 °C chilled water, Ta = heat sink, all in kelvin', `At 30 °C the limit is ${fmt(copLimit(30), 2)}. At 42 °C it is ${fmt(copLimit(42), 3)}, below the ${f5.cop_ads_design} the design needs. The two meet at ${fmt(warmestSink(f5.cop_ads_design), 2)} °C.`, `A real chiller does worse than this limit, so it gives up sooner. The 30 °C design temperature is a proposal that nobody has confirmed yet. The plant would send about ${fmt(F.campus.plant.pue_reproduction.annual_heat_to_aquifer_GWh_th)} GWh of heat a year into the ground, all one way. How fast that would warm it has not been worked out.`, 'The ordinary chillers move 3 units of heat for each unit of electricity. That is typical of the air-cooled kind, which use no water. Our source charges them with the water as well.'] },
+    leak: { name: 'A leak', icon: 'leak', wins: true, chip: 'noticed', go: ['leak', 'See the floor feel it'], watch: 'A joint drips onto the upper floor, beside a cooling unit where nobody is looking. In the model, the rib under the puddle feels it.',
+      ours: ['ok', 'The reading changes', `In the model, the reading from the wet rib shifts by ${fmt(eis.eis_50khz_coolant_leak_reactance_shift_pct)}%, and the weight of the racks does not move it. Nothing is connected to read it yet. It also works only where the pipe passes through the rib.`],
+      other: ['warn', 'Someone has to find it', 'An ordinary slab cannot tell wet from dry. It needs separate leak cables or trays, laid where a leak is expected. Our sums have no figure for how well those do.'],
+      sums: ['The rib is part of a small electric circuit. Water changes how it stores charge, which shows up at 50 kHz as a change in reactance.', 'The rib also holds carbon and steel strips. They carry current far better than damp concrete, and could short it and hide the change. That is untested.', 'The path to the control room is drawn. In the design the reading goes there.'] },
+    fill: { name: 'Fill it with racks', icon: 'racks', wins: true, go: ['collar', 'See the column collar'], watch: 'Racks go in everywhere, up to the full design load. In front stands one plain column under a plain flat slab, with the same load on it.',
       ours: ['ok', 'The floor holds', `With 15 kPa everywhere, like a family car on every square metre, each column head carries ${fmt(c.load)} kN. The collar holds ${fmt(c.hold)} kN. It is ${pct(c.ours)} used, the tightest part of the whole building.`],
-      other: ['bad', 'The column punches through', `A 250 mm flat slab with no collar gets ${fmt(c.otherLoad)} kN and holds ${fmt(c.otherHold)} kN. That is ${pct(c.other)} of what it can take. Real flat slabs avoid this with a thicker slab, or a wide head on each column.`],
+      other: ['bad', 'A plain slab punches through', `This is a ${OTHER_SLAB_MM} mm slab with no thickening at the column, which nobody would use here. It gets ${fmt(c.otherLoad)} kN and holds ${fmt(c.otherHold)} kN. Real ones have a wide head on each column, or steel studs.`],
       plot: () => ui.bars({ title: 'Load on one column head, share of its strength', max: 3, limit: { value: 1, text: 'Limit 100%' }, rows: [{ name: 'Ours, with a collar', value: c.ours, text: pct(c.ours), kind: 'ours' }, { name: 'Flat slab, no collar', value: c.other, text: pct(c.other) }] }),
-      sums: [`=share used = load on the head ÷ strength\n${fmt(c.ours, 3)} = ${fmt(c.load)} ÷ ${fmt(c.hold)}`, 'This is punching shear to ACI 318-19 with an even load. The next button changes one thing about it.'] },
+      sums: [`=share used = load on the head ÷ strength\n${fmt(c.ours, 3)} = ${fmt(c.load)} ÷ ${fmt(c.hold)}`, 'This is punching shear to ACI 318-19 with an even load. The next button changes one thing about it.', 'The solid concrete round each column head is assumed. It has not been designed.'] },
     side: { name: 'Racks on one side', icon: 'collar', wins: false, go: ['collar', 'See the column collar'], watch: 'The same racks, all on the left of one row of columns. Watch the collar.',
-      ours: ['bad', 'This one beats us', `An uneven load twists the column head as well as pressing on it. The collar goes to ${pct(c.oneSide)} of its strength and fails. This was found after the first version of the design.`],
+      ours: ['bad', 'This one beats us', `An uneven load twists the column head as well as pressing on it. The collar goes to ${pct(c.oneSide)} of its strength and fails. For now, both sides of a row of columns have to be loaded together.`],
       other: ['bad', 'Fails before this', `The plain flat slab is already at ${pct(c.other)} with an even load, so we have not run it with an uneven one.`],
       plot: () => ui.bars({ title: 'Our collar, share of its strength', max: 1.3, limit: { value: 1, text: 'Limit 100%' }, rows: [{ name: 'Racks spread evenly', value: c.ours, text: pct(c.ours), kind: 'ours' }, { name: 'Racks on one side', value: c.oneSide, text: pct(c.oneSide), kind: 'hot' }] }),
-      sums: [`=share used = stress ÷ strength\n${fmt(c.oneSide, 3)} = ${fmt(c.stress, 2)} ÷ ${fmt(c.stressHold, 2)} MPa`, `The twist is ${fmt(c.twist)} kNm. The fix is a larger column head, or a frame that takes the twist. Until then the design only holds when the racks are spread evenly.`] },
+      sums: [`=share used = stress ÷ strength\n${fmt(c.oneSide, 3)} = ${fmt(c.stress, 2)} ÷ ${fmt(c.stressHold, 2)} MPa`, `The twist is ${fmt(c.twist)} kNm. The fix is a larger column head, or a frame that takes the twist. This was found after the first version of the design.`] },
   };
 }
 
 // ---------------------------------------------------------------------------------- the scenes
-function make({ world, building: B, kit, facts }) {
+function make(ctx) {
+  const { world, building: B, kit, facts } = ctx;
   const { THREE, V, mat, own, box, cyl, ball, group, many, arrow, flow, puffs, clamp, lerp, smooth, heat } = kit;
   const g = group(), parts = B.parts, DIM = B.DIM, d = new THREE.Object3D(), c = new THREE.Color(), Y = V(0, 1, 0);
   const win = (u, a, b) => clamp((u - a) / (b - a)), rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5; return x - Math.floor(x); };
@@ -196,13 +208,15 @@ function make({ world, building: B, kit, facts }) {
     const frame = struts(L, red, 0.34); frame.matrixAutoUpdate = false;
     const rings = Array.from({ length: 4 }, () => { const o = new THREE.Mesh(new THREE.TorusGeometry(1, 0.012, 6, 90).rotateX(Math.PI / 2), own(0x8a5a35, { opacity: 0.8 })); return o; });
     const dust = puffs(V(0, 0.2, 26), { n: 30, rise: 3.5, spread: 28, size: 1.5, color: 0xd9c3a0, opacity: 0.3, speed: 1.6 });
-    const s = scene(frame, ...rings, dust);
-    ev.quake = { secs: 7, view: { pos: [44, 21, 118], target: [3, 4.5, 0] }, isolate: { hide: ['trees'] }, begin() { s.visible = true; }, end() { s.visible = false; still(); },
+    const s = scene(frame, ...rings, dust); let lean = q.ours / 100, stuck = false, kick = 0;
+    ev.quake = { secs: 7, view: { pos: [44, 21, 118], target: [3, 4.5, 0] }, isolate: { hide: ['trees'] }, begin() { s.visible = true; }, end() { s.visible = false; still(); lean = q.ours / 100; stuck = false; kick = 0; },
+      /** Shake once more with a new lean, in percent. Past the limit ours stays bent, like the other one. */
+      again(pct, over) { lean = pct / 100; stuck = over; kick = ctx.calm ? 0 : 2.8; },
       sound: [[0.02, 'thud'], [0.1, 'thud'], [0.18, 'crack'], [0.28, 'thud'], [0.38, 'thud'], [0.5, 'crack'], [0.62, 'thud']],
       tags: [['Ours is back upright', V(-12, 13.4, 25), 'ok'], ['Ordinary frame, bent too far', V(33, 15.6, 25.5), 'bad']],
       run(u, dt, t) {
-        const env = smooth(win(u, 0.02, 0.18)) * (1 - smooth(win(u, 0.72, 0.95))), w = 7.6, gx = env * (0.55 * Math.sin(t * w) + 0.25 * Math.sin(t * 17)), gy = env * 0.14 * Math.sin(t * 23);
-        shake(loose, gx, gy, 0); shake(shaken, gx, gy, env * (q.ours / 100) * 12 * Math.sin(t * w - 0.9));
+        kick = Math.max(0, kick - dt); const env = Math.max(smooth(win(u, 0.02, 0.18)) * (1 - smooth(win(u, 0.72, 0.95))), smooth(kick / 1.2)), w = 7.6, now = lean * 12, gx = env * (0.55 * Math.sin(t * w) + 0.25 * Math.sin(t * 17)), gy = env * 0.14 * Math.sin(t * 23);
+        shake(loose, gx, gy, 0); shake(shaken, gx, gy, now * (stuck ? lerp(Math.sin(t * w - 0.9), 1, 1 - env) : env * Math.sin(t * w - 0.9)));
         const bent = (q.other / 100) * 12, k = lerp(env * Math.sin(t * w - 1.3), 1, smooth(win(u, 0.66, 0.9)));
         shear.set(1, bent * k, 0, gx, 0, 1, 0, gy, 0, 0, 1, 0, 0, 0, 0, 1); frame.matrix.copy(shear); frame.matrixWorldNeedsUpdate = true;
         rings.forEach((r, i) => { const e = (t * 0.55 + i / 4) % 1; r.visible = env > 0.05; r.position.set(-40, 0.12, 40); r.scale.set(4 + e * 95, 30, 4 + e * 95); r.material.opacity = 0.7 * (1 - e) * env; });
@@ -263,7 +277,7 @@ function make({ world, building: B, kit, facts }) {
     const pulse = flow([[13, 0.12, 3], [9, 0.12, 3], [9, 0.12, 17.6], [-13, 0.12, 17.6]], { color: 'hot', size: 0.2, gap: 1.5, speed: 11 }), lamp = ball(0.55, own('hot', { glow: 1 }), -13.4, 4, 17.6), post = cyl(0.07, 0.8, 'steel', -13.4, 3.3, 17.6);
     floor.add(pan, edge, pulse, lamp, post);
     ev.leak = { secs: 7, open: 0.62, view: { pos: [30, 44, 62], target: [0, 11, 7], fov: 30 }, isolate: { hide: ['people', 'roof', 'ducts1'] }, begin() { floor.visible = true; }, end() { floor.visible = false; }, sound: [[0.08, 'drip'], [0.16, 'drip'], [0.24, 'drip'], [0.32, 'drip'], [0.4, 'drip'], [0.5, 'alarm'], [0.75, 'alarm']],
-      get tags() { const y0 = floorY(); return [['The leak', V(14.6, y0 + 2.2, 4.3), 'cold'], ['This rib feels it', V(17.2, y0 + 0.2, 2.2), 'hot'], ['Control room', V(-9.5, y0 + 5, 17.6)]]; },
+      get tags() { const y0 = floorY(); return [['The leak', V(14.6, y0 + 2.2, 4.3), 'cold'], ['This rib feels it', V(17.2, y0 + 0.2, 2.2), 'hot'], ['Control room, not connected yet', V(-9.5, y0 + 5, 17.6)]]; },
       run(u, dt, t) {
         floor.position.y = floorY(); const w = Math.sqrt(win(u, 0.1, 0.95)), f = win(u, 0.42, 0.52);
         pud.forEach((o) => { const r = Math.max(o.userData.r * w, 0.001); o.scale.set(r, 1, r); });

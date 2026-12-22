@@ -13,6 +13,8 @@ export function restsOn(graph, id, layers = ['L0', 'L1', 'L2', 'L3']) {
   while (queue.length) { const d = queue.pop(); for (const e of graph.edges) if (e.dst === d && isLineage(e) && !got.has(e.src) && layers.includes(node[e.src].layer)) { got.add(e.src); queue.push(e.src); } }
   return [...got].map((k) => node[k]);
 }
+/** The few repositories the building's sums are read from, with this one, which joins them up. */
+export const core = (graph, id = 'aska-physical/optifab') => [id, ...graph.edges.filter((e) => e.dst === id && e.type === 'consumes').map((e) => e.src)];
 export function neighbours(graph, id) { return { from: graph.edges.filter((e) => e.dst === id), to: graph.edges.filter((e) => e.src === id) }; }
 /** Order each layer so that linked repositories sit near each other. Returns id -> { row, i, n }. */
 export function layout(graph) {
@@ -39,6 +41,8 @@ const RUNG = [
   ['verified', 'Formally verified', 'A computer has checked a proof, and a person has approved what was proved.'],
 ];
 const REL = { builds_on: ['builds on', 'is built on by'], stated: ['says it builds on', 'is named as a base by'], direction: ['follows a question from', 'set the direction for'], consumes: ['reads numbers from', 'gives numbers to'], governs: ['follows rules from', 'sets rules for'], mentions: ['is mentioned with', 'is mentioned with'], indexes: ['is listed by', 'lists'], checked_unrelated: ['was checked against, with no link found,', 'was checked against, with no link found,'] };
+// What the building takes from each of the few it rests on
+const GIVES = { 'aska-physical/optifab': 'Joins the others up, and checks them against each other. This page is part of it.', 'aska-physical/funi-frame': 'The roof, the walls, the frame, the cooling and the cold store.', 'aska-physical/funi-floors': 'The arched floors, the column collars and leak feeling.', 'aska-physical/venturi-collars': 'The airflow sensors in the ducts that make their own power.', 'Moissanite-Labs/weft': 'The rule the gate goes by.' };
 const EVID = { claimed: 0x2f7fe0, preprint: 0x7a4fd6, none: 0x9aa5ab }, GH = 'https://github.com/', hex = (n) => '#' + n.toString(16).padStart(6, '0');
 const WORDN = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'], num = (n) => WORDN[n] ?? String(n);
 
@@ -88,7 +92,7 @@ export default {
     live ??= make(ctx); const L = live; world.scene.add(L.g); here.leave(() => L.g.removeFromParent());
     const colour = (s) => STATUS[s] ?? STATUS.specified, groups = tally(U).filter((t) => t.list.length), byId = Object.fromEntries(U.elements.map((e) => [e.id, e]));
     const count = (s) => groups.find((t) => t.status === s)?.list.length ?? 0;
-    const el = ctx.sheet({ title: 'How sure are we?', lede: 'This is a design on paper. The colours show how far each part has got. Green means a computer program has checked the sums. It does not mean tested.' });
+    const el = ctx.sheet({ title: 'How sure are we?', lede: 'This is a design on paper. The colours show how far each part has got. Green means a computer program has checked the sums. It does not mean tested, and some numbers fed into the sums were chosen, such as how stiff the frame is.' });
     const page = h('div.su-page'); let tags = [], view = null;
     const pick = ui.choice({ label: 'Show', options: [['parts', 'The building'], ['loop', 'The loop'], ['work', 'The research']], value: 'parts', onChange: (v) => open(v) });
     el.append(h('style', css), h('div', { style: 'margin:16px 0' }, pick), page, h('div.su-links', h('a', { href: 'monograph.html' }, 'Read the monograph'), h('a', { href: GH + 'aska-physical/optifab/blob/main/docs/MODEL.md', target: '_blank', rel: 'noopener' }, 'Every sum, line by line'), h('a', { href: GH + 'aska-physical/optifab/issues', target: '_blank', rel: 'noopener' }, 'Tell us what is wrong')));
@@ -181,24 +185,28 @@ export default {
 
     // ------------------------------------------------------------------ 3. the research
     function work() {
+      const few = core(G); let all = false;
       const body = restsOn(G, 'aska-physical/optifab'), at = (e) => body.filter((n) => (n.evidence ?? 'none') === e).length, rows = {};
       building.setLens(null); only(null); ctx.open(0); L.show('work');
       const name = (id) => (id.endsWith('/.github') ? id : id.split('/')[1]), dot = (n) => h('i.su-dot.round', { style: `background:${hex(EVID[n.evidence ?? 'none'])}` });
-      const pins = {}, far = () => fly({ pos: [26, 62, 236], target: [-3, innerWidth <= 760 ? 55 : 47, 0], time: 1.7 });
+      const pins = {}, far = () => fly(!all ? innerWidth <= 760 ? { pos: [14, 58, 140], target: [-3, 48, 0], time: 1.7 } : { pos: [24, 56, 222], target: [-3, 40, 0], time: 1.7 } : { pos: [26, 62, 236], target: [-3, innerWidth <= 760 ? 55 : 47, 0], time: 1.7 });
       for (const n of G.nodes) pins[n.id] = tag(name(n.id), L.nodeAt(n.id), { cls: 'tag su-pin', on: () => choose(n.id), prio: n.id === 'aska-physical/optifab' ? 9 : 1 + neighbours(G, n.id).from.length });
       L.balls.forEach((o, id) => offs.push(here.onClick(o, () => choose(id))));
-      Object.entries(G.layers).forEach(([l, t], i) => tag(t, L.shelfAt(i), { cls: 'su-layer', solid: true, prio: -1 }));
+      const names_ = Object.entries(G.layers).map(([l, t], i) => tag(t, L.shelfAt(i), { cls: 'su-layer', solid: true, prio: -1 }));
       let extra = []; const top = h('div.try', { style: 'margin-top:0' });
       const say = (n) => (n.evidence ? n.evidence : 'claims no result');
       function intro() {
-        extra.forEach((t) => t.remove()); extra = []; Object.values(pins).forEach((p) => { p.visible = true; }); L.pick(null); building.setLens(null); only(null);
-        top.replaceChildren(h('p', { style: 'font-weight:600' }, `${G.nodes.length} repositories in ${Object.keys(G.layers).length} layers, with ${G.edges.length} links between them`), h('p', 'Maths at the bottom, rules at the top, the building underneath. Press any ball to see what it is for and which part of the building it holds up.'),
-          h('div.su-legend', [['claimed', 'Claimed'], ['preprint', 'Preprint'], ['none', 'Claims no result']].map(([k, t]) => h('span', h('i', { style: `background:${hex(EVID[k])}` }), t)), h('span', h('i.bar', { style: 'background:#b8894f' }), 'Work passed on'), h('span', h('i.bar', { style: 'background:#9aa5ab;height:2px' }), 'Mention, rule or list')));
+        extra.forEach((t) => t.remove()); extra = []; for (const [k, p] of Object.entries(pins)) p.visible = all || few.includes(k); L.pick(null); const rows = L.only(all ? null : few); names_.forEach((t, i) => { t.visible = rows.has(i); }); building.setLens(null); only(null); rest.hidden = !all;
+        if (!all) top.replaceChildren(h('p', { style: 'font-weight:600' }, 'For researchers'), h('p', `The sums behind this building sit in ${num(few.length).toLowerCase()} code repositories. Press one to see what it holds up.`),
+          h('ul.su-list', { style: 'margin:0' }, few.map((id) => h('li', h('button', { type: 'button', onClick: () => choose(id) }, h('i.su-dot.round', { style: `flex:none;background:${id === few[0] ? '#ffd21f' : hex(EVID[G.nodes.find((n) => n.id === id).evidence ?? 'none'])}` }), h('span', h('strong', { style: 'display:block' }, name(id)), GIVES[id] ?? ''))))),
+          ui.button(`Show all ${G.nodes.length}`, () => { all = true; intro(); }));
+        else top.replaceChildren(h('p', { style: 'font-weight:600' }, `For researchers: ${G.nodes.length} repositories in ${Object.keys(G.layers).length} layers, with ${G.edges.length} links between them`), h('p', 'Maths at the bottom, rules at the top, the building underneath. Press any ball to see what it is for and which part of the building it holds up.'),
+          h('div.su-legend', [['claimed', 'Claimed'], ['preprint', 'Preprint'], ['none', 'Claims no result']].map(([k, t]) => h('span', h('i', { style: `background:${hex(EVID[k])}` }), t)), h('span', h('i.bar', { style: 'background:#b8894f' }), 'Work passed on'), h('span', h('i.bar', { style: 'background:#9aa5ab;height:2px' }), 'Mention, rule or list')), ui.button(`Show only the ${num(few.length).toLowerCase()} that hold up the building`, () => { all = false; intro(); }));
         far();
       }
       function choose(id) {
         const n = G.nodes.find((q) => q.id === id), { from, to } = neighbours(G, id), ids = new Set([id, ...from.map((e) => e.src), ...to.map((e) => e.dst)]); ctx.sound.play('tick');
-        extra.forEach((t) => t.remove()); extra = []; for (const [k, p] of Object.entries(pins)) p.visible = ids.has(k);
+        extra.forEach((t) => t.remove()); extra = []; for (const [k, p] of Object.entries(pins)) p.visible = ids.has(k); L.only(null); names_.forEach((t) => { t.visible = true; });
         const used = U.elements.filter((e) => e.repos.includes(id)), names = [...new Set(used.flatMap((e) => { const p = partsOf(e.id); return p.length ? p : LIVES[e.id] ?? []; }))];
         const ends = []; if (names.length) { lens(used.map((e) => e.id)); only(names, { soil: names.includes('piles') ? 0.4 : 1 }); for (const e of used) { const p = partsOf(e.id), q = p.length ? p : LIVES[e.id] ?? []; if (!q.length) continue; const b = new THREE.Box3().setFromObject(building.parts[q[0]].g), c = b.getCenter(V()); c.y = Math.min(b.max.y, 12.4); if (!ends.some((v) => v.distanceTo(c) < 6)) { ends.push(c); if (ends.length < 4) { const t = here.tag(short(e.element), c, { cls: 'tag hot', prio: 3 }); extra.push(t); tags.push(t); } } } } else { building.setLens(null); only(null); }
         L.pick(id, ends);
@@ -211,14 +219,14 @@ export default {
         top.replaceChildren(h('div.su-repo', h('h3', name(id)), h('p', n.role), h('p.note', `Layer: ${G.layers[n.layer].toLowerCase()}. Evidence level: ${say(out)}.`),
           used.length ? h('p', h('strong', 'In this building: '), used.map((e) => short(e.element)).join(', ') + '.') : h('p', h('strong', 'In this building: '), spare ? `not used. ${spare.why}` : 'no part of its own.'),
           from.length + to.length ? h('ul', { 'aria-label': 'Neighbours' }, [...said].map(line)) : h('p', 'It has no recorded link to the others.'),
-          h('div.row', h('a.btn.main', { href: GH + id, target: '_blank', rel: 'noopener' }, 'Open it on GitHub'), ui.button('Whole map', intro))));
+          h('div.row', h('a.btn.main', { href: GH + id, target: '_blank', rel: 'noopener' }, 'Open it on GitHub'), ui.button('Back to the map', intro))));
         el.scrollTo?.({ top: 0, behavior: calm ? 'auto' : 'smooth' });
       }
       const ladder = h('ol.su-ladder', RUNG.map(([k, t, w], i) => { const c = at(k); return h(`li${c ? '.on' : ''}`, { style: `--k:${i}` }, h('b', String(c)), h('span', h('strong', t), w)); }).reverse());
       const list = h('div', Object.entries(G.layers).map(([l, t]) => { const ns = G.nodes.filter((n) => n.layer === l); return h('details.su-org', h('summary', h('span', t), h('b', String(ns.length)), icon('right')), h('ul.su-list', ns.map((n) => h('li', h('button', { type: 'button', onClick: () => choose(n.id) }, dot(n), h('span', n.id)))))); }));
-      page.replaceChildren(top, h('div', h('h3', 'How far up the scale it is'), h('p', { style: 'margin:6px 0 12px' }, `The building and the physical work under it are ${body.length} of these repositories. ${num(at('claimed'))} are at “claimed”: written up and checked by whoever made them, with no independent review. ${num(at('preprint'))} ${at('preprint') === 1 ? 'is a preprint' : 'are preprints'}. ${num(at('none'))} set a direction and claim no result. Nothing is higher.`), ladder,
-        h('p.note', { style: 'margin-top:10px' }, 'Each step says what gets work onto it. The most useful next ones here are an outside engineer going through the sums, and a bench test of one floor piece, one tank and one duct collar.')),
-        h('div', h('h3', 'All of them, layer by layer'), list));
+      const rest = h('div', h('h3', 'All of them, layer by layer'), list);
+      page.replaceChildren(top, h('div', h('h3', 'How far up the scale it is'), h('p', { style: 'margin:6px 0 12px' }, `The building and the physical work under it take up ${body.length} of the ${G.nodes.length} repositories in the group. ${num(at('claimed'))} are at “claimed”: written up and checked by whoever made them, with no independent review. ${num(at('preprint'))} ${at('preprint') === 1 ? 'is a preprint' : 'are preprints'}. ${num(at('none'))} set a direction and claim no result. Nothing is higher.`), ladder,
+        h('p.note', { style: 'margin-top:10px' }, 'Each step says what gets work onto it. The most useful next ones here are an outside engineer going through the sums, and a bench test of one floor piece, one tank and one duct collar.')), rest);
       intro();
     }
 
@@ -251,12 +259,12 @@ function make({ world, kit, facts, STATUS, calm, sound }) {
   const gap = I.findIndex((q) => q.status === 'missing'), lip = gap < 0 ? N : gap + 0.13; let run = 0, fall = 0, chosen = -1;
 
   // ---- the shelves: a layer each, every repository a ball on a stem
-  const places = layout(G), rows = Object.keys(G.layers), dx = 10.8, y0 = 22, dy = 10.6, half = (Math.max(...Object.keys(G.layers).map((l) => G.nodes.filter((q) => q.layer === l).length)) * dx) / 2 + 1, bend = (x) => (x / 60) ** 2 * 20 - 8, spots = {}, balls = new Map(), rads = {};
+  const places = layout(G), rows = Object.keys(G.layers), dx = 10.8, y0 = 22, dy = 10.6, half = (Math.max(...Object.keys(G.layers).map((l) => G.nodes.filter((q) => q.layer === l).length)) * dx) / 2 + 1, bend = (x) => (x / 60) ** 2 * 20 - 8, spots = {}, balls = new Map(), rads = {}, shelves = [];
   rows.forEach((l, r) => {
     const pts = [], K = 20; for (let i = 0; i <= K; i++) { const x = -half + (2 * half * i) / K; pts.push([x, bend(x)]); }
     const s = new THREE.Shape([...pts.map(([x, z]) => new THREE.Vector2(x, -(z + 2.6))), ...pts.slice().reverse().map(([x, z]) => new THREE.Vector2(x, -(z - 2.6)))]);
     const shelf = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: 0.22, bevelEnabled: false }).rotateX(-Math.PI / 2), mat('glass', { opacity: 0.34, roughness: 0.15 })); shelf.position.y = y0 + r * dy - 0.22; map.add(shelf);
-    const edge = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(([x, z]) => V(x, y0 + r * dy - 0.1, z + 2.6))), 40, 0.13, 6), mat('white')); map.add(edge);
+    const edge = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(([x, z]) => V(x, y0 + r * dy - 0.1, z + 2.6))), 40, 0.13, 6), mat('white')); map.add(edge); shelves.push([shelf, edge]);
   });
   
   const ballM = Object.fromEntries(Object.entries(EVID).map(([k, c]) => [k, own(c, { roughness: 0.35 })])), faint = own(0x9fb4bf, { opacity: 0.3 }), hotM = own(C.hot, { glow: 0.35, roughness: 0.4 }), star = own(C.hivis, { glow: 0.25, roughness: 0.4 });
@@ -279,6 +287,12 @@ function make({ world, kit, facts, STATUS, calm, sound }) {
     shelfAt: (r) => V(-half, y0 + r * dy, bend(half)),
     show(k) { ring.visible = k === 'loop'; map.visible = k === 'work'; run = fall = 0; drop(); this.arc(-1); if (k !== 'work') this.pick(null); },
     arc(i) { chosen = i; arcs.forEach((a, k) => { a.userData.m.emissiveIntensity = k === i ? 0.75 : world.isNight() ? 0.5 : 0.12; }); },
+    /** Show only these repositories and the links between them, or all with null. Returns the rows in use. */
+    only(ids) {
+      const on = (id) => !ids || ids.includes(id), used = new Set(ids ? ids.map((id) => places[id].row) : rows.keys());
+      for (const [k, b] of balls) b.visible = on(k); if (ids) for (const { e, o } of edges) o.visible = on(e.src) && on(e.dst);
+      shelves.forEach((s, r) => s.forEach((o) => { o.visible = used.has(r); })); return used;
+    },
     pick(id, ends = []) {
       drop(); const near = new Set([id]); for (const { e, o, wide } of edges) { const hit = id && (e.src === id || e.dst === id); if (hit) { near.add(e.src); near.add(e.dst); } o.visible = !id; wide.visible = !!hit; }
       for (const [k, h] of balls) { const b = h.userData.b; b.material = !id || near.has(k) ? b.userData.m : faint; b.castShadow = !id || near.has(k); b.scale.setScalar(k === id ? 1.45 : 1); }

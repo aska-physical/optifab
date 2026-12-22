@@ -1,14 +1,17 @@
+import FACTS from '../../data/facts.js';
+import { MOVING } from '../models/gate.js';
 import { widen } from './venturi.js';
 import { shift, impedance, rib, wetFor, DRY, PITCHES_KHZ } from '../models/leak.js';
 
 const X = 9, Y = 5.45, Z = 18.35, HOLE = 0.72; // column line, floor level, front face of the rib we look at
+const LIMITS = FACTS.model.plant.fixed_names.length + MOVING.length;   // how many the gate reads
 const ALARM = 10;                              // per cent, chosen for this page
 
 export default {
   id: 'leak', zone: 'sense', el: ['N2'], prio: 5,
   pin: [20.6, 0.9, 16], name: 'Leak feeling', hook: 'Spring a leak and watch the floor notice',
-  title: 'A floor that feels a leak',
-  lede: 'Some bathroom scales send a tiny current through your feet to guess how much water your body holds. This floor does the same to its own ribs. Damp concrete carries the current differently, so a rib that a leak is wetting gives a different reading. The aim is to know before water drips on something that matters.',
+  title: 'A floor that could feel a leak',
+  lede: 'Some bathroom scales send a tiny current through your feet to guess how much water your body holds. This floor would do the same to its own ribs. A rib that a leak is wetting gives a different reading, before water drips on something that matters. Nothing is connected to it yet.',
   view: { pos: [12.9, 5.75, 25.6], target: [10.12, 5.12, 18.35], fov: 18 },
   isolate: { hide: ['roof', 'floor1', 'racks1', 'power1', 'pipes1', 'ducts1', 'columns0', 'collars', 'columns1', 'control', 'wallFront', 'trees', 'people', 'truck', 'ducts0', 'pipes0', 'power0'] },
   value: [
@@ -16,7 +19,7 @@ export default {
     { big: '7', label: 'pitches in each sweep, from 5 to 600 kHz', was: 'One pitch alone cannot tell the causes apart' },
   ],
   site: [
-    { h: 'What you would install', p: 'Four small metal pads pressed on the side of a rib, near each pipe that carries coolant. Thin leads run to a reader box on the column. There is nothing to drill into the concrete.' },
+    { h: 'What you would install', p: 'Four small metal pads pressed on the side of a rib, wherever a coolant pipe passes through it. Pipes hung clear of the ribs, like the big mains, still need a drip tray or a leak cable. Thin leads run to a reader box on the column. There is nothing to drill into the concrete.' },
     { h: 'What is different on the job', p: 'The pads need clean, dry concrete, and somebody has to take a first reading before the racks go in. Keep it with the handover file. Every later reading is compared with that one.' },
     { h: 'Why it matters to the owner', p: 'Liquid cooling puts water pipes above live equipment. A drip tray tells you once there is water in the tray. The rib is meant to tell you while the concrete is still soaking it up.' },
   ],
@@ -30,9 +33,9 @@ export default {
     { h: 'What is drawn', p: 'The dry and the soaked rib are the two published cases. The slider runs in a straight line between them. The speed of the soaking, the shape of the damp patch, the moment it starts to drip and the 10% alarm line are choices made for this page.' },
   ],
   sure: [
-    { h: 'Nothing listens to it yet', p: 'No part of the control system reads this signal today. The [gate](#gate) checks twelve limits and a leak is not one of them. Connecting the two is work still to do.' },
-    { h: 'What we are assuming', list: ['The two sets of rib values are inputs to the model. Nobody has measured a rib like this one, wet or dry.', 'Water soaks into the rib before it drips on the cables. That is our picture and nothing here computes it. A joint that bursts, or sprays clear of the rib, would wet the cables first.', 'Load adds the same small resistance at every pitch. That is written into the model, so the 0.0000% follows from it. It is not a test result.', 'Young concrete dries for months and moves with temperature. Both would shift the reading, and neither is in the model.'] },
-    { h: 'What would prove us wrong', p: 'Two ribs on a bench: load one, wet the other, and sweep both. If the loaded one moves the reading by more than a few per cent, the floor would raise false alarms.' },
+    { h: 'Nothing listens to it yet', p: `No part of the control system reads this signal today. The [gate](#gate) checks ${LIMITS} limits and a leak is not one of them. Connecting the two is work still to do.` },
+    { h: 'What we are assuming', list: ['The two sets of rib values are inputs to the model. Nobody has measured a rib like this one, wet or dry.', 'The rib also holds carbon and steel strips, which carry current far better than damp concrete. They could short the current between the pads and hide the leak. Nobody has tested that.', 'Water soaks into the rib before it drips on the cables. That is our picture and nothing here computes it. A joint that bursts, or sprays clear of the rib, would wet the cables first.', 'Load adds the same small resistance at every pitch. That is written into the model, so the 0.0000% follows from it. It is not a test result.', 'Young concrete dries for months and moves with temperature. Both would shift the reading, and neither is in the model.'] },
+    { h: 'What would prove us wrong', p: 'Two ribs on a bench, with the carbon and steel strips in them. Load one, wet the other, and sweep both. If the wet one hardly moves the reading, the strips are hiding the leak. If the loaded one moves it by more than a few per cent, the floor would raise false alarms.' },
   ],
   sources: [['aska-physical/funi-floors', 'results/certificate.json', 'the 46.16% shift and the 0% from racks'], ['aska-physical/funi-floors', 'verify.py', 'rib values, dry, loaded and soaked'], ['aska-physical/impedence-analyzers', 'verify.py', 'the seven pitches and the Cole model']],
 
@@ -110,8 +113,8 @@ export default {
       if (k === 'dry') u.v.say('idle', 'The rib is dry and the reading is steady.');
       if (k === 'load') u.v.say('ok', 'Two racks are standing on it and the reading has not moved. No false alarm.', 'Still dry');
       if (k === 'little') u.v.say('warn', `The rib is getting damp. The reading has moved ${ui.fmt(Math.abs(s), 1)}%, which is under our 10% alarm line, so the floor says nothing yet.`, 'Too early to say');
-      if (k === 'felt') u.v.say('ok', `The reading has dropped ${ui.fmt(Math.abs(s), 0)}%. The floor has felt the leak, and nothing below is wet yet.`, 'Leak found');
-      if (k === 'drip') u.v.say('ok', `The floor raised the alarm at ${ui.fmt(wetFor(ALARM) * 100, 0)}% wet. Without it, the first sign would be this water on the power cables.`, 'Leak found');
+      if (k === 'felt') u.v.say('ok', `The reading has dropped ${ui.fmt(Math.abs(s), 0)}%. In the model that is enough to raise an alarm, and nothing below is wet yet. No alarm is connected today.`, 'The reading shows it');
+      if (k === 'drip') u.v.say('ok', `In the model the reading passed our alarm line at ${ui.fmt(wetFor(ALARM) * 100, 0)}% wet, before this water reached the power cables. No alarm is connected today.`, 'The reading showed it');
       u.floor.text(felt ? 'Rib: leak here' : wet > 0.01 ? 'Rib: a little damp' : on ? 'Rib: loaded and dry' : 'Rib: dry'); u.floor.el.className = `tag ${felt ? 'cold' : 'ok'}`;
       u.tray.text(drip ? 'Dripping on the power cables' : wet > 0.01 ? 'Down here, nobody knows' : 'Power cables'); u.tray.el.className = `tag ${drip ? 'bad' : ''}`;
       u.go.label(goal > 0 ? 'Mend the leak' : 'Spring a leak'); u.put.label(on ? 'Take the racks off' : 'Put racks on top');

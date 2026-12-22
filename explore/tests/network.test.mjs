@@ -49,5 +49,7 @@ test('the figures typed into the panel text are the ones the sums give', () => {
   assert.equal(S.value[0].big, `${Q(W.limit_MWh)} MWh`); assert.equal(S.value[1].big, `${p.demand.reduce((a, b) => a + b, 0) / PER_MWH} MWh`);
   assert.ok(text.includes(`${Q(day.variable_MWh).value.toFixed(1)} MWh and the worst one that fits uses ${solve(p, -1).cost.value.toFixed(1)}`));
   assert.ok(text.includes(`${((p.sites[1].slope.div(p.sites[0].slope).value - 1) * 100).toFixed(1)}% more`));
+  assert.ok(text.includes([14, 15].map((t) => p.demand[t] / PER_MWH).join(', ') + ` and ${p.demand[16] / PER_MWH} MWh from 2 pm`));
+  assert.ok(hood.includes(`${(0.85 * 0.62 * 10).toFixed(2)} MW of cooling for the ${(0.15 * 10 + fixed).toFixed(2)} MW`)); // the campus at full load
   for (const x of [kw(fixed), ...day.sites.map((s) => kw(lowestLoad(+s.recooling_C, { fixed })))]) assert.ok(hood.includes(`${x} MW`), String(x));
 });

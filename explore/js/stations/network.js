@@ -6,9 +6,9 @@ let live = null; // the page's own plan, for the notes under "How it works"
 
 export default {
   id: 'network', zone: 'brain', el: ['R3', 'W2'], prio: 5,
-  pin: [AT[0], 2.6, 31], name: 'Two campuses', hook: 'Share a day of work between a cool site and a warm one',
+  pin: [AT[0], 2.6, 31], name: 'Two campuses', hook: 'Get a busy afternoon through two sites without cooking either',
   title: 'Two sites can share the load, up to a point',
-  lede: 'Picture two of these buildings in different towns, sharing one day of computing. One sits on cooler ground than the other. Each has a store of cold to help it through the busy hours. Somebody has to decide, hour by hour, which site does the work.',
+  lede: 'Say you run this building in two towns, and a customer books a busy afternoon. Each site has tanks of stored cold to get through it. When a tank is empty, that hall overheats. The job is to pick, hour by hour, which town does the work.',
   // On a phone the panel covers the lower half, so the camera stands further back to keep both sites in view.
   get view() { const small = innerWidth <= 760, k = small ? 1.75 : 1, y = small ? 3.6 : 2.35; return { pos: [AT[0] + 0.1 + 1.6 * k, y + 6.85 * k, AT[2] - 0.6 + 18.2 * k], target: [AT[0] + 0.1, y, AT[2] - 0.6] }; },
   isolate: { hide: ['trees', 'truck', 'people'] },
@@ -17,14 +17,15 @@ export default {
     { big: '247 MWh', label: 'of work served in the day, inside every limit', was: 'An even split breaks two limits on the same day' },
   ],
   site: [
+    { h: 'An example from site', p: 'The customer wants 16, 19 and 19 MWh from 2 pm to 5 pm. Split it evenly and one hall runs out of cold at 4 pm. Share it better and it fits. Then they ask for 19 at 2 pm as well. Any one of those hours fits, but all three together do not, and the sums say so before anyone promises it.' },
     { h: 'What you would build', p: 'The same campus twice, with nothing extra in the ground. Each has its own chiller, its own three cold tanks and its own pipes to the ground. A data line joins them.' },
     { h: 'What the ground decides', p: 'The chiller runs on heat from the computers. In this example the site on cooler ground can idle at 0.75 MW and still run its own chiller. The warmer one needs 3 MW. So the wells and piles you put in decide how quiet the computers may get.' },
-    { h: 'Why it matters to the owner', p: 'Stored cold gets used up. A day can look fine hour by hour and still fail in the afternoon, because three busy hours in a row share the same stores. The sums show that before the work is promised.' },
   ],
   get hood() { return [
     { h: 'The rules of the day', p: 'For site i in hour t, x is the computing work and h is heat that goes into the cold store, both in MWh. D is the work asked for, L the lowest load, U the ceiling, F the cooling left after the building’s own heat, B the store and c the electricity per MWh of work.' },
     { eq: 'make Σ c·x as small as possible, with\n  x₁ + x₂ = D     each hour\n  L ≤ x ≤ U       each site and hour\n  h ≥ 0, h ≥ x − F\n  Σ h ≤ B         each site, all day' },
     { table: [['', 'Cool site', 'Warm site'], [['Heat sinks at', '30 °C', '38 °C'], ['Lowest load L', '0.75 MW', '3 MW'], ['Ceiling U', '10 MW', '10 MW'], ['Steady cooling F', '8 MW', '9 MW'], ['Cold store B', '2.5 MWh', '2.5 MWh'], ['Electricity c', '29/28', '89/84']]] },
+    'The 8 and 9 MW are made up, to give the stores something to do. They are not what the building is designed for: at its full 10 MW, the campus sums give 5.27 MW of cooling for the 1.71 MW that needs it, with the store untouched. And a site on warmer ground would really have less steady cooling, not more.',
     { h: 'Why there is a lowest load', p: 'The chiller runs on heat from the racks. Too little work means too little heat, and the site can no longer cool itself. Warmer sinks make the chiller weaker, so it needs more. Below, q is the heat that is always there (0.213 MW), α the share of rack heat the liquid catches (0.85) and T the heat sink temperature in °C. COP is the cooling the chiller gives for each unit of heat that drives it.' },
     { eq: 'lowest load = q / (α·(1 + COP) − 1)\nCOP = 0.62 × (58 − T)·12 / ((T − 18)·28)' },
     'That gives 0.564 MW at 30 °C and 2.804 MW at 38 °C. The study rounds them up to 0.75 and 3.',
@@ -36,7 +37,7 @@ export default {
     'The racks, tanks and bars show worked-out values. The beads, the tubes and the moving sun are drawn to help you follow it.',
   ]; },
   sure: [
-    { h: 'What we are assuming', p: 'Several of these are choices we made to have something to test.' }, { list: ['The electricity law is **hypothetical**. We made the warmer site cost 2.3% more per MWh of work so that there was something to choose between. No datasheet supports it.', 'No plant was run, measured or controlled, and no energy has been saved.', 'The stores do not refill during the day. Real ones might, at night.', 'Moving work between sites is free and instant here. Both sites stay on all day.', 'The day’s demand is invented, as are the steady cooling rates of 8 and 9 MW.'] },
+    { h: 'What we are assuming', p: 'Several of these are choices we made to have something to test.' }, { list: ['The electricity law is **hypothetical**. We made the warmer site cost 2.3% more per MWh of work so that there was something to choose between. No datasheet supports it.', 'No plant was run, measured or controlled, and no energy has been saved.', 'The stores do not refill during the day. Real ones might, at night.', 'Moving work between sites is free and instant here. Both sites stay on all day.', 'The day’s demand is invented, as are the steady cooling rates of 8 and 9 MW. The building itself is meant to cool 10 MW without its store.'] },
     { h: 'What the choice is worth', p: 'Very little energy. The best plan that fits uses 258.6 MWh and the worst one that fits uses 259.9. The value is in staying inside the limits, and in knowing ahead of time when a day cannot be served.' },
     { h: 'What is proved', p: 'The best plan and the refusal at 19 MWh are both checked in Lean, a program that checks proofs, for this one day. That covers the sums. The physics is still a set of assumptions, and no outside engineer has reviewed it.' },
     { h: 'What would prove us wrong', p: 'A chiller that weakens faster on warm ground than we assume would raise the lowest loads. A store that cannot give up its cold fast enough in a busy hour would bring the 56 MWh down.' },
@@ -266,7 +267,7 @@ export default {
           if (Object.keys(unserved).length) { sound.play('alarm'); done('network'); } else sound.play('clunk');
         });
         U = { v, nums, go, pick, add, plot, at: here.tag('', V(), { prio: 2 }), over: here.tag('1 MWh with nowhere to go', hop.clone().add(g.position).add(V(0, 0.5, 0)), { cls: 'tag bad', prio: 6 }), tank: sites.map((s) => here.tag('', s.tank, { cls: 'tag cold', prio: 3 })), name: sites.map((s) => here.tag('', s.head, { prio: 4 })) };
-        el.append(go, v, plot.el, pick, add, nums, ui.note('Each lit rack is 1 MW. Orange racks are living off the store, which does not refill that day. This is an example day with made-up prices, to test the sums. No real site was run.'));
+        el.append(go, v, plot.el, pick, add, nums, ui.note('Each lit rack is 1 MW. Orange racks are living off the store, which does not refill that day. The day, the prices and the steady cooling are made up to test the sums. The building itself is meant to cool its full 10 MW without the store.'));
         bar3.forEach((b, t) => { let from = 0; here.onDrag(b.bar, V(0, 1, 0), (m, s) => { if (s === 'start') { from = cool[t]; T = t; playing = false; seen = true; apply(); scene(0); } else split(t, from + (m / HM) * PER_MWH); }); });
         choose('even'); seen = false; T = 12; apply(); scene(0);
       },

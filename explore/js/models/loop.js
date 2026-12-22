@@ -20,4 +20,8 @@ export function ungated(model, start, stop = 300, by = 50) {
   }
   return out;
 }
+/** Computing done in the scenario year when no work is paused, in MWh. */
+export const computing = (m) => { const { hours_per_year: y, low_demand_hours: low, low_demand_fraction_ppm: f } = m.scenario; return (m.plant.p_it_w / 1e6) * (y - low + (low * f) / 1e6); };
+/** Electricity saved in a year for that computing, in MWh, when the score goes from `a` to `b`. */
+export const saved = (m, a, b) => computing(m) * 1e6 * (1 / a - 1 / b);
 export const tally = (list) => list.reduce((m, s) => ((m[s.verdict] = (m[s.verdict] ?? 0) + 1), m), {});

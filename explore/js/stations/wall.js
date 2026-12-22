@@ -17,14 +17,14 @@ export default {
   get view() { return look(CLOSE); },
   isolate: { hide: ['roof', 'wallFront', 'wallRight', 'floor1', 'racks1', 'power1', 'pipes1', 'ducts1', 'columns1', 'control', 'people', 'ducts0', 'pipes0', 'pcm', 'chiller', 'basalt', 'plinths', 'yardpipes', 'wells', 'trees'] },
   value: [
-    { big: '17.5×', label: 'less heat through each square metre', was: 'Ordinary steel-pinned wall: 2.31 W/m²K. Ours: 0.13' },
-    { big: '11 dB', label: 'quieter hall, about half as loud', was: 'Bare concrete sends 97% of the noise back' },
-    { big: '28 min', label: 'of cool aisle air after the cooling stops', was: 'Air alone: 1.8 min' },
+    { big: '5.7×', label: 'less heat than the same wall with steel pins', was: 'Against an ordinary panel, which also has thin foam: 17.5×' },
+    { big: '11 dB', label: 'quieter hall, about half as loud, with a treated ceiling too', was: 'Bare concrete sends 97% of the noise back' },
+    { big: '14 min', label: 'of cool aisle air at full load after the cooling stops. 28 at half load', was: 'Bare concrete: 0.9 and 1.8 min' },
   ],
   site: [
     { h: 'What you would install', p: 'One precast sandwich panel, 260 mm thick (about 10 in). The outside is 48 mm of concrete with a carbon net in it instead of steel mesh. The middle is 160 mm of foam. The inside is a 52 mm liner of light expanded glass, already slotted.' },
     { h: 'What is different on the job', p: 'It weighs 160 kg/m² (33 psf), against 368 (75 psf) for the usual panel, so each lift is less than half as heavy. The liner is the finished face, with no lining to fix later. Do not drill steel through it: every steel fixing puts a leak back.' },
-    { h: 'Why it matters to the owner', p: 'Less heat gets in on a hot day, people can talk in the hall, and if the cooling stops the aisles stay usable for nearly half an hour. With bare concrete it is under two minutes.' },
+    { h: 'Why it matters to the owner', p: 'Less heat gets in on a hot day, people can talk in the hall, and if the cooling stops the aisles stay usable for about 14 minutes at full load, or 28 at half. With bare concrete it is under two minutes either way.' },
   ],
   hood: [
     { h: 'Adding up the layers', p: 'Each layer resists heat by its thickness **d** divided by how well it conducts, **k**. Add the resistances, add 0.17 for the still air at each face, and turn it upside down. The result, **U**, is the watts through each square metre for each degree across the wall.' },
@@ -34,12 +34,12 @@ export default {
     'So 17.5 is two gains multiplied: four times more foam, of a better kind, and pins that do not spoil it. Put steel pins through our own thick wall and it leaks 5.7 times as much as with carbon.',
     { h: 'Noise', p: 'Fan noise bounces around the hall until something soaks it up. Compare how much each hall soaks up:' },
     { eq: 'drop = 10 log₁₀(soaked with liner / soaked with bare concrete)\n= 10.97 dB' },
-    'The liner’s slots and pores take in 72% of the sound that hits them. Bare concrete takes in 3%. The 11 dB also counts a treated ceiling that takes in 35%. Ten decibels is about half as loud to the ear.',
+    'The liner’s slots and pores take in 72% of the sound that hits them. Bare concrete takes in 3%. The 11 dB also counts a treated ceiling that takes in 35%. The heat sum below puts our liner up there instead. With the liner in both sums the drop would be about 13 dB. Ten decibels is about half as loud to the ear.',
     { h: 'Wax that melts at 28 °C', p: 'The liner holds tiny capsules of wax, 28% of its weight. When the aisle warms to 28 °C the wax starts to melt, and it takes in heat without getting warmer. That is the flat part of the curve. Only the first few millimetres react in time, so the sum counts 10% of the liner.' },
     'The heat between pins, the sound paths and the size of the beads are drawn. Real capsules are far too small to see. The temperatures at each layer, the numbers and the curve are computed.',
   ],
   sure: [
-    { h: 'What we are assuming', list: ['The 28 minutes is for 750 kW of heat leaking into the aisle air while the liquid loops keep running. It is not the full 10 MW. The [cold battery](#store) covers that.', 'The 28 minutes also needs the liner on the ceiling and partitions of the hall, 4,125 m² on top of 1,090 m² of wall.', 'The 72% is a stated figure for this kind of slotted expanded glass. The liner has not been tested, with or without wax in it.', 'The heat sum treats the pins as spread evenly. Real heat gathers around each pin, so a steel-pinned wall may be somewhat different from 2.31.', 'Joints, corners and windows are not in the sum.'] },
+    { h: 'What we are assuming', list: ['The liquid loops keep running and take 85% of the heat. The rest goes into the air: 1.5 MW at full load, 750 kW at half. Lights and walls would add 0.21 MW, and full load would then last about 12 minutes. If the loops stop too, the [cold battery](#store) has to cover it.', 'Those minutes also need the liner on the ceiling and partitions of the hall, 4,125 m² on top of 1,090 m² of wall.', 'The 72% is a stated figure for this kind of slotted expanded glass. The liner has not been tested, with or without wax in it.', 'The heat sum treats the pins as spread evenly. Real heat gathers around each pin, so a steel-pinned wall may be somewhat different from 2.31.', 'Joints, corners and windows are not in the sum.', 'The ordinary panel has 38 mm of foam, which is thin for a new building. With more foam it would do better, though steel pins would still spoil much of the gain.'] },
     { h: 'What would prove us wrong', p: 'A hot-box test on one panel, warm on one side and cool on the other. If it leaks much more than 0.13 W/m²K, the pins or the joints are worse than we think. A reverberation room would settle the 72%.' },
   ],
   sources: [['aska-physical/funi-frame', 'verify.py', 'solve_vibro_thermal_wall, the sums used here'], ['aska-physical/funi-frame', 'results/certificate.json', 'the pinned figures'], ['aska-physical/funi-frame', 'docs/ENGINEERING_STUDIES.md', 'the layers and the wax (section I.2)'], ['aska-physical/optifab', 'docs/MODEL.md', 'section 3, the 20 °C difference and the wall area']],
@@ -100,7 +100,7 @@ export default {
     const goG = group(...go), allG = group(...backAll), fewG = group(...backFew); g.add(goG, allG, fewG);
 
     // -------------------------------------------------------------------------------- state
-    let kind = 'ordinary', mode = 'heat', cam = false, apart = 0.6, e = 0.6, liner_ = false, playing = false, run = false, T = 0, over = false, u = null, tags = {}, dirty = true;
+    let kind = 'ordinary', mode = 'heat', leak = W.LEAK_FULL, cam = false, apart = 0.6, e = 0.6, liner_ = false, playing = false, run = false, T = 0, over = false, u = null, tags = {}, dirty = true;
     const d = new THREE.Object3D(), c = new THREE.Color(), isOld = () => (mode === 'heat' ? kind === 'ordinary' : !liner_), layers = () => (isOld() ? old : ours);
     const scale = (t) => clamp(0.08 + ((t - IN) / (OUT - IN)) * 0.87);
 
@@ -140,7 +140,7 @@ export default {
       tags.air.visible = mode === 'power';
     }
     const melted = new THREE.Color(0xff9a3d), glass = new THREE.Color(0xc9c9bd); // the wax is picked out only when it is the subject
-    function melt() { const m = mode === 'power' && liner_ ? W.melted(T) : 0; for (let i = 0; i < NB; i++) { if (mode !== 'power' || i % 10 === 9) c.copy(glass); else { const t = clamp(m * 1.25 - rnd(i + 77) * 0.25); c.setHex(0x3f9ee8).lerp(melted, t); } wax.setColorAt(i, c); } wax.instanceColor.needsUpdate = true; }
+    function melt() { const m = mode === 'power' && liner_ ? W.melted(T, leak) : 0; for (let i = 0; i < NB; i++) { if (mode !== 'power' || i % 10 === 9) c.copy(glass); else { const t = clamp(m * 1.25 - rnd(i + 77) * 0.25); c.setHex(0x3f9ee8).lerp(melted, t); } wax.setColorAt(i, c); } wax.instanceColor.needsUpdate = true; }
 
     function say() {
       if (!u) return; const v = u.v;
@@ -148,23 +148,23 @@ export default {
         const U = W.uValue(W.WALLS[kind]), U0 = W.uValue(W.WALLS.carbon), per = U * (OUT - IN);
         u.nums.set({ m2: `${fmt(per, per < 10 ? 1 : 0)} W`, all: `${fmt((per * 4 * 50 * tall) / 1000, per < 10 ? 1 : 0)} kW`, u: fmt(U, 2) });
         if (kind === 'ordinary' && !cam) v.say('idle', 'An ordinary wall: thin foam, with steel pins right through it. Turn on the thermal camera to see where the heat gets in.');
-        else if (kind === 'ordinary') v.say('bad', `Each hot spot is a steel pin. The pins fill ${fmt(W.SHARE.steel * 100, 2)}% of the area and triple the leak. This wall lets in ${fmt(U / U0, 1)} times as much heat as ours.`, 'Coat unzipped');
+        else if (kind === 'ordinary') v.say('bad', `Each hot spot is a steel pin. The pins fill ${fmt(W.SHARE.steel * 100, 2)}% of the area and triple the leak. Its foam is thin too, so it lets in ${fmt(U / U0, 1)} times as much heat as ours.`, 'Coat unzipped');
         else if (kind === 'steel') v.say('warn', `Our thick wall with steel pins put back in. It leaks ${fmt(U / U0, 1)} times as much as with carbon.`, 'Leaky');
         else v.say('ok', cam ? 'Hot outside, cool inside and no hot spots. The carbon adds under 3% to the leak.' : 'Four times more foam, stitched together with thin carbon bars.', 'Zipped up');
         return;
       }
       if (mode === 'noise') { if (!playing) v.say('idle', 'Press listen, then switch the wall. The sound plays through your speakers.'); else if (liner_) v.say('ok', `Our liner, with a treated ceiling, makes the hall ${fmt(f.hall_reverberant_noise_reduction_dBA)} dB quieter. That is about half as loud.`, 'Quieter'); else v.say('bad', 'Bare concrete throws nearly all of the fan noise straight back. Now put our liner on.', 'Loud'); return; }
-      const Ta = W.aisle(T, liner_), end = W.lasts(liner_); u.nums.set({ t: `${fmt(T, 1)} min`, deg: `${fmt(Math.min(Ta, 35), 1)} °C`, wax: liner_ ? `${fmt(W.melted(T) * 100)}%` : 'no wax' });
-      if (over) v.say(liner_ ? 'warn' : 'bad', liner_ ? `Our wall gets there too, but after ${fmt(end)} minutes. Bare concrete takes ${fmt(W.lasts(false), 1)}.` : `The aisle reached 35 °C in ${fmt(end, 1)} minutes, hardly time to find out what broke. Now put our liner on.`, liner_ ? 'Warm at last' : 'Too warm');
-      else if (T > 0) v.say(Ta > 30 ? 'warn' : 'ok', liner_ && W.melted(T) > 0 && W.melted(T) < 1 ? 'The wax is melting. It takes in heat and holds the air at 28 °C.' : 'The air is warming up.', Ta > 30 ? 'Getting warm' : 'Holding on');
-      else v.say('idle', 'With the air cooling off, 750 kW of heat still gets into the aisle. The air should stay under 35 °C.');
+      const Ta = W.aisle(T, liner_, leak), end = W.lasts(liner_, leak), wet = W.melted(T, leak); u.nums.set({ t: `${fmt(T, 1)} min`, deg: `${fmt(Math.min(Ta, 35), 1)} °C`, wax: liner_ ? `${fmt(wet * 100)}%` : 'no wax' });
+      if (over) v.say(liner_ ? 'warn' : 'bad', liner_ ? `Our wall gets there too, but after ${fmt(end)} minutes. Bare concrete takes ${fmt(W.lasts(false, leak), 1)}.` : `The aisle reached 35 °C in ${fmt(end, 1)} minutes, hardly time to find out what broke. Now put our liner on.`, liner_ ? 'Warm at last' : 'Too warm');
+      else if (T > 0) v.say(Ta > 30 ? 'warn' : 'ok', liner_ && wet > 0 && wet < 1 ? 'The wax is melting. It takes in heat and holds the air at 28 °C.' : 'The air is warming up.', Ta > 30 ? 'Getting warm' : 'Holding on');
+      else v.say('idle', `With the air cooling off, ${fmt(leak)} kW of heat still gets into the aisle. The air should stay under 35\u00a0°C.`);
     }
-    function paintAir() { const Ta = Math.min(W.aisle(T, liner_), 35); heat(0.16 + ((Ta - 24) / 11) * 0.74, airM.color); tags.air?.text(`${fmt(Ta, 0)} °C`); if (tags.air) tags.air.el.className = Ta > 30 ? 'tag hot' : 'tag cold'; racks.forEach((o) => (o.material = over ? dead : live)); u?.chart?.at(T > 0 ? T : null); }
+    function paintAir() { const Ta = Math.min(W.aisle(T, liner_, leak), 35); heat(0.16 + ((Ta - 24) / 11) * 0.74, airM.color); tags.air?.text(`${fmt(Ta, 0)} °C`); if (tags.air) tags.air.el.className = Ta > 30 ? 'tag hot' : 'tag cold'; racks.forEach((o) => (o.material = over ? dead : live)); u?.chart?.at(T > 0 ? T : null); }
     function refresh() { if (cam && mode === 'heat') thermal(); melt(); paintAir(); pose(); say(); }
     const stop = () => { run = false; over = false; T = 0; u?.go?.label('Stop the cooling'); };
     function listen(on) { playing = on; if (on) { sound.roar(liner_ ? -f.hall_reverberant_noise_reduction_dBA : 0, liner_ ? 1000 : 2200); done('wall'); } else sound.hush(); u?.ear?.label(on ? 'Stop the noise' : 'Listen to the hall'); }
 
-    const curve = (l) => Array.from({ length: 121 }, (_, i) => { const t = (i / 120) * W.lasts(l); return [t, W.aisle(t, l)]; });
+    const curve = (l) => Array.from({ length: 121 }, (_, i) => { const t = (i / 120) * W.lasts(l, leak); return [t, W.aisle(t, l, leak)]; });
     const hood = this.hood, at = hood.findIndex((x) => typeof x === 'function'), U = (k) => fmt(W.uValue(W.WALLS[k]), 3);
     if (at >= 0) hood[at] = ui.table(['Wall', 'U with no pins', 'U with its pins'], [['Ordinary, 38 mm foam, steel', U('ordinaryNoPins'), U('ordinary')], ['Ours, 160 mm foam, carbon', U('oursNoPins'), U('carbon')], ['Ours, if pinned with steel', U('oursNoPins'), U('steel')]]);
 
@@ -174,8 +174,9 @@ export default {
         const slot = ui.h('div', { style: 'display:grid;gap:14px' });
         const gap = ui.slider({ label: 'Pull the layers apart', min: 0, max: 100, step: 1, value: apart * 100, unit: '%', onInput: (x) => { apart = x / 100; if (calm) { e = apart; } dirty = true; }, hint: 'Or drag a layer in the model.' });
         const side = () => ui.choice({ label: 'The wall facing the hall', options: [[false, 'Bare concrete'], [true, 'Our liner']], value: liner_, onChange: (x) => { liner_ = x; if (mode === 'power') stop(); else if (playing) listen(true); refresh(); } });
+        const plot = () => ui.chart({ title: 'Air in the cold aisle, °C', height: 160, x: { min: 0, max: 30, label: 'Minutes with the cooling off', unit: 'min', ticks: [0, 10, 20, 30] }, y: { min: 22, max: 37, unit: '°C', ticks: [24, 28, 35] }, limit: { y: 35, text: '' }, series: [{ name: 'Our liner', kind: 'ours', pts: curve(true), labelAt: 0.6 }, { name: 'Bare', kind: 'hot', pts: [...curve(false)], labelAt: 0.6 }], alt: `With bare concrete the air reaches 35 degrees in ${fmt(W.lasts(false, leak), 1)} minutes. With our liner it pauses at 28 degrees while the wax melts and reaches 35 after ${fmt(W.lasts(true, leak), 1)} minutes.` });
         function fill() {
-          const v = ui.verdict(); u = { v };
+          const v = ui.verdict(); u = { v }; gap.hidden = mode === 'power'; // that tab has a control of its own instead
           if (mode === 'heat') {
             u.nums = ui.readouts({ m2: ['Through each m²'], all: ['Through all the walls'], u: ['U value, W/m²K'] });
             const b = ui.button(cam ? 'Turn the camera off' : 'Turn on the thermal camera', () => { cam = !cam; b.label(cam ? 'Turn the camera off' : 'Turn on the thermal camera'); sound.play('tick'); if (cam) done('wall'); refresh(); }, { kind: 'main' });
@@ -185,9 +186,9 @@ export default {
             slot.replaceChildren(u.ear, side(), v);
           } else {
             u.nums = ui.readouts({ t: ['Cooling off for'], deg: ['Aisle air'], wax: ['Wax melted'] });
-            u.go = ui.button('Stop the cooling', () => { if (run) stop(); else { stop(); run = true; sound.play('alarm'); u.go.label('Start over'); if (calm) { T = W.lasts(liner_); over = true; run = false; done('wall'); } } refresh(); }, { kind: 'main' });
-            u.chart = ui.chart({ title: 'Air in the cold aisle, °C', height: 160, x: { min: 0, max: 30, label: 'Minutes with the cooling off', unit: 'min', ticks: [0, 10, 20, 30] }, y: { min: 22, max: 37, unit: '°C', ticks: [24, 28, 35] }, limit: { y: 35, text: '' }, series: [{ name: 'Our liner', kind: 'ours', pts: curve(true), labelAt: 0.6 }, { name: 'Bare', kind: 'hot', pts: [...curve(false)], labelAt: 0.6 }], alt: 'With bare concrete the air reaches 35 degrees in 1.8 minutes. With our liner it pauses at 28 degrees while the wax melts and reaches 35 after 28.3 minutes.' });
-            slot.replaceChildren(u.go, side(), v, u.nums, u.chart);
+            u.go = ui.button('Stop the cooling', () => { if (run) stop(); else { stop(); run = true; sound.play('alarm'); u.go.label('Start over'); if (calm) { T = W.lasts(liner_, leak); over = true; run = false; done('wall'); } } refresh(); }, { kind: 'main' });
+            u.chart = plot();
+            slot.replaceChildren(u.go, side(), ui.choice({ label: 'How busy are the servers?', options: [[W.LEAK, 'Half load'], [W.LEAK_FULL, 'Full load']], value: leak, onChange: (x) => { leak = x; stop(); u.chart.replaceWith((u.chart = plot())); refresh(); } }), v, u.nums, u.chart);
           }
           refresh();
         }
@@ -203,9 +204,9 @@ export default {
         if (Math.abs(e - apart) > 1e-3) { e = calm ? apart : damp(e, apart, 9, dt); dirty = true; }
         if (dirty) { pose(); dirty = false; }
         if (!calm) { if (leaks.visible) leaks.children.forEach((o) => o.tick(dt)); if (goG.visible) { go.forEach((o) => o.tick(dt)); (liner_ ? backFew : backAll).forEach((o) => o.tick(dt)); } }
-        if (run) { const old_ = Math.floor(T * 10); T += dt * 1.6; const end = W.lasts(liner_); if (T >= end) { T = end; run = false; over = true; sound.play('alarm'); u.go?.label('Run it again'); done('wall'); } else if (Math.floor(T * 10) === old_) return; melt(); paintAir(); say(); }
+        if (run) { const old_ = Math.floor(T * 10); T += dt * 1.6; const end = W.lasts(liner_, leak); if (T >= end) { T = end; run = false; over = true; sound.play('alarm'); u.go?.label('Run it again'); done('wall'); } else if (Math.floor(T * 10) === old_) return; melt(); paintAir(); say(); }
       },
-      exit() { sound.hush(); playing = false; run = over = false; T = 0; cam = false; kind = 'ordinary'; mode = 'heat'; liner_ = false; apart = e = 0.6; u = null; tags = {}; refresh(); },
+      exit() { sound.hush(); playing = false; run = over = false; T = 0; cam = false; kind = 'ordinary'; mode = 'heat'; liner_ = false; leak = W.LEAK_FULL; apart = e = 0.6; u = null; tags = {}; refresh(); },
     };
   },
 };

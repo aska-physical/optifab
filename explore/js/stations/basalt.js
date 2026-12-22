@@ -2,10 +2,10 @@ import * as M from '../models/basalt.js';
 
 export default {
   id: 'basalt', zone: 'cool', el: ['G3'], prio: 4,
-  pin: [48, 6.6, -18], name: 'Hot rocks', hook: 'Fill two silos of rock with cheap night power',
+  pin: [50, 6.6, -18], name: 'Hot rocks', hook: 'Fill two silos of rock with cheap night power',
   title: 'Two silos of rock that store heat',
-  lede: 'Night storage heaters warm a few bricks while power is cheap and let the heat out later. These silos do the same with 117 tonnes of crushed volcanic rock and air at up to 600 °C. A site could buy its heat when power is cheap and use it when it is needed.',
-  view: { pos: [56, 7.9, 8.2], target: [48.75, 2.95, -17.6] },
+  lede: 'Night storage heaters warm a few bricks while power is cheap and let the heat out later. These silos do the same with 117 tonnes of crushed volcanic rock and air at up to 600 °C. Nothing on this site needs that heat yet, so for now it is an idea in the yard, joined to nothing.',
+  view: { pos: [58, 7.9, 8.2], target: [50.75, 2.95, -17.6] },
   isolate: { hide: ['trees', 'people', 'plinths', 'chiller', 'yardpipes', 'basalt', 'pcm', 'wells'] },
   value: [
     { big: '20 MWh', label: 'of heat in 117 tonnes of crushed rock', was: 'The stones fill 89 m³, a cube about 4.5 m on each side' },
@@ -14,7 +14,7 @@ export default {
   site: [
     { h: 'What you would install', p: 'Two insulated steel silos, a duct at the top, a duct at the bottom, a fan and an electric heater. Crushed basalt is tipped in like any other stone. Basalt is a common road stone.' },
     { h: 'What is different on the job', p: 'The base carries a heavy load on a small footprint, and it has to be kept cool. The steel grows as it heats, so the ducts need sliding joints and the silos must be free to move. Everything near the top duct is a burn hazard.' },
-    { h: 'Why it matters to the owner', p: 'Power is cheap when nobody wants it. A store lets the site buy then and use the heat later. Rock is easy to find and does not burn.' },
+    { h: 'Why it matters to the owner', p: 'Power is cheap when nobody wants it. A store lets a site buy then and use the heat later, once it has a use for it. Rock is easy to find and does not burn.' },
   ],
   hood: [
     { h: 'A hot front moving down', p: 'Hot air enters at the top and gives its heat to the first cool stones it meets. So the bed does not warm evenly. The top is fully hot, the bottom is still cool, and a thin band between them moves down as the bed fills. To take heat out, the fan turns round, and air leaves at the top still hot until the band gets there. Engineers call that band a thermocline.' },
@@ -34,7 +34,7 @@ export default {
   setup({ kit, ui, sound, facts, done, world, calm }) {
     const { view } = this;
     const { THREE, V, own, mat, box, cyl, group, pipe, many, flow, sign, clamp } = kit;
-    const d = facts.frame.domain_5_6_three_tier_tes_and_closed_loop_cooling, PI = Math.PI, O = V(48, 0, -18), g = group(); g.position.copy(O);
+    const d = facts.frame.domain_5_6_three_tier_tes_and_closed_loop_cooling, PI = Math.PI, O = V(50, 0, -18), g = group(); g.position.copy(O);
     const glass = (c, o = 0.3) => mat(c, { opacity: o, roughness: 0.15 }), two = (c) => mat(c, { side: THREE.DoubleSide });
 
     // ---------------------------------------------------------------- the two silos, cut open

@@ -1,6 +1,6 @@
 import F from '../../data/facts.js';
 import * as G from '../models/gate.js';
-import { steps, ungated, tally, kindOf } from '../models/loop.js';
+import { steps, ungated, tally, computing, saved } from '../models/loop.js';
 import { campusRig, GENE, LIMITS, pct } from './gate.js';
 
 const M = F.model, START = G.genome(F.runs.search.start), ETA0 = G.objective(M.plant, M.scenario, START), BEST = F.bestDesign.objective_ppm;
@@ -14,20 +14,21 @@ const RUNS = {
 for (const r of Object.values(RUNS)) { r.in = r.list.filter((s) => s.verdict === 'ok' || s.verdict === 'ungated').length; r.no = r.list.length - r.in; r.end = r.list.at(-1).eta; }
 const REC = [RUNS.search, RUNS.model1, RUNS.model2], TOTAL = REC.reduce((n, r) => n + r.list.length, 0), { search: R1, model1: R2, model2: R3, none: R0 } = RUNS;
 const WHY = { distance: 'too big a jump for the room left', worse: 'the score would have gone down', bounds: 'outside the declared range', same: 'nothing changed', headroom: 'nothing gained', budget: 'no changes left' };
-const collar = F.since.find((q) => q.id === 'collar_pattern_load');
+const mwh = (eta) => Math.round(saved(M, ETA0, eta)), kept = (g) => `${n0(g.floor_kw)} kW`, idle = (M.plant.p_it_w * M.scenario.low_demand_fraction_ppm) / 1e9; // kW of real work at quiet times
+const collar = F.since.find((q) => q.id === 'collar_pattern_load'), OLD = M.plant.fixed[M.plant.fixed_names.indexOf('floor_punching_collar')] / 1e4;
 const changes = (a, b) => G.GENES.filter((k) => a[k] !== b[k]).map((k) => `${GENE[k].name.toLowerCase()} from ${GENE[k].show(a[k])} to ${GENE[k].show(b[k])}`);
 const cap = (s) => s[0].toUpperCase() + s.slice(1), join = (l) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} and ${l.at(-1)}`);
 
 const station = {
   id: 'loop', zone: 'brain', el: ['R3', 'M2'], prio: 5, ride: 'floor1',
-  pin: [-14, 8.8, 14], name: 'Self-improving', hook: 'Watch the building better its own design, one safe step at a time',
+  pin: [-14, 8.8, 14], name: 'Self-improving', hook: 'Let a program cut the power bill, one checked step at a time',
   title: 'A building that improves its own design',
-  lede: 'A program or an AI suggests a change. The [gate](#gate) lets it in only if every limit still holds. Then it tries again. The gain here is about half a percent. The point is that no step can break a limit.',
+  lede: `The cooling runs on heat from the servers. So at quiet times it keeps ${kept(START)} of them busy, with work for only ${n0(idle)}. A program looks for safe ways to lower that, and the [gate](#gate) checks each try. No step broke a limit, with the [column collar](#collar) counted at its older ${n0(OLD)}%.`,
   view: { pos: [63, 23, 70], target: [28.5, 3.4, 22.5] },
   value: [
-    { big: `0 of ${TOTAL}`, label: 'decisions took the design past a limit', was: `With no gate, step ${R0.list.findIndex((s) => s.room < 0) + 1} already does` },
-    { big: `${R3.list.length} tries`, label: 'for a fresh AI that was given the first one’s notes', was: `${R2.list.length} tries without them, ${R2.no} refused` },
-    { big: pct(R2.end, 2), label: 'of the electricity bought reaches the computing', was: `${pct(ETA0, 2)} at the start` },
+    { big: `${n0(mwh(BEST))} MWh`, label: 'less electricity a year for the same computing, in the model', was: `Out of ${n0(Math.round(computing(M) * 1e6 / ETA0 / 100) * 100)} MWh bought` },
+    { big: kept(F.bestDesign.design), label: 'of servers kept busy at quiet times, in the best safe design', was: `${kept(START)} at the start` },
+    { big: `0 of ${TOTAL}`, label: `decisions broke a limit, with the collar counted at ${n0(OLD)}%`, was: `With no gate, step ${R0.list.findIndex((s) => s.room < 0) + 1} already does` },
   ],
   site: [
     { h: 'What you would build', p: 'It works best with room to change: a pad with space for bigger tanks, and walls that can take more insulation. The program can suggest software settings all day. Anything made of steel still needs a crew and a person who says yes.' },
@@ -36,12 +37,12 @@ const station = {
   ],
   hood: [
     { h: 'Hardware makes room, software uses it', p: 'Bigger tanks, more heat caught in water and thicker walls do not raise the score by themselves. More heat in the water and better walls lower the server load the campus needs to keep its own cooling running. Bigger tanks add room for a power cut, so work need not be paused. Then the software can let that load drop, and that is what saves electricity. On the stair, pale treads are things you build, dark treads are settings and bronze treads are both at once.' },
-    { eq: 'score = computing energy ÷ electricity bought, over one year\nyear  = 2,000 h at 3% load, the rest at full load,\n        12 power cuts of 20 min' },
+    { eq: `score = computing energy ÷ electricity bought, over one year\nyear  = 2,000 h at 3% load, the rest at full load,\n        12 power cuts of 20 min\nsaved = ${n0(computing(M))} MWh × (1 ÷ score at start − 1 ÷ score now)` },
     'At quiet times there is only 3% of the work to do. Servers kept busy beyond that, to feed the cooling, use electricity and count for nothing. Lowering that number is where nearly all of the gain comes from.',
-    `The search tries six single changes, keeps the best and sends that one. After a yes it reaches twice as far, after a no half as far. The two AI runs saw only the design, the 14 margins, the room left, the score and the changes left. The second also had the first one’s notes. ${R2.list.length} and ${R3.list.length} tries got them to ${pct(BEST, 2)}, the best a direct search found for any design within the limits.`,
+    `The search ends at a score of ${pct(R1.end, 2)}, up from ${pct(ETA0, 2)}. It tries six single changes, keeps the best and sends that one. After a yes it reaches twice as far, after a no half as far. The two AI runs saw only the design, the 14 margins, the room left, the score and the changes left. The second also had the first one’s notes. ${R2.list.length} and ${R3.list.length} tries got them to ${pct(BEST, 2)}, the best a direct search found for any design within the limits.`,
   ],
   sure: [
-    { h: 'Read this before quoting the half percent', p: 'It is a calculation on a model. The year it is scored on was chosen by us. A different year gives a different number.' },
+    { h: 'Read this before quoting the saving', p: 'It is a calculation on a model. The year it is scored on was chosen by us. A different year gives a different number.' },
     { list: ['Two AI runs are two anecdotes. They show that the interface is enough to work from and that notes can be passed on. They do not measure how good an AI is at this.', `Both AI runs finish with one limit ${pct(1e6 - R2.list.at(-1).room, 2)} used up. The score rewards that, and nothing in the score rewards spare room. An owner may want a score that does.`, 'No sensor, server or machine was connected. Nothing in a real building moved.', ...(collar ? [`All these runs took the column collars at 80% of their limit. A newer sum puts them at ${n0(collar.since.utilisation * 100)}% when racks load one side only. With that number in, the gate would refuse every step until the collar is fixed.`] : [])] },
     { h: 'What would prove us wrong', p: 'A meter. Run one of these steps on a real plant and compare the electricity before and after. If the model’s score and the meter move in different directions, the model is wrong, and the loop has been climbing the wrong hill.' },
   ],
@@ -97,19 +98,19 @@ const station = {
     }
     function say() {
       if (!ui_) return; const s = at(), r = run(), n = r.list.length;
-      ui_.scrub.set(k); ui_.nums.set({ eta: pct(s ? s.eta : ETA0, 2), in: `${letIn(k).length} of ${k}`, room: s ? (s.room < 0 ? 'None' : pct(s.room, 1)) : pct(G.headroom(M.limit, G.margins(M.plant, M.scenario, START)), 1) });
-      ui_.go.label(playing ? 'Pause' : k === n ? 'Play it again' : k ? 'Carry on' : 'Let it improve');
+      ui_.scrub.set(k); ui_.nums.set({ saved: n0(mwh(s ? s.eta : ETA0)), floor: n0((s ? s.held : START).floor_kw), in: `${letIn(k).length} of ${k}`, room: s ? (s.room < 0 ? 'None' : pct(s.room, 1)) : pct(G.headroom(M.limit, G.margins(M.plant, M.scenario, START)), 1) });
+      ui_.go.label(playing ? 'Pause' : k === n ? 'Play it again' : k ? 'Carry on' : 'Let it cut the bill');
       ui_.why.hidden = !s?.why; if (s?.why) ui_.why.replaceChildren(h('strong', { style: 'display:block' }, `${r.who}, in its own words`), `“${s.why}”`);
       // The search is far longer than the other runs, so it gets its own scale. A line is named once it is long enough to hold its name.
       const long = key === 'search'; axis.max = long ? 48 : 20; axis.ticks = [0, 0.25, 0.5, 0.75, 1].map((u) => u * axis.max);
       ui_.chart.data(Object.entries(RUNS).filter(([id]) => id === key || (played[id] && (!long || id === 'model1'))).map(([id, q]) => {
         const end = Math.min(id === key ? k : played[id], axis.max), name = { search: 'Search program', model1: 'AI', model2: '2nd AI', none: 'No gate' }[id];
-        return { name: name.length * 7 < (290 * end) / axis.max ? name : '', label: 1, labelAt: id === 'search' ? 0.8 : 0.98, kind: { search: 'other', model1: 'cold', model2: 'ours', none: 'hot' }[id], pts: [[0, ETA0 / 1e4], ...q.list.slice(0, end).map((p) => [p.i + 1, p.eta / 1e4])] };
+        return { name: name.length * 7 < (290 * end) / axis.max ? name : '', label: 1, labelAt: id === 'search' ? 0.8 : 0.98, kind: { search: 'other', model1: 'cold', model2: 'ours', none: 'hot' }[id], pts: [[0, 0], ...q.list.slice(0, end).map((p) => [p.i + 1, mwh(p.eta)])] };
       }));
-      if (!s) return ui_.v.say('idle', key === 'none' ? 'Same start, same score to chase, and nobody at the gate.' : `${r.who} made ${n} suggestions. Each tread is one that was let in.`, '');
+      if (!s) return ui_.v.say('idle', key === 'none' ? 'Same start, same bill to cut, and nobody at the gate.' : `${r.who} made ${n} suggestions. Each step on the stair is one that was let in, and the height is electricity saved.`, '');
       const was = k > 1 ? r.list[k - 2].held : START, what = cap(join(changes(was, s.asked)));
-      if (key === 'none') return ui_.v.say('bad', fallen ? `The score says ${pct(s.eta, 2)}, better than any safe design. The campus says otherwise: at quiet times it needs ${n0(s.needs)} kW of busy servers to run its own cooling and has ${n0(s.held.floor_kw)}.` : `${what}. The score went up. “${LIMITS.load_floor}” is now at ${pct(1e6 - s.room)} of its limit.`, fallen ? 'Best score yet, and it overheats' : 'Nobody checked');
-      if (k === n && s.verdict === 'ok' && !playing) return ui_.v.say('ok', `${r.who} stopped at ${pct(s.eta, 2)} after ${n} ${n === 1 ? 'try' : 'tries'}: ${r.in} let in, ${r.no || 'none'} refused. Every limit held all the way.`, s.eta === BEST ? 'Reached the best safe design' : 'Stopped short of the flag');
+      if (key === 'none') return ui_.v.say('bad', fallen ? `On paper it saves ${n0(mwh(s.eta))} MWh a year, more than any safe design. But at quiet times the cooling needs the heat of ${n0(s.needs)} kW of servers and gets ${n0(s.held.floor_kw)}, so it stops.` : `${what}. The bill went down. “${LIMITS.load_floor}” is now at ${pct(1e6 - s.room)} of its limit.`, fallen ? 'Biggest saving yet, and it overheats' : 'Nobody checked');
+      if (k === n && s.verdict === 'ok' && !playing) return ui_.v.say('ok', `${n0(mwh(s.eta))} MWh less electricity a year, by calculation. It took ${n} tries: ${r.in} let in, ${r.no || 'none'} refused. Every limit held, with the collar counted at its older ${n0(OLD)}%.`, s.eta === BEST ? 'Reached the best safe design' : 'Close to the best safe design');
       ui_.v.say(s.verdict === 'ok' ? 'ok' : 'bad', s.verdict === 'ok' ? `${what}.` : `${what}: ${WHY[s.verdict]}.`, `Try ${k}: ${s.verdict === 'ok' ? 'let in' : 'refused'}`);
     }
     function play(on) { playing = on; wait = 0.05; if (on && k === run().list.length) goTo(0); if (on && calm) { playing = false; goTo(run().list.length); done('loop'); return; } say(); }
@@ -127,18 +128,18 @@ const station = {
       enter(here, el) {
         building.isolate({ hide: rig.HIDE });
         if (innerWidth <= 760) ctx.fly({ pos: [64, 30, 87], target: [25.5, 6, 29], time: 1.7 });
-        const v = ui.verdict(), nums = ui.readouts({ eta: ['Reaches the computing', ''], room: ['Room to a limit', ''], in: ['Let in', ''] });
-        const go = ui.button('Let it improve', () => play(!playing), { kind: 'main' }), why = h('p.note', { style: 'background:var(--paper);padding:11px 14px;border-radius:9px', hidden: true });
+        const v = ui.verdict(), nums = ui.readouts({ floor: ['Servers kept busy', 'kW'], saved: ['Saved a year', 'MWh'], in: ['Let in', ''], room: ['Room to a limit', ''] });
+        const go = ui.button('Let it cut the bill', () => play(!playing), { kind: 'main' }), why = h('p.note', { style: 'background:var(--paper);padding:11px 14px;border-radius:9px', hidden: true });
         const slot = h('div'), mk = () => { const s = ui.slider({ label: 'Step through it', min: 0, max: run().list.length, value: k, format: (x) => `${x} of ${run().list.length}`, onInput: (x) => { playing = false; goTo(x); } }); slot.replaceChildren(s); return s; };
-        const chart = ui.chart({ title: 'Share of electricity that reaches the computing', x: axis, y: { min: 91.4, max: 92.2, ticks: [91.4, 91.6, 91.8, 92, 92.2], fmt: (q) => `${q.toFixed(q % 0.2 > 1e-6 && (0.2 - (q % 0.2)) > 1e-6 ? 2 : 1)}%` }, limit: { y: BEST / 1e4, text: 'Best safe design' }, height: 190, alt: 'The score of the design held after each suggestion, for each run played so far' });
+        const chart = ui.chart({ title: 'Electricity saved in a year, MWh', x: axis, y: { min: 0, max: 700, unit: 'MWh', ticks: [0, 200, 400, 600] }, limit: { y: mwh(BEST), text: 'Best safe design' }, height: 190, alt: 'The electricity saved by the design held after each suggestion, for each run played so far' });
         ui_ = { v, nums, go, why, chart, scrub: mk() };
         const who = ui.choice({ label: 'Who makes the suggestions', options: Object.entries(RUNS).map(([id, r]) => [id, r.name]), value: key, onChange: (x) => { key = x; playing = false; k = 0; ui_.scrub = mk(); goTo(0); play(true); } });
-        el.append(go, v, who, slot, why, nums, chart, ui.note(`The stair is stretched. From the ground to the flag is ${((BEST - ETA0) / 1e4).toFixed(2)} of a percentage point.`));
+        el.append(go, v, who, slot, why, nums, chart, ui.note(`The year was made up for the exercise, with ${n0(M.scenario.low_demand_hours)} quiet hours in it. The whole saving is ${((1 - ETA0 / BEST) * 100).toFixed(1)}% of the electricity, so the stair is stretched.`));
         const tank = here.tag('Cold store', V(36, 5, 9), { cls: 'tag cold' }), me = here.tag('Start', V(0, 0, 0), { prio: 3 }), no = here.tag('Refused', V(0, 0, 0), { cls: 'tag bad', prio: 1 }), hot = here.tag('Racks overheating', V(4, 3.2, 12), { cls: 'tag bad', prio: 2 }); here.tag(innerWidth > 760 ? 'Best safe design we know of' : 'Best safe design', V(X1 + 1.4, top + 4.3, Z), { prio: 2 });
         here.onClick(walker, () => play(!playing)); here.onClick(landing, () => { playing = false; goTo(run().list.length); });
         here.every(() => {
           tank.at.y = rig.top() + 0.5; const s = at(), txt = `Cold store ${n0((s?.held ?? START).pcm_kwh)} kWh`; if (tank.txt !== txt) { tank.txt = txt; tank.text(txt); }
-          me.at.copy(walker.position); me.at.y += 2.1; const m = pct(s ? s.eta : ETA0, 2); if (me.txt !== m) { me.txt = m; me.text(m); }
+          me.at.copy(walker.position); me.at.y += 2.1; const m = s ? `${n0(mwh(s.eta))} MWh saved` : 'Start'; if (me.txt !== m) { me.txt = m; me.text(m); }
           const last = crates.filter((q) => q.visible).at(-1); no.visible = !!last && !drop; if (last) { no.at.copy(last.position); no.at.y += 0.6; } hot.visible = !!s && s.room < 0;
         });
         goTo(k);

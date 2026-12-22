@@ -34,8 +34,12 @@ test('an ordinary chiller runs out on the grid connection our design needs', () 
   const g = M.ourSupply(10), P = M.ordinaryLoadOn(g); near(g, 10 * M.pue(10, M.ours(10)), 1e-9);
   near(P + M.ordinary(P) + M.OTHER, g, 1e-9); assert.ok(P < 10);
 });
+test('a better ordinary chiller narrows the gap', () => {
+  near(M.ordinary(10, 6), 1.937, 5e-4); near(1 - M.ours(10) / M.ordinary(10, 6), 0.722, 5e-4);
+  const g = M.ourSupply(10), P = M.ordinaryLoadOn(g, 6); near(P + M.ordinary(P, 6) + M.OTHER, g, 1e-9); assert.ok(P > M.ordinaryLoadOn(g) && P < 10);
+});
 test('what the panel prints is what the certificate says', async () => {
   const s = (await import('../js/stations/cooling.js')).default, text = JSON.stringify([s.value, s.site, s.hood]);
-  for (const v of [`${Math.round(d.cooling_electricity_reduction_pct)}% less`, `Ours ${M.ours(10).toFixed(2)} MW, compressors ${M.ordinary(10).toFixed(2)} MW`, String(d.PUE_funi_frame), d.PUE_conventional.toFixed(3), `${Math.round(d.potable_water_saved_million_L_yr)} million litres`, `${d.freed_substation_power_MW} MW less`, `${d.extra_it_power_at_fixed_supply_low_MW} to ${d.extra_it_power_at_fixed_supply_high_MW} MW`, `${(d.alpha_liq_critical_for_self_cooling * 100).toFixed(2)}%`, `${ml.P_min_envelope_plus_overhead_MW.toFixed(3)} MW`]) assert.ok(text.includes(v), v);
+  for (const v of [`${Math.round(d.cooling_electricity_reduction_pct)}% less`, `${M.ours(10).toFixed(2)} MW against ${M.ordinary(10).toFixed(2)}`, `${Math.round((1 - M.ours(10) / M.ordinary(10, 6)) * 100)}% less`, String(d.PUE_funi_frame), d.PUE_conventional.toFixed(3), `${Math.round(d.potable_water_saved_million_L_yr)} million litres`, `${d.freed_substation_power_MW} MW less`, `${d.extra_it_power_at_fixed_supply_low_MW} to ${d.extra_it_power_at_fixed_supply_high_MW} MW`, `${(d.alpha_liq_critical_for_self_cooling * 100).toFixed(2)}%`, `${ml.P_min_envelope_plus_overhead_MW.toFixed(3)} MW`]) assert.ok(text.includes(v), v);
   near(10 * 8.76 * 1.8, d.potable_water_saved_million_L_yr, 0.005);
 });

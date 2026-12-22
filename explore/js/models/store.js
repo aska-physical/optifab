@@ -1,6 +1,8 @@
 // The cold store and the wall liner. Pure functions, checked against the certificates in explore/tests.
 
-export const PCM_KWH = 2500, WATER_KWH_M3 = 11.5, PCM_KWH_M3 = 30;
+export const PCM_KWH = 2500, WATER_KWH_M3 = 11.5, PCM_KWH_M3 = 30, WATER_RISE = 10; // the 11.5 kWh is a rise of about 10 °C
+/** Cold in a cubic metre of plain water that may warm by `rise` degrees. */
+export const waterCold = (rise) => (WATER_KWH_M3 * rise) / WATER_RISE;
 
 /** Minutes the store lasts with cooling off. `fixed_MW` is heat that stays when racks are shed. */
 export function rideThrough(kwh, it_MW, shed, fixed_MW = 0) {

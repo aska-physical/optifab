@@ -19,10 +19,11 @@ export function balance(P, alpha, cop = COP, fixed = FIXED) {
 }
 /** Electricity for cooling. */
 export const ours = (P) => Math.max(0, P - PASSIVE) / LOOP_COP + OUR_AUX;
-export const ordinary = (P) => P / COMPRESSOR_COP + ORDINARY_AUX;
+/** `cop` is how much heat the ordinary chiller moves for each unit of electricity. The source uses 3. */
+export const ordinary = (P, cop = COMPRESSOR_COP) => P / cop + ORDINARY_AUX;
 /** Everything the site draws, divided by what the servers draw. */
 export const pue = (P, cooling) => (P + cooling + OTHER) / P;
 /** Largest server load an ordinary chiller can serve on a grid connection of `grid` MW. */
-export const ordinaryLoadOn = (grid) => (grid - ORDINARY_AUX - OTHER) / (1 + 1 / COMPRESSOR_COP);
+export const ordinaryLoadOn = (grid, cop = COMPRESSOR_COP) => (grid - ORDINARY_AUX - OTHER) / (1 + 1 / cop);
 /** The grid connection that our design needs at full load. */
 export const ourSupply = (P = 10) => P + ours(P) + OTHER;

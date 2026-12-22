@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import facts from '../data/facts.js';
-import { FLOOR, RUPTURE, SQUEEZE, thickness, deadMass, recovery, energy, cassette, thrustLine, arch, judge, walking, stiffness, shear, DUCT } from '../js/models/floor.js';
+import { FLOOR, RUPTURE, SQUEEZE, thickness, deadMass, recovery, energy, cassette, thrustLine, arch, judge, walking, stiffness, shear, DUCT, bareLimit, firstLoad } from '../js/models/floor.js';
 
 const f = facts.floors.funicular_cassette_9mx3m_313psf, vib = facts.floors.dg11_vibration_benchmark;
 const near = (a, b, tol) => assert.ok(Math.abs(a - b) <= tol, `${a} against ${b}`);
@@ -51,7 +51,14 @@ test('figures written into the text are the ones the sums give', () => {
   // An empty floor warmed to 79 °C is whole and at 81 °C it is not. At the full 175 °C it needs about 5.6 kPa on it.
   assert.equal(judge({ T: 79, live: 0 }).state, 'tight'); assert.equal(judge({ T: 81, live: 0 }).state, 'tooTight');
   assert.equal(judge({ T: 175, live: 5.5 }).state, 'tooTight'); assert.equal(judge({ T: 175, live: 5.6 }).state, 'tight');
+  assert.equal(bareLimit(), 79); assert.equal(firstLoad(), 5.6);
   near(cassette({ T: 20 }).drop, 107, 0.6); near(cassette().drop, 14, 0.5);
   // Carbon with the ordinary slab poured in our mix (132 kg a cubic metre, as upstream has it)
   const c = facts.floors.embodied_carbon_and_eis_leak_twin; near(100 * (1 - c.ai_datacenter_313psf_funi_kgCO2e_m2 / (0.31 * 132 + 24.5)), 41, 0.5);
+});
+test('warming in two goes, with the racks put on in between, cracks nothing at any step', () => {
+  const whole = (o) => assert.ok(cassette(o).tension <= RUPTURE, JSON.stringify(o));
+  for (let T = 20; T <= bareLimit(); T++) whole({ T, live: 0 });
+  for (let live = 0; live <= FLOOR.live; live++) whole({ T: bareLimit(), live });
+  for (let T = bareLimit(); T <= FLOOR.warm; T++) for (const live of [firstLoad(), FLOOR.live]) whole({ T, live });
 });

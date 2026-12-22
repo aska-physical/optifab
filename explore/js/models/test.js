@@ -1,5 +1,9 @@
 // Sums behind the three whole-building modes: Build it, Side by side and Test it.
-// Pure functions of the facts, checked against the certificates in explore/tests/modes.test.mjs.
+// Pure functions of the facts and of the floor, roof, collar and frame models, checked against the certificates in explore/tests/modes.test.mjs.
+import { cassette, RUPTURE, FLOOR } from './floor.js';
+import { strip, tonnes, CRACK, Q_PLANT } from './roof.js';
+import { punch, ORDINARY as PLAIN } from './collar.js';
+import { compare } from './frame.js';
 const G = 9.80665, K = 273.15;
 const D = (F, n) => F.frame[Object.keys(F.frame).find((k) => k.startsWith(`domain_${n}`))];
 
@@ -22,6 +26,19 @@ export function job(F) {
   };
 }
 
+/** Halve [a, b] until `test` changes from true to false. */
+const edge = (a, b, test) => { for (let i = 0; i < 50; i++) { const m = (a + b) / 2; if (test(m)) a = m; else b = m; } return a; };
+const floorCracks = (live, T) => { const c = cassette({ live, T }); return c.side === 'top' && c.tension > RUPTURE; };
+/**
+ * In what order the strips can be warmed, from the floor and roof models. An empty floor cracks on top if warmed past `empty_C`
+ * with its finishes on, or `bare_C` before them, in whole degrees. It needs `floor_kPa` on it before the full warm, and a roof strip needs `roof_kPa`.
+ */
+export function warming() {
+  const roof = edge(0, Q_PLANT, (q) => strip(q).pull > CRACK);
+  return { empty_C: Math.floor(edge(20, FLOOR.warm, (T) => !floorCracks(0, T))), bare_C: Math.floor(edge(20, FLOOR.warm, (T) => !floorCracks(-FLOOR.sdl, T))), full_C: FLOOR.warm,
+    floor_kPa: edge(0, FLOOR.live, (q) => floorCracks(q, FLOOR.warm)), roof_kPa: roof, roofStrip_t: tonnes(roof), roofPlant_t: tonnes(Q_PLANT) };
+}
+
 /** Roof uplift on one 24 m by 3 m strip, kN. The suction is worked back from the certificate's own net uplift. */
 export function tornado(F) {
   const r = D(F, 1), kPa = (kg) => (kg * G) / 1000;
@@ -30,11 +47,10 @@ export function tornado(F) {
     share: (1.5 * r.tornado_net_uplift_kN) / r.tornado_tiedown_capacity_kN, ballastNet: (suction - 0.9 * kPa(OTHER_ROOF)) * STRIP };
 }
 
-/** Sideways lean of a storey as a share of its height, in percent, and the push at the base, kN. */
-export function quake(F) {
-  const q = D(F, 4);
-  return { ours: q.top_down_story_drift_aska_pct, other: q.top_down_story_drift_conv_unbraced_pct, limit: q.risk_cat_iv_drift_limit_pct,
-    lean_mm: q.top_down_story_drift_aska_pct * 54.5, push: q.seismic_base_shear_aska_kN, otherPush: q.seismic_base_shear_aska_kN / (1 - q.seismic_base_shear_reduction_pct / 100) };
+/** Sideways lean of a storey as a share of its height, in percent, and the push at the base, kN. `count` says what to add to the certificate's own sum, as in COUNTS in frame.js. */
+export function quake(F, count = {}) {
+  const q = D(F, 4), { ours, ordinary } = compare(D(F, 1).dead_mass_kg_m2, D(F, 2).wall_mass_kg_m2, count);
+  return { ours: ours.drift, other: ordinary.drift, limit: q.risk_cat_iv_drift_limit_pct, lean_mm: ours.drift * 54.5, push: ours.shear, otherPush: ordinary.shear };
 }
 
 /** The best cold any heat-driven chiller can make for each unit of heat, at a heat-sink temperature. Degrees C. */
@@ -42,12 +58,12 @@ export const copLimit = (sink, drive = 58, cold = 18) => ((cold + K) / (sink - c
 /** The warmest heat sink at which a chiller of this rating is still possible. */
 export const warmestSink = (cop, drive = 58, cold = 18) => ((cold + K) * (drive + K) * (1 + cop)) / (cop * (drive + K) + cold + K) - K;
 
-/** Load on the head of one column against what it holds, for the four cases shown. */
+/** Load on the head of one column against what it holds. The plain slab is the 310 mm one used everywhere in these modes, by the certificate's own sum for a 250 mm slab. */
 export function columnHead(F) {
-  const p = F.floors.aci318_punching_collar_313psf, a = p.funi_floor_with_collar, b = p.baseline_250mm_pt_uncollared_fails;
+  const p = F.floors.aci318_punching_collar_313psf, a = p.funi_floor_with_collar, b = punch({ ...PLAIN, d: OTHER_SLAB_MM - 40, dead: (OTHER_FLOOR * G) / 1000 }, 15);
   const s = F.since.find((x) => x.id === 'collar_pattern_load').since;
   return { load: a.Vu_313psf_kN, hold: a.phi_Vn_active_collar_kN, ours: a.Vu_313psf_kN / a.phi_Vn_active_collar_kN,
-    otherLoad: b.Vu_313psf_kN, otherHold: b.phi_Vc_uncollared_kN, other: b.Vu_313psf_kN / b.phi_Vc_uncollared_kN,
+    otherLoad: b.V, otherHold: b.R, other: b.use,
     oneSide: s.vu_total_MPa / s.phi_vn_MPa, stress: s.vu_total_MPa, stressHold: s.phi_vn_MPa, twist: s.unbalanced_moment_kNm };
 }
 

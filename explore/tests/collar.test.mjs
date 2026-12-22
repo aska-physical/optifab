@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import facts from '../data/facts.js';
-import { ORDINARY, OURS, punch, twist, limit } from '../js/models/collar.js';
+import { ORDINARY, OURS, PSF, punch, twist, limit } from '../js/models/collar.js';
 
 const p = facts.floors.aci318_punching_collar_313psf, a = p.funi_floor_with_collar, b = p.baseline_250mm_pt_uncollared_fails;
 const late = facts.since.find((s) => s.id === 'collar_pattern_load').since;
@@ -23,6 +23,7 @@ test('the limits sit on either side of the design load', () => {
 });
 test('figures written into the text are the ones the sums give', () => {
   const slab310 = { ...ORDINARY, d: 270, dead: (744 * 9.80665) / 1000 }, lop = punch(OURS, 15, true);
+  assert.equal(Math.floor(limit(OURS, true) / PSF), 289);
   near(punch(slab310, 15).use, 2.14, 0.005); near(punch(OURS, 15).R / 0.75, 3675, 0.5);
   near(punch({ ...OURS, col: 700 }, 15, true).use, 0.84, 0.005);
   near(lop.even, 1.973, 0.0005); near(lop.extra, 0.674, 0.0005); near(lop.r, 2.463, 0.0005);
