@@ -40,6 +40,14 @@ def ledger(path: str, reasons: list | None = None) -> dict:
 
 def build() -> str:
     cert, unit, graph = load("results/certificate.json"), load("data/unit.json"), load("data/graph.json")
+    # The note on R2 in data/unit.json was written before the last eight theorems. The certificate holds a hash of
+    # that file, so the page is given the current count from the formal record and the file is left as it is.
+    old = "sixteen theorems in Lean: eight about an exact integer gate, eight about the loop over designs"
+    for e in unit["elements"]:
+        if e["id"] == "R2" and old in e["note"]:
+            if len(load("results/formal.json")["theorems"]) != 24:
+                raise SystemExit("the number of theorems changed: update the R2 note here")
+            e["note"] = e["note"].replace(old, "twenty-four theorems in Lean: eight about an exact integer gate, twelve about the loop over designs and four about a second gate")
     head = load("results/ledger.json")["head"]
     sources = load("data/sources.json")
     commits = {}
