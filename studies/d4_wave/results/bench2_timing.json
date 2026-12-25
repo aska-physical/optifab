@@ -1,0 +1,58 @@
+[
+{
+"scheme": "5pt",
+"ppw": 12,
+"unknowns": 15876,
+"seconds": 0.05945820099999999,
+"gradient": true,
+"lu_megabytes": 18.46624
+},
+{
+"scheme": "5pt-tuned",
+"ppw": 12,
+"unknowns": 15876,
+"seconds": 0.05596050699999999,
+"gradient": true,
+"lu_megabytes": 18.46624
+},
+{
+"scheme": "9pt-D4",
+"ppw": 12,
+"unknowns": 15876,
+"seconds": 0.06815751299999984,
+"gradient": true,
+"lu_megabytes": 21.01544
+},
+{
+"scheme": "9pt-D4-Helmholtz",
+"ppw": 12,
+"unknowns": 15876,
+"seconds": 0.06232592199999987,
+"gradient": true,
+"lu_megabytes": 21.01544
+},
+{
+"scheme": "9pt-D4-M",
+"ppw": 12,
+"unknowns": 15876,
+"seconds": 0.06267019600000001,
+"gradient": true,
+"lu_megabytes": 21.01544
+},
+{
+"scheme": "5pt",
+"ppw": 36,
+"unknowns": 142884,
+"seconds": 0.7636481120000003,
+"gradient": false,
+"lu_megabytes": 241.84056
+},
+{
+"scheme": "5pt",
+"ppw": 48,
+"unknowns": 254016,
+"seconds": 1.5574253040000006,
+"gradient": false,
+"lu_megabytes": 442.74472
+}
+]
