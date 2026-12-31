@@ -1,0 +1,6 @@
+name = "photonics"
+version = "0.1.0"
+defaultTargets = ["Photonics"]
+
+[[lean_lib]]
+name = "Photonics"
