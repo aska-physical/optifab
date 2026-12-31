@@ -1,0 +1,7 @@
+lean/.lake/
+__pycache__/
+*.pyc
+*.pyo
+.check-*
+athermal_tolerance_cert
+athermal_tolerance_cert_san
