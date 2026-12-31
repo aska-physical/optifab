@@ -1,0 +1,6 @@
+name = "CayleyAtlas"
+version = "0.1.0"
+defaultTargets = ["CayleyAtlas"]
+
+[[lean_lib]]
+name = "CayleyAtlas"

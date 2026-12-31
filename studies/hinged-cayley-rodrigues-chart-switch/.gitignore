@@ -1,0 +1,7 @@
+lean/.lake/
+cayley_atlas_cert
+cayley_atlas_cert_san
+.check-*
+__pycache__/
+*.pyc
+*.pyo
