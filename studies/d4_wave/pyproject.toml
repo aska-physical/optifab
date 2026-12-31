@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "optifab-d4-wave"
+version = "0.1.0"
+description = "Isotropic 4:1 nine-point wave solvers with exact adjoints: dispersion, photonic inverse design, ultrasound focusing"
+readme = "README.md"
+license = "PolyForm-Noncommercial-1.0.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.26", "scipy>=1.11"]
+
+[tool.setuptools]
+packages = ["optifab_d4_wave"]
+
+[tool.setuptools.package-data]
+optifab_d4_wave = ["_kernel.c"]

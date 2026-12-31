@@ -1,0 +1,718 @@
+[
+{
+"kind": "converge",
+"device": "bend",
+"scheme": "9pt-D4-M",
+"refine": 8,
+"phase": 3.754878024972298,
+"T": 0.9966326122975054
+},
+{
+"kind": "converge",
+"device": "bend",
+"scheme": "9pt-D4-M",
+"refine": 6,
+"phase": 3.812064326074489,
+"T": 0.996644635040918
+},
+{
+"kind": "converge",
+"device": "splitter",
+"scheme": "9pt-D4-M",
+"refine": 8,
+"phase": 7.891906045091373,
+"T": 0.9955976184929335
+},
+{
+"kind": "converge",
+"device": "splitter",
+"scheme": "9pt-D4-M",
+"refine": 6,
+"phase": 7.9642153584023525,
+"T": 0.9956426783823863
+},
+{
+"kind": "converge",
+"device": "bend",
+"scheme": "5pt",
+"refine": 4,
+"phase": 5.22248861720132,
+"T": 0.9968151665407263
+},
+{
+"kind": "converge",
+"device": "bend",
+"scheme": "5pt-tuned",
+"refine": 4,
+"phase": 3.9195455666005463,
+"T": 0.9967119959136622
+},
+{
+"kind": "converge",
+"device": "bend",
+"scheme": "9pt-D4",
+"refine": 4,
+"phase": 5.7125932025605115,
+"T": 0.9968146602001495
+},
+{
+"kind": "converge",
+"device": "bend",
+"scheme": "9pt-D4-Helmholtz",
+"refine": 4,
+"phase": 3.9740080468734993,
+"T": 0.9966765663174622
+},
+{
+"kind": "converge",
+"device": "bend",
+"scheme": "9pt-D4-M",
+"refine": 4,
+"phase": 3.975352881244542,
+"T": 0.9966783626980706
+},
+{
+"kind": "converge",
+"device": "bend",
+"scheme": "5pt",
+"refine": 3,
+"phase": 6.423173894273685,
+"T": 0.9969430922240424
+},
+{
+"kind": "converge",
+"device": "bend",
+"scheme": "5pt-tuned",
+"refine": 3,
+"phase": 4.102714515772442,
+"T": 0.9967808468641334
+},
+{
+"kind": "converge",
+"device": "bend",
+"scheme": "9pt-D4",
+"refine": 3,
+"phase": 7.297808679749715,
+"T": 0.9969385357162737
+},
+{
+"kind": "converge",
+"device": "bend",
+"scheme": "9pt-D4-Helmholtz",
+"refine": 3,
+"phase": 4.199643032318794,
+"T": 0.996720844099638
+},
+{
+"kind": "converge",
+"device": "bend",
+"scheme": "9pt-D4-M",
+"refine": 3,
+"phase": 4.203777537868292,
+"T": 0.9967240494530338
+},
+{
+"kind": "converge",
+"device": "bend",
+"scheme": "5pt",
+"refine": 2,
+"phase": 9.864345399577108,
+"T": 0.9971807446837261
+},
+{
+"kind": "converge",
+"device": "bend",
+"scheme": "5pt-tuned",
+"refine": 2,
+"phase": 4.616897383932995,
+"T": 0.9969539105491126
+},
+{
+"kind": "converge",
+"device": "bend",
+"scheme": "9pt-D4",
+"refine": 2,
+"phase": 11.853016892587322,
+"T": 0.9971424289965339
+},
+{
+"kind": "converge",
+"device": "bend",
+"scheme": "9pt-D4-Helmholtz",
+"refine": 2,
+"phase": 4.834732574433048,
+"T": 0.9968375791223911
+},
+{
+"kind": "converge",
+"device": "bend",
+"scheme": "9pt-D4-M",
+"refine": 2,
+"phase": 4.855815031026617,
+"T": 0.9968448861087178
+},
+{
+"kind": "converge",
+"device": "bend",
+"scheme": "5pt",
+"refine": 1,
+"phase": 28.75157045868942,
+"T": 0.9952667817919161
+},
+{
+"kind": "converge",
+"device": "bend",
+"scheme": "5pt-tuned",
+"refine": 1,
+"phase": 7.18930717263816,
+"T": 0.99732528668519
+},
+{
+"kind": "converge",
+"device": "bend",
+"scheme": "9pt-D4",
+"refine": 1,
+"phase": 37.139844713204845,
+"T": 0.9941491104736069
+},
+{
+"kind": "converge",
+"device": "bend",
+"scheme": "9pt-D4-Helmholtz",
+"refine": 1,
+"phase": 8.01691016841773,
+"T": 0.9972312686957892
+},
+{
+"kind": "converge",
+"device": "bend",
+"scheme": "9pt-D4-M",
+"refine": 1,
+"phase": 8.384865630937853,
+"T": 0.9972545732242656
+},
+{
+"kind": "converge",
+"device": "splitter",
+"scheme": "5pt",
+"refine": 4,
+"phase": 9.958580370485711,
+"T": 0.9965989458545349
+},
+{
+"kind": "converge",
+"device": "splitter",
+"scheme": "5pt-tuned",
+"refine": 4,
+"phase": 8.218209745602492,
+"T": 0.9958523162297933
+},
+{
+"kind": "converge",
+"device": "splitter",
+"scheme": "9pt-D4",
+"refine": 4,
+"phase": 10.491359247950266,
+"T": 0.9967198938430722
+},
+{
+"kind": "converge",
+"device": "splitter",
+"scheme": "9pt-D4-Helmholtz",
+"refine": 4,
+"phase": 8.169378508019397,
+"T": 0.995761426767313
+},
+{
+"kind": "converge",
+"device": "splitter",
+"scheme": "9pt-D4-M",
+"refine": 4,
+"phase": 8.171074850265972,
+"T": 0.9957685898797987
+},
+{
+"kind": "converge",
+"device": "splitter",
+"scheme": "5pt",
+"refine": 3,
+"phase": 11.646543033366772,
+"T": 0.9970278536656112
+},
+{
+"kind": "converge",
+"device": "splitter",
+"scheme": "5pt-tuned",
+"refine": 3,
+"phase": 8.543232204097777,
+"T": 0.9960738149152262
+},
+{
+"kind": "converge",
+"device": "splitter",
+"scheme": "9pt-D4",
+"refine": 3,
+"phase": 12.597990954451586,
+"T": 0.9970761230880386
+},
+{
+"kind": "converge",
+"device": "splitter",
+"scheme": "9pt-D4-Helmholtz",
+"refine": 3,
+"phase": 8.455633905118425,
+"T": 0.9959237221176822
+},
+{
+"kind": "converge",
+"device": "splitter",
+"scheme": "9pt-D4-M",
+"refine": 3,
+"phase": 8.461361037673813,
+"T": 0.995937732751517
+},
+{
+"kind": "converge",
+"device": "splitter",
+"scheme": "5pt",
+"refine": 2,
+"phase": 16.50729656007192,
+"T": 0.9962612519845441
+},
+{
+"kind": "converge",
+"device": "splitter",
+"scheme": "5pt-tuned",
+"refine": 2,
+"phase": 9.467305976522349,
+"T": 0.9965983634194949
+},
+{
+"kind": "converge",
+"device": "splitter",
+"scheme": "9pt-D4",
+"refine": 2,
+"phase": 18.673300409574527,
+"T": 0.9952506080434582
+},
+{
+"kind": "converge",
+"device": "splitter",
+"scheme": "9pt-D4-Helmholtz",
+"refine": 2,
+"phase": 9.264710239536504,
+"T": 0.9963359745491165
+},
+{
+"kind": "converge",
+"device": "splitter",
+"scheme": "9pt-D4-M",
+"refine": 2,
+"phase": 9.29540779337446,
+"T": 0.9963736505841396
+},
+{
+"kind": "converge",
+"device": "splitter",
+"scheme": "5pt",
+"refine": 1,
+"phase": 43.45599308807299,
+"T": 0.9369506472365349
+},
+{
+"kind": "converge",
+"device": "splitter",
+"scheme": "5pt-tuned",
+"refine": 1,
+"phase": 14.351771719862418,
+"T": 0.996535695104316
+},
+{
+"kind": "converge",
+"device": "splitter",
+"scheme": "9pt-D4",
+"refine": 1,
+"phase": 52.40842026307995,
+"T": 0.9087370520152407
+},
+{
+"kind": "converge",
+"device": "splitter",
+"scheme": "9pt-D4-Helmholtz",
+"refine": 1,
+"phase": 13.39814426760147,
+"T": 0.9972899970255904
+},
+{
+"kind": "converge",
+"device": "splitter",
+"scheme": "9pt-D4-M",
+"refine": 1,
+"phase": 13.933412879267085,
+"T": 0.9973264637010029
+},
+{
+"kind": "spectrum",
+"scheme": "5pt",
+"wavelength": 1.5,
+"seed": 0,
+"T": 0.4871261204626456
+},
+{
+"kind": "spectrum",
+"scheme": "5pt",
+"wavelength": 1.508,
+"seed": 0,
+"T": 0.6422540321814227
+},
+{
+"kind": "spectrum",
+"scheme": "5pt",
+"wavelength": 1.516,
+"seed": 0,
+"T": 0.8135363657810499
+},
+{
+"kind": "spectrum",
+"scheme": "5pt",
+"wavelength": 1.524,
+"seed": 0,
+"T": 0.948548864856603
+},
+{
+"kind": "spectrum",
+"scheme": "5pt",
+"wavelength": 1.532,
+"seed": 0,
+"T": 0.9820287978084346
+},
+{
+"kind": "spectrum",
+"scheme": "5pt",
+"wavelength": 1.54,
+"seed": 0,
+"T": 0.9070914503155132
+},
+{
+"kind": "spectrum",
+"scheme": "5pt",
+"wavelength": 1.548,
+"seed": 0,
+"T": 0.78278672944432
+},
+{
+"kind": "spectrum",
+"scheme": "5pt",
+"wavelength": 1.556,
+"seed": 0,
+"T": 0.6620728544794066
+},
+{
+"kind": "spectrum",
+"scheme": "5pt",
+"wavelength": 1.564,
+"seed": 0,
+"T": 0.5640586274812494
+},
+{
+"kind": "spectrum",
+"scheme": "5pt",
+"wavelength": 1.572,
+"seed": 0,
+"T": 0.4887297165312824
+},
+{
+"kind": "spectrum",
+"scheme": "5pt",
+"wavelength": 1.58,
+"seed": 0,
+"T": 0.43079129303022967
+},
+{
+"kind": "spectrum",
+"scheme": "9pt-D4-Helmholtz",
+"wavelength": 1.5,
+"seed": 0,
+"T": 0.7419384834537073
+},
+{
+"kind": "spectrum",
+"scheme": "9pt-D4-Helmholtz",
+"wavelength": 1.508,
+"seed": 0,
+"T": 0.7998784306433742
+},
+{
+"kind": "spectrum",
+"scheme": "9pt-D4-Helmholtz",
+"wavelength": 1.516,
+"seed": 0,
+"T": 0.8587670757558011
+},
+{
+"kind": "spectrum",
+"scheme": "9pt-D4-Helmholtz",
+"wavelength": 1.524,
+"seed": 0,
+"T": 0.9140394411954449
+},
+{
+"kind": "spectrum",
+"scheme": "9pt-D4-Helmholtz",
+"wavelength": 1.532,
+"seed": 0,
+"T": 0.9597206424261058
+},
+{
+"kind": "spectrum",
+"scheme": "9pt-D4-Helmholtz",
+"wavelength": 1.54,
+"seed": 0,
+"T": 0.9895599268279007
+},
+{
+"kind": "spectrum",
+"scheme": "9pt-D4-Helmholtz",
+"wavelength": 1.548,
+"seed": 0,
+"T": 0.9987812487519623
+},
+{
+"kind": "spectrum",
+"scheme": "9pt-D4-Helmholtz",
+"wavelength": 1.556,
+"seed": 0,
+"T": 0.9857988205403863
+},
+{
+"kind": "spectrum",
+"scheme": "9pt-D4-Helmholtz",
+"wavelength": 1.564,
+"seed": 0,
+"T": 0.9529036126955112
+},
+{
+"kind": "spectrum",
+"scheme": "9pt-D4-Helmholtz",
+"wavelength": 1.572,
+"seed": 0,
+"T": 0.9054008416092902
+},
+{
+"kind": "spectrum",
+"scheme": "9pt-D4-Helmholtz",
+"wavelength": 1.58,
+"seed": 0,
+"T": 0.8497598259530577
+},
+{
+"kind": "index",
+"ppw": 10,
+"scheme": "5pt",
+"error": 0.01854918018043783
+},
+{
+"kind": "index",
+"ppw": 10,
+"scheme": "5pt-tuned",
+"error": 0.002788872299996692
+},
+{
+"kind": "index",
+"ppw": 10,
+"scheme": "9pt-D4",
+"error": 0.024707570698446535
+},
+{
+"kind": "index",
+"ppw": 10,
+"scheme": "9pt-D4-Helmholtz",
+"error": 0.0033439632592333624
+},
+{
+"kind": "index",
+"ppw": 10,
+"scheme": "9pt-D4-M",
+"error": 0.003754125858776325
+},
+{
+"kind": "index",
+"ppw": 12,
+"scheme": "5pt",
+"error": 0.012785506327432472
+},
+{
+"kind": "index",
+"ppw": 12,
+"scheme": "5pt-tuned",
+"error": 0.002010182695620699
+},
+{
+"kind": "index",
+"ppw": 12,
+"scheme": "9pt-D4",
+"error": 0.016946343066577718
+},
+{
+"kind": "index",
+"ppw": 12,
+"scheme": "9pt-D4-Helmholtz",
+"error": 0.0024158303952603877
+},
+{
+"kind": "index",
+"ppw": 12,
+"scheme": "9pt-D4-M",
+"error": 0.0026092465591420755
+},
+{
+"kind": "index",
+"ppw": 16,
+"scheme": "5pt",
+"error": 0.0071397646474131715
+},
+{
+"kind": "index",
+"ppw": 16,
+"scheme": "5pt-tuned",
+"error": 0.0011715753213341618
+},
+{
+"kind": "index",
+"ppw": 16,
+"scheme": "9pt-D4",
+"error": 0.009417325756419181
+},
+{
+"kind": "index",
+"ppw": 16,
+"scheme": "9pt-D4-Helmholtz",
+"error": 0.0014096644368197797
+},
+{
+"kind": "index",
+"ppw": 16,
+"scheme": "9pt-D4-M",
+"error": 0.001469158382771063
+},
+{
+"kind": "index",
+"ppw": 20,
+"scheme": "5pt",
+"error": 0.004554374780684878
+},
+{
+"kind": "index",
+"ppw": 20,
+"scheme": "5pt-tuned",
+"error": 0.0007618713130024268
+},
+{
+"kind": "index",
+"ppw": 20,
+"scheme": "9pt-D4",
+"error": 0.005993736858949106
+},
+{
+"kind": "index",
+"ppw": 20,
+"scheme": "9pt-D4-Helmholtz",
+"error": 0.0009168579631544382
+},
+{
+"kind": "index",
+"ppw": 20,
+"scheme": "9pt-D4-M",
+"error": 0.0009407435938835196
+},
+{
+"kind": "index",
+"ppw": 24,
+"scheme": "5pt",
+"error": 0.0031571338407783145
+},
+{
+"kind": "index",
+"ppw": 24,
+"scheme": "5pt-tuned",
+"error": 0.0005336228387677888
+},
+{
+"kind": "index",
+"ppw": 24,
+"scheme": "9pt-D4",
+"error": 0.004149857608555019
+},
+{
+"kind": "index",
+"ppw": 24,
+"scheme": "9pt-D4-Helmholtz",
+"error": 0.0006421764649406914
+},
+{
+"kind": "index",
+"ppw": 24,
+"scheme": "9pt-D4-M",
+"error": 0.0006534838679859156
+},
+{
+"kind": "index",
+"ppw": 32,
+"scheme": "5pt",
+"error": 0.0017727621998542276
+},
+{
+"kind": "index",
+"ppw": 32,
+"scheme": "5pt-tuned",
+"error": 0.0003027043164847143
+},
+{
+"kind": "index",
+"ppw": 32,
+"scheme": "9pt-D4",
+"error": 0.002327369450671357
+},
+{
+"kind": "index",
+"ppw": 32,
+"scheme": "9pt-D4-Helmholtz",
+"error": 0.00036425831866093716
+},
+{
+"kind": "index",
+"ppw": 32,
+"scheme": "9pt-D4-M",
+"error": 0.0003676928583136174
+},
+{
+"kind": "index",
+"ppw": 48,
+"scheme": "5pt",
+"error": 0.000786906512791008
+},
+{
+"kind": "index",
+"ppw": 48,
+"scheme": "5pt-tuned",
+"error": 0.00013534254529123935
+},
+{
+"kind": "index",
+"ppw": 48,
+"scheme": "9pt-D4",
+"error": 0.0010321970929314528
+},
+{
+"kind": "index",
+"ppw": 48,
+"scheme": "9pt-D4-Helmholtz",
+"error": 0.0001628492773033674
+},
+{
+"kind": "index",
+"ppw": 48,
+"scheme": "9pt-D4-M",
+"error": 0.0001634532914094322
+}
+]
