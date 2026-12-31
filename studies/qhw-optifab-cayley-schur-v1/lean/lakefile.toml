@@ -1,0 +1,9 @@
+name = "qhw-cayley-schur-0pi-v1"
+version = "0.1.0"
+defaultTargets = ["QhwCayleySchurZeroPi", "VerifyAxioms"]
+
+[[lean_lib]]
+name = "QhwCayleySchurZeroPi"
+
+[[lean_lib]]
+name = "VerifyAxioms"

@@ -1,0 +1,43 @@
+name: verify-qhw-cayley-schur-0pi
+
+on:
+  push:
+    paths:
+      - "studies/qhw-optifab-cayley-schur-v1/**"
+      - ".github/workflows/verify-qhw-cayley-schur-0pi.yml"
+  pull_request:
+    paths:
+      - "studies/qhw-optifab-cayley-schur-v1/**"
+      - ".github/workflows/verify-qhw-cayley-schur-0pi.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-qhw-cayley-schur-0pi:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify 3-mode isolated Q[i] certificate, tests, and 0-shared-code oracle parity
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          set -euo pipefail
+          d="$(mktemp -d)"
+          trap 'rm -rf "${d:?}"' EXIT
+          for flags in "-I -B" "-I -O -B" "-I -B -W error"; do
+            python3 $flags studies/qhw-optifab-cayley-schur-v1/qhw_cayley_schur/exact_qi_certifier.py \
+              --check studies/qhw-optifab-cayley-schur-v1/qhw_cayley_schur_certificate.json
+            python3 $flags studies/qhw-optifab-cayley-schur-v1/tests/test_qhw_cayley_schur.py -v
+          done
+          python3 -I -B studies/qhw-optifab-cayley-schur-v1/scripts/exact_qi_oracle.py > "$d/a.json"
+          python3 -I -O -B studies/qhw-optifab-cayley-schur-v1/scripts/exact_qi_oracle.py > "$d/b.json"
+          python3 -I -B -W error studies/qhw-optifab-cayley-schur-v1/scripts/exact_qi_oracle.py > "$d/c.json"
+          cmp "$d/a.json" "$d/b.json"
+          cmp "$d/a.json" "$d/c.json"
+          cmp "$d/a.json" studies/qhw-optifab-cayley-schur-v1/exact_qi_oracle_receipt.json
