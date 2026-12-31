@@ -1,0 +1,9 @@
+.lake/
+build/
+__pycache__/
+*.pyc
+*.pyo
+*.o
+*.out
+biruni_morse_cert
+biruni_morse_cert_san

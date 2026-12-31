@@ -1,0 +1,6 @@
+name = "biruni_morse"
+version = "0.1.0"
+defaultTargets = ["BiruniMorse"]
+
+[[lean_lib]]
+name = "BiruniMorse"

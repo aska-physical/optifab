@@ -38,6 +38,8 @@ jobs:
           python3 -I -B tests/test_dispatch.py
           python3 -I -O -B tests/test_dispatch.py
           python3 -I -B -W error tests/test_dispatch.py
+      - name: Check exact rational Morse inertia and al-Biruni shadow-flip study
+        run: ./studies/biruni-morse-exact-cert/check.sh --no-lean --fast
       - name: The generated documents are up to date
         run: |
           python3 tools/render_map.py
